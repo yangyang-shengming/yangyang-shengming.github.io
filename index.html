@@ -87,9 +87,13 @@ nav a[aria-current]::after{content:"";height:2px;background:currentColor;positio
 .feature-side p{font-size:15px}
 .stage-thumb{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:55% 50%;border-radius:2px}
 .handout-thumb{object-fit:contain;background:var(--tint)}
-.about-layout{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(30px,7vw,92px)}
-.about-text p+p{margin-top:1em}.about-text p{font-size:17px;line-height:1.9}
+.about-layout{display:grid;grid-template-columns:minmax(0,.48fr) minmax(0,1.52fr);gap:clamp(24px,6vw,80px)}
+.about-text{max-width:44rem}
+.about-story h3{margin:0 0 .4em;font:700 clamp(20px,2.2vw,27px)/1.5 var(--serif);text-wrap:balance}
+.about-story h3:not(:first-child){margin-top:clamp(24px,4vw,36px)}
+.about-text p+p{margin-top:.75em}.about-text p{font-size:17px;line-height:1.9;text-wrap:pretty}
 .about-text a{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.22em}
+.about-story a,.about-story .keep-together{white-space:nowrap}
 .about-credentials{margin-top:24px;border-top:2px solid var(--ink)}
 .about-credentials>div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:12px;padding-block:10px;border-bottom:1px solid var(--line)}
 .about-credentials dt{font-weight:700}.about-credentials dd{color:var(--muted);line-height:1.65}
@@ -395,9 +399,26 @@ section[id],footer[id],h1,h2,main{scroll-margin-block-start:86px}
   <section class="section wrap about-layout" id="do" aria-labelledby="about-title">
     <h2 class="section-title" id="about-title" tabindex="-1">關於我</h2>
     <div class="about-text">
-      <p>大一時，我在<a href="#work-materials-student-editor">交大材料系粉專</a>做圖文。高中生想知道這個系在學什麼、進了大學會過怎樣的生活，我們就把這些問題做成一篇篇貼文。團隊改稿會找別系的同學先讀一遍，看他在哪裡卡住。後來站上舞臺、走進教室，我也常用這個辦法，先看大家跟到哪裡，再決定接下來怎麼講。</p>
-      <p>後來我從幼兒園教到高中，教過英文、化學，也帶過<a href="#work-kindergarten-board-games">幼兒桌遊</a>、魔術、3D 筆、競速疊杯和魔方課。寫教案時，我習慣先問自己，學生已經會什麼？這裡要我先示範，還是可以把道具交給他試試看？<a href="#work-schweitzer">在寶山國中</a>，我把這個問題試了兩遍。英文課先做完的學生可以解謎，魔術課先學會的孩子可以轉身演給同桌看。</p>
-      <p><a href="#work-trainer-course">伯樂教育</a>是我人生裡很重要的一個里程碑。以前站上台試教，我在意的是自己這堂課能不能教好。後來錄師培課，我連「走進教室的第一句話怎麼說」都得拆開來講，讓第一次帶班的老師也有辦法試。</p>
+      <div class="about-story">
+        <h3>嘉中、機械手臂和材料系</h3>
+        <p>我在嘉義高中念語文資優班。高一參加<span class="keep-together">演辯社</span>，也報名過英語演說比賽。生活科技課上，我和同學做的機械手臂一開始只能抬到 <span class="keep-together">20.5 公分</span>。我們查到有個零件會卡住，把它反過來裝，手臂就抬到 <span class="keep-together">27 公分</span>。我喜歡找出哪裡卡住，動手改一點，再試一次。</p>
+        <p>高三去陽明交大參加<span class="keep-together">材料系一日巡禮</span>，我對用電腦模擬材料的實驗很有興趣。後來真的來念材料時，我也加入<a href="#work-materials-student-editor">材料系粉專</a>。選系時，我也碰過查了半天還看不懂的問題。當了小編，換我把課程和校園生活寫成圖文，給正在選系的高中生看。</p>
+
+        <h3>拿著光碟上臺</h3>
+        <p>剛上大學，我原本以為畢業就會去當工程師。大一下學期，我開始認真問自己，有什麼事是我想一直做下去的？那幾年，我接了不少校內魔術演出。絲巾蛋和可樂預言演了好幾回，我才慢慢知道哪裡該說話、哪裡可以等一下。</p>
+        <p>2022 年，我當上<a href="#work-red-fox-magic">赤狐魔術社社長</a>，替清交慈善晚會申請場地、協調保險。開演以後，我也拿著光碟上臺。</p>
+
+        <h3>孩子接過道具以後</h3>
+        <p>我最早教的是魔術和才藝。有一回<span class="keep-together">兒童冬令營</span>，一週要帶二十小時的魔術課。表演時，下一步我早就練熟了。教課時，得想孩子第一次拿到道具，手要放哪裡，做完能不能演給同伴看。我到現在都還記得，有孩子原本不敢上臺，後來願意自己試一次。</p>
+        <p>2023 年，我開始修教育學程。後來到<a href="#work-schweitzer">寶山國中</a>帶混齡英語，先做完的學生可以解謎，其他人有時間把手上的活動做完。魔術課先在桌邊示範，練好了就換學生演給同桌看。</p>
+
+        <h3>把開放麥帶回交大</h3>
+        <p>開始說單口以後，我在新竹的開放麥練習把一段話講給陌生人聽。哪一句有人笑，哪一句需要再交代清楚，回去改稿時都用得上。<span class="keep-together">2024 年</span>，我還去<a href="#work-hsinchu-comedy-interview">採訪站立風城團長</a>，問地方劇團怎麼找場地、找觀眾。同年創立<a href="#work-gongwan">貢丸喜劇社</a>，想讓同學在校園也有地方試講。名字借的是新竹的貢丸，念起來也像「共玩」。</p>
+
+        <h3>現在的教室</h3>
+        <p>我在交大也雙主修外文。做<a href="#work-grammar-magic">英文祈使句試教</a>時，我把預言信封放在桌上，讓學生先照英文指令選球，再換他用英文指揮同桌。在<a href="#work-chem-site">苑裡高中教化學</a>，我把解題拆成幾步，讓學生能停在自己卡住的地方。在<a href="#work-trainer-course">伯樂教育</a>錄師培課時，我又得把平常做慣的事講一遍，連走進教室第一句話怎麼說，都要讓第一次帶班的老師聽完就有辦法試。</p>
+        <p>我想把這些課帶到平常比較少有機會接觸才藝的地方。幾年後，學生如果還記得有一堂課，自己也敢站上臺試試看，我就會很高興。</p>
+      </div>
       <dl class="about-credentials">
         <div><dt>授課經驗</dt><dd>截至 2026 年 11 月，累計授課<span>逾 800 小時</span>，學生<span>逾 1 萬人次</span>。</dd></div>
         <div><dt>師培獎學金</dt><dd>陽明交大 <span>115 學年度</span> <span>師資培育獎學金受獎生</span></dd></div>
