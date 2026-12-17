@@ -6,19 +6,18 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f3efe2">
 <title>昆蟲對戰室</title>
-<meta name="claude:search" content="給小學生玩的昆蟲卡對戰遊戲原型：用剪刀石頭布出拳，每隻昆蟲有拿手拳、能量和一次性能力，打贏野生昆蟲後可以撒網觀察。有新手教學、圖鑑、雙人對戰、掃卡輸入卡號、可列印的實體卡和不用平板的紙本玩法。畫面是明亮的草地場景與手繪風昆蟲插圖，配有程式合成的原創配樂。">
+<meta name="description" content="跟小瓢學猜拳，帶著你的昆蟲到野外挑戰，或找朋友一起玩。入門版學拿手拳，標準版再學怎麼用技能。">
 
 <!--
-昆蟲對戰室（insect/）— 原型 v0.2
+昆蟲對戰室（insect/）— A 標 · 入門與標準
 單一檔案、沒有建置步驟，推到 main 就會發布在 https://yangyang-shengming.github.io/insect/
 資料都在下面的 <script>：
-- INSECTS：一張卡一筆。code（4 碼）印在實體卡的 QR 和卡號上，QR 內容是 SITE + '#c=' + code。
+- INSECTS：一張卡一筆。no 為固定圖鑑號，mark 為規則標記。舊卡號 code（4 碼）仍用於玩家紀錄和 QR，QR 內容是 SITE + '#c=' + code。
   ⚠ code 永遠不能改、不能刪、不能重複使用，否則印好的卡會失效。退休的卡也要留在陣列裡。
   ⚠ SITE（網址）也不能改；網站搬家前要先想好舊網址怎麼轉過去。
 - 印在卡上的只有不會變的東西：名字、圖、拿手拳、能力、大小、速度、四個標籤。
-  對戰數值（血量、能量、連打門檻、電腦對手的習慣）只在網站裡，可以隨時調整，不用重印。
-- 紙本規則在 viewRules()，要跟卡面上的能力文字一致；改能力文字等於要重印卡。
-- 新手教學的步驟在 TUT；配樂和音效都是程式即時合成（TRACKS、SFX），沒有音檔，旋律是原創的。
+  雙方各有五顆心，標準版每場各使用一次技能。卡面速度只用來比大小。
+- ruleBook() 和 BugLesson 分別是規則和分步練習。紙本與線上共用 resolveDuelRound() 結算。
 - 玩家紀錄只存在瀏覽器 localStorage 的 yy-insect-v1，改格式時要更新 normalize()，讓舊資料還能讀。
 -->
 <style>
@@ -124,9 +123,10 @@ main{max-width:980px;margin:0 auto;padding:16px 16px 56px}
 .c-foot{margin-top:auto;display:flex;align-items:flex-end;gap:calc(1.6*var(--k))}
 .c-qr{flex:none;width:calc(15*var(--k));height:calc(15*var(--k));border-radius:calc(1*var(--k));overflow:hidden;background:#fff}
 .c-qr svg{display:block;width:100%;height:100%}
-.c-code{font:900 calc(3.4*var(--k))/1.1 var(--mono);letter-spacing:calc(.4*var(--k))}
-.c-code small{display:block;font:600 calc(2*var(--k))/1.3 var(--sans);letter-spacing:0;color:#5a6555;margin-top:calc(.4*var(--k))}
-.c-group{margin-left:auto;text-align:right;font-size:calc(2.1*var(--k));color:#5a6555;line-height:1.3}
+.c-code{display:flex;align-items:center;gap:calc(.8*var(--k));white-space:nowrap;font-size:calc(2.4*var(--k));font-weight:800}
+.c-code b{font:900 calc(3.5*var(--k))/1.1 var(--mono);letter-spacing:calc(.12*var(--k))}
+.c-group{margin-left:auto;align-self:flex-end;text-align:right;font-size:calc(2.1*var(--k));color:#5a6555;line-height:1.8;white-space:nowrap}
+.c-mark{display:grid;place-items:center;flex:none;width:calc(4.7*var(--k));height:calc(4.7*var(--k));border-radius:calc(.85*var(--k));background:var(--hand);color:white;font:900 calc(3.5*var(--k))/1 var(--sans)}
 .card.unknown{background:#ece7d8;border-color:#8c8676}
 .card.unknown .c-art{border-color:#8c8676}
 .tile.unknown .art,.card.unknown .c-art .art{filter:brightness(0);opacity:.7}
@@ -182,59 +182,6 @@ main{max-width:980px;margin:0 auto;padding:16px 16px 56px}
 .field>span,.field legend{font-weight:800;padding:0}
 .field input,.field select{min-height:46px;padding:6px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;width:100%;max-width:360px}
 
-/* 對戰 */
-.battle{max-width:640px;margin:0 auto;display:grid;gap:10px}
-.bt-top{display:flex;justify-content:space-between;align-items:center;font-weight:800}
-.panel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:2px solid var(--ink);border-radius:18px;padding:10px 12px}
-.panel.foe{background:#fff8ef}
-.panel.me{background:#f3fbef}
-.p-art{position:relative;width:84px;height:84px;border-radius:16px;background:var(--hand-bg);border:2px solid var(--hand);display:grid;place-items:center}
-.p-art .art{width:76px;height:76px;animation:breathe 2.8s ease-in-out infinite}
-.foe .p-art .art{animation-delay:-1.4s}
-.p-name{font-weight:900;font-size:17px;line-height:1.3}
-.p-name small{display:block;font-weight:700;font-size:13px;color:var(--muted)}
-.p-hand{display:inline-block;font-size:13px;font-weight:800;color:var(--hand);background:var(--hand-bg);border-radius:99px;padding:0 8px;margin-left:4px}
-.hp{display:flex;gap:3px;margin:6px 0 4px;max-width:220px}
-.hp i{flex:1;height:12px;border-radius:4px;background:#e2dccb;border:1.5px solid #c9c1aa;transition:background .3s}
-.hp i.on{background:var(--red);border-color:#a8202d}
-.en{display:flex;align-items:center;flex-wrap:wrap;gap:3px;font-size:13px;font-weight:800}
-.en i{width:20px;height:9px;border-radius:5px;background:#e2dccb}
-.en i.on{background:var(--sun)}
-.en.full i.on{box-shadow:0 0 8px var(--sun)}
-.sts{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.sts span{font-size:12px;font-weight:800;background:#efe9d8;border-radius:99px;padding:0 8px}
-.note{font-size:13px;color:var(--muted);margin:4px 0 0}
-.arena{position:relative;overflow:hidden;background:linear-gradient(#eaf6ff,#f5fbec 55%,#d8eec8);border:2px solid var(--ink);border-radius:18px;padding:12px;text-align:center}
-.throws{display:flex;justify-content:center;align-items:center;gap:18px}
-.throw{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:42px;background:#fff;border:3px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.12)}
-.throw.h-rock,.throw.h-scissors,.throw.h-paper{border-color:var(--hand);background:var(--hand-bg)}
-.throw.shake{animation:bob .21s ease-in-out 3}
-.throw.pop{animation:pop .45s ease-out}
-.vs{font-weight:900;color:#fff;background:var(--ink);border-radius:99px;padding:2px 10px;transform:rotate(-6deg)}
-.who{font-size:12px;color:var(--muted);font-weight:700}
-.msg{white-space:pre-line;font-weight:800;margin:8px 0 0;min-height:2.6em}
-.chant{font-size:22px;font-weight:900;letter-spacing:.1em;animation:pop .4s ease-out}
-.banner-ab{position:absolute;left:50%;top:42%;z-index:4;background:var(--sun);border:3px solid var(--ink);border-radius:14px;padding:6px 18px;font-weight:900;font-size:21px;white-space:nowrap;box-shadow:0 4px 0 var(--ink);animation:bannerIn 1.5s ease-out forwards;pointer-events:none}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tools .btn{min-height:58px;flex-direction:column;gap:0;font-size:15px;padding:6px 10px}
-.tools .btn small{font-weight:600;font-size:12px}
-.btn.ab{background:#fff4c2}
-.btn.ab.ready{animation:ready 1.2s ease-in-out infinite}
-.hands{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
-.hand{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:96px;border-radius:18px;border:2.5px solid var(--hand);background:var(--hand-bg);color:var(--hand);cursor:pointer;box-shadow:0 5px 0 var(--hand);font-weight:900;padding:6px 4px;transition:transform .06s,box-shadow .06s}
-.hand:hover:not(:disabled) .e{transform:scale(1.12) rotate(-6deg)}
-.hand:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--hand)}
-.hand .e{font-size:36px;line-height:1.1;transition:transform .15s}
-.hand small{font-size:12px;font-weight:700;color:var(--ink)}
-.hand i{position:absolute;top:-10px;right:-4px;font-style:normal;font-size:11px;background:var(--sun);color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:0 6px}
-.hand:disabled{opacity:.3;cursor:not-allowed}
-.cover{background:var(--ink);color:#fff;border-radius:18px;padding:22px 16px;text-align:center}
-.cover .btn{color:var(--ink)}
-.cover .art{width:70px;height:70px;animation:float 2.6s ease-in-out infinite}
-.mash{width:100%;min-height:120px;border-radius:22px;border:3px solid var(--ink);background:var(--sun);font-size:24px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none;animation:mashPulse .5s ease-in-out infinite}
-.mash:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
-.bar{height:16px;border-radius:99px;background:#e2dccb;border:2px solid var(--ink);overflow:hidden;margin:10px 0}
-.bar i{display:block;height:100%;width:0;background:var(--leaf);transition:width .08s}
 .over,.capture{position:relative;overflow:hidden;text-align:center;background:var(--surface);border:2px solid var(--ink);border-radius:18px;padding:18px}
 .over h2,.capture h2{justify-content:center;margin-top:0}
 .over .row,.capture .row{justify-content:center}
@@ -257,24 +204,7 @@ main{max-width:980px;margin:0 auto;padding:16px 16px 56px}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .confetti i{position:absolute;top:-14px;width:9px;height:13px;border-radius:2px;animation:fall 2.4s ease-in both}
 .over>*:not(.confetti),.capture>*:not(.confetti){position:relative;z-index:1}
-.modal{position:fixed;inset:0;z-index:50;background:rgba(20,28,20,.55);display:grid;place-items:center;padding:16px;animation:fadeIn .2s ease-out}
-.modal-box{background:var(--surface);border:3px solid var(--ink);border-radius:20px;padding:18px;max-width:460px;width:100%;max-height:calc(100vh - 32px);overflow:auto;animation:popIn .3s ease-out}
-.qz-opts{display:grid;gap:10px;margin:12px 0}
-.qz-opts .btn{justify-content:flex-start;text-align:left}
-.qz-opts .btn:disabled{opacity:1;cursor:default}
-.qz-opts .btn.right{background:#d8f0cf;border-color:var(--leaf)}
-.qz-opts .btn.wrong{background:#ffe1e4;border-color:#b4232c;animation:shake .4s}
-
-/* 新手教學 */
-.guide{position:sticky;top:60px;z-index:5;display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;align-items:start;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 12px;box-shadow:0 4px 0 var(--ink)}
-.guide.new{animation:popIn .35s ease-out}
-.g-art .art{width:60px;height:60px;animation:float 2.4s ease-in-out infinite}
-.guide b{font-size:14px;color:var(--leaf-d)}
-.guide p{margin:2px 0 8px;font-weight:700;line-height:1.55}
-.g-skip{position:absolute;top:4px;right:6px;min-height:36px;border:0;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline}
-.tut-hl{position:relative;z-index:2;outline:4px solid var(--sun)!important;outline-offset:3px;animation:ring 1.3s ease-out infinite}
-
-/* 掃卡、設定、規則、印卡 */
+/* 掃卡、設定、規則 */
 .code-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 4px}
 .code-form label{font-weight:800}
 .code-form input{font:900 24px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;width:9ch;min-height:52px;padding:6px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff}
@@ -291,8 +221,6 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
 .rules ol,.rules ul{padding-left:1.4em}
 .rules li{margin:4px 0}
 .tip{background:#fff7d6;border-left:5px solid var(--sun);padding:8px 12px;border-radius:0 10px 10px 0}
-.sheet{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
-.sheet .card{--k:min(3.6px,calc((100vw - 40px)/63))}
 
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes popIn{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -326,27 +254,264 @@ summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:
   body{background:#fff;font-size:11pt}
   .topbar,.foot,.no-print{display:none!important}
   main{padding:0;max-width:none}
-  .sheet{display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;gap:2mm;justify-content:center;margin:0;break-after:page}
-  .sheet:last-child{break-after:auto}
-  .sheet .card{--k:1mm;break-inside:avoid}
   .card::after{display:none!important}
   .rules h2{break-after:avoid}
   .tip{border:1px solid #d6b000;border-left-width:5px}
 }
+/* BEGIN classroom styles */
+/* 昆蟲對戰室 · 入門與標準 */
+:root{--ink:#153e32;--leaf:#0f674e;--leaf-d:#093b30;--bg:#f6f4e8;--line:#c8d3bc;--rock:#99450f;--sci:#b32d4d;--pap:#05668b}
+.topbar{position:static;color:#fffbee;background:#103e32;border:0;border-bottom:3px solid #e4bf67;min-height:62px;padding-inline:max(16px,calc(50% - 465px))}
+.nav a:hover,.nav-btn:hover,.nav a[aria-current=page]{background:#ffffff21}
+.nav a{font-size:15px}.brand{letter-spacing:.06em}.brand .art{background:#fff8e0;border-radius:50%;width:38px;height:38px}
+main{padding:22px 18px 28px}body{line-height:1.55}.foot{text-align:center;color:#5d725f}
+.btn:not(.danger):not(.primary){border-color:#b6c6b2;box-shadow:0 3px #b6c6b2}.btn:not(.danger):not(.primary):active{box-shadow:none}
+.btn,.path,.rule-pick button,.practice-link,.mini{transition:transform .14s,box-shadow .14s}
+.btn:enabled:hover,.path:hover,.practice-link:hover,.rule-pick button:hover{transform:translateY(-2px)}
+button:disabled{cursor:default}
+.lobby{max-width:830px;margin:0 auto}
+.pasture{position:relative;isolation:isolate;overflow:hidden;padding:36px 5% 48px;background:linear-gradient(125deg,#e6f1d8 28%,#e5f3df 54%,#d9eced);border:1px solid #bed3b0;border-bottom:0;border-radius:28px 28px 0 0}
+.hello{position:relative;z-index:2}
+.hello small{font-size:13px;font-weight:800;color:#38684a;letter-spacing:.12em}
+.hello h1{font-size:clamp(35px,4vw,44px);font-weight:950;letter-spacing:.04em;margin:6px 0}
+.hello p{font-size:17px;font-weight:650;margin-bottom:0}
+.warm-sun{position:absolute;top:14%;right:9%;background:#ffdb7d;width:66px;height:66px;border-radius:50%;box-shadow:0 0 0 11px #ffeca17a,0 0 0 23px #fff8d459}
+.tree{position:absolute;border-radius:50%}
+.hill-one{width:67%;height:113%;bottom:-68%;right:-18%;background:#abd690;transform:rotate(-9deg)}
+.hill-two{width:87%;height:80%;bottom:-60%;right:10%;background:#90be7b;transform:rotate(4deg)}
+.hill-three{width:120%;height:90%;bottom:-79%;right:-40%;background:#397e59;transform:rotate(-3deg)}
+.garden{position:absolute;right:3%;bottom:14%;width:45%;display:flex;justify-content:center;align-items:end}
+.garden svg{width:32%;filter:drop-shadow(0 9px 4px #0d481526);transform:rotate(-28deg)}
+.garden svg:nth-child(2){width:38%;transform:rotate(4deg);animation:float 4s ease-in-out infinite}
+.garden svg:nth-child(3){transform:rotate(23deg)}
+.choose-game{background:#fffef8;border:1px solid var(--line);border-top:0;border-radius:0 0 26px 26px;padding:22px 4% 27px;box-shadow:0 15px 38px -28px #3147255c}
+.rule-pick,.game-paths,.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rule-pick button{cursor:pointer;text-align:left;border:2px solid #d8dfd0;background:#fafbf5;border-radius:17px;display:flex;align-items:center;gap:13px;padding:13px 17px}
+.rule-pick button[aria-pressed=true]{border-color:var(--leaf);background:#eaf6e9}
+.rule-pick i{display:grid;place-items:center;color:#fffdf5;background:var(--leaf);width:46px;height:46px;border-radius:14px;--cut:var(--leaf);font:24px var(--sans)}
+.rule-pick button+button i{background:#713c16}
+.rule-pick b,.path b{font-size:21px;display:block;font-weight:900}
+.rule-pick small,.path small,.welcome-line small,.links span{display:block;font-size:14px;color:#4e6456;line-height:1.5}
+.rule-pick em{font-style:normal;display:grid;place-items:center;background:#fff;border:2px solid var(--line);width:23px;height:23px;border-radius:50%;margin-left:auto;font-size:14px;font-weight:900}
+.rule-pick button[aria-pressed=true] em{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.welcome-line,.mode-strip{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0}
+.welcome-line{background:#fff3d3;border-radius:14px;padding:12px 18px}
+.welcome-line b{font-size:17px}
+.practice-link{display:inline-flex;align-items:center;font-weight:850;padding:6px 15px 6px 10px;color:#503210;background:#ffda7a;gap:7px;min-height:47px;border-radius:14px;text-decoration:none;box-shadow:0 3px #cb9639}
+.practice-link .art{width:34px;height:34px}.practice-link span{font-size:20px}
+.path{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#fff;text-decoration:none;border-radius:18px;padding:12px 16px 12px 22px;background:#12664d;box-shadow:0 4px #08432f}
+.path small{color:#fffeeb;margin-top:4px}.path i{font-style:normal;font-size:22px}
+.path .art{width:64px;flex:none;background:#fff8e3;border-radius:50%}
+.duo{background:#135974;box-shadow:0 4px #0b3b51}
+.links{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.links a{font-size:17px;letter-spacing:.03em;font-weight:800;padding:13px;text-align:center;text-decoration:none;background:#fffef6;border-radius:15px;border:1px solid var(--line)}
+.links a:hover{border-color:var(--leaf)}
+.mode-strip .rule-pick{flex:1}
+.select-view h1{font-size:26px}.duel-side,.box{border:1px solid var(--line)}
+.select-view .lead{font-size:15px}
+.select-view .sticky-go{z-index:3;background:#f6f4e8f5;border-radius:18px 18px 0 0;box-shadow:0 -5px 10px #103e3212;padding:10px 4px 12px;backdrop-filter:blur(7px)}
+.select-view .tile{scroll-margin-block:10px 145px}
+.history{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:14px;font-weight:650;margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
+.history span{display:flex;gap:3px;align-items:center;color:var(--hand)}
+.choice,.turn-screen,.report,.hello p,.lr-coach,.practice-link{overflow-wrap:anywhere;text-wrap:pretty}
+.turn-screen span,.choice h2,.lr-coach strong{text-wrap:balance}
+body[data-view="battle"] .nav a{display:none}
+.nav-btn{color:inherit}
+.tile{border-width:1px}.tile-meta svg{color:var(--hand);--cut:var(--hand-bg)}.tile[aria-pressed=true]{outline-width:3px}.tile-name{word-break:keep-all}
+.c-hand svg{width:calc(4.4*var(--k));height:auto;--cut:var(--hand)}
+.first-scan{padding:14px 17px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-radius:17px;background:#e7efda;border:1px solid var(--line);margin:14px 0}
+.bout,.book{max-width:740px;margin:0 auto}.battle-head,.actions,.turn-screen,.life,.best,.win-row div,.bug-panel header,.ab-state{display:flex;align-items:center;gap:9px;justify-content:center}
+.battle-head{justify-content:space-between;font-size:18px;flex-wrap:wrap;margin-bottom:14px}
+.mini{border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:750;min-height:43px;padding:7px 14px;cursor:pointer}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr);align-items:center;text-align:center}
+.bug-panel{display:grid;gap:8px;align-content:start;align-self:stretch;background:var(--surface);border:1px solid var(--line);border-radius:21px;overflow:hidden;box-shadow:0 5px #dce0d0}
+.bug-panel header{justify-content:space-between;gap:4px;padding:10px 16px;color:white;background:var(--hand);font-size:18px}
+.bug-panel header span{font-size:14px;overflow-wrap:anywhere}
+.bug-panel header b{flex:none}
+.habitat{position:relative;display:grid;place-items:center;padding-top:2px}
+.habitat .art{width:clamp(86px,16vh,140px);background:var(--hand-bg);border-radius:50%;animation:breathe 2.8s ease-in-out infinite}
+.life{color:#da354c;gap:5px}
+.life svg{width:24px}.life .lost{color:#d7ddd2}
+.life b{font-size:21px;margin-left:3px;color:var(--ink)}
+.best{color:var(--hand);font-weight:850;gap:6px;--cut:var(--surface);font-size:16px;margin-bottom:10px}
+.ab-state{flex-wrap:wrap;gap:7px;background:var(--hand-bg);padding:7px;color:var(--hand);margin-top:-10px}.ab-state small{font-size:14px;color:#18372b}
+.change{position:absolute;top:20%;left:68%;font-size:27px;line-height:1.1;transform:rotate(7deg);color:var(--red);background:#fffef2;border-radius:20px;padding:5px 10px;box-shadow:0 3px 8px #4b352121}
+.change.heal{color:var(--leaf)}
+.vs-new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:22px}
+.vs-new span{font-size:15px;display:grid;color:var(--hand);--cut:var(--bg)}.vs-new em{font-style:normal;font-weight:650;font-size:14px}
+.station{border-radius:18px;border:1px solid var(--line);background:#fffef8;margin-top:20px;padding:18px;text-align:center;font-size:17px}
+.turn-screen{flex-direction:column;gap:12px}.turn-screen b{font-size:22px;overflow-wrap:anywhere}
+.choice h2{margin:0 0 13px;justify-content:center;overflow-wrap:anywhere}
+.actions{flex-wrap:wrap;gap:12px;margin-top:12px}
+.choice small{display:block;font-size:15px;color:var(--muted);margin-top:13px}
+.choice .btn,.actions .btn{min-width:128px}
+.throws-new{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.throws-new .btn{min-width:0;display:flex;flex-direction:column;padding:12px 2px;gap:3px;font-size:19px;color:var(--hand);--cut:var(--surface)}
+.throws-new .btn.boost{border-color:var(--hand);background:var(--hand-bg);box-shadow:0 3px var(--hand);--cut:var(--hand-bg)}
+.throws-new small{font-size:14px;color:var(--hand);margin:0}.stop{display:block;margin:0 auto 12px;color:var(--sci)}
+.report{font-size:18px;font-weight:800;line-height:1.6;overflow-wrap:anywhere}
+.report small{display:block;font-size:15px;color:var(--muted);margin-bottom:6px}
+.over{margin-top:12px;border:0;background:#eef6e5}
+#help-round{width:min(570px,93vw);max-height:88dvh;padding:18px;border-radius:18px;border:0;color:var(--ink);background:var(--surface)}
+#help-round::backdrop{background:#142e25b0}#help-round ol,.book ol{padding-left:22px}
+.win-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.win-row div{border:1px solid var(--line);padding:10px 0;flex-wrap:wrap;gap:5px;background:var(--surface);border-radius:12px;font-weight:850}
+.win-row span{display:flex;color:var(--hand);--cut:var(--surface)}.win-row small{width:100%;text-align:center}
+.book section{margin:16px 0;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--surface)}
+.book section>h2:first-child{margin-top:0}
+[hidden]{display:none!important}
+@media(max-width:770px){
+ .mode-strip{flex-direction:column;align-items:stretch}.mode-strip .practice-link{align-self:center}
+ .welcome-line{gap:8px;padding:12px}.path{padding:12px}.path i{display:none}
+ .path .art{width:49px}.hello p{font-size:15px}.hello h1{font-size:32px}
+ .rule-pick button{padding:10px;gap:7px}.rule-pick b{font-size:19px}.rule-pick i{width:39px;height:39px}
+}
+@media(max-width:570px){
+ .topbar{min-height:54px;padding-inline:10px;gap:3px}.brand{font-size:16px;letter-spacing:0}.brand .art{width:30px;height:30px}.nav a,.nav-btn{font-size:14px;min-width:38px;padding:0 6px}
+ main{padding:13px 10px 22px}
+ .pasture{padding:18px 12px 24px;text-align:center}
+ .hello small{font-size:11px}.hello h1{font-size:30px;margin:1px auto 4px}.hello p{font-size:15px}
+ .warm-sun{width:38px;height:38px;right:7%;top:40%}.garden{position:relative;width:202px;bottom:auto;right:auto;margin:0 auto 5px}.garden svg{max-height:76px}
+ .hill-one{bottom:-58%}.hill-two{bottom:-57%;background:#c3e3a5}.hill-three{bottom:-81%}
+ .rule-pick,.game-paths,.links{gap:8px}.choose-game{padding:14px 11px 17px}
+ .rule-pick button{position:relative;padding:10px 6px 10px 11px;display:block}.rule-pick b{font-size:18px}.rule-pick i{display:none}.rule-pick em{position:absolute;right:9px;top:13px;width:19px;height:19px}
+ .welcome-line{flex-direction:column;text-align:center;padding:10px;gap:7px;margin:10px auto}
+ .welcome-line b{font-size:15px}.welcome-line small{display:none}.practice-link{font-size:15px;min-height:44px;justify-content:center;width:100%;padding:4px 8px}
+ .path{flex-direction:column-reverse;text-align:center;gap:4px;padding:12px 6px}.path b{font-size:18px}.path small{font-size:12px;text-wrap:balance}.path .art{width:46px}
+ .links a{font-size:15px;padding:10px 1px}.links span{font-size:12px;letter-spacing:0}
+ .pair{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr)}.vs-new{font-size:17px;gap:4px}.vs-new span{font-size:12px}.vs-new svg{width:27px}
+ .bug-panel{gap:5px;border-radius:15px}.bug-panel header{flex-direction:column;gap:0;padding:5px 2px;font-size:15px}.bug-panel header span{font-size:12px}
+ .habitat .art{width:83px}.life{gap:2px}.life svg{width:16px}.life b{font-size:15px}.best{font-size:14px;margin-bottom:8px}
+ .ab-state{margin-top:-4px;gap:0;flex-direction:column;font-size:14px;line-height:1.3}.ab-state small{font-size:12px}
+ .station{padding:14px 9px;font-size:15px;margin-top:14px}
+ .battle-head{font-size:16px;margin:0 0 10px}.mini{font-size:14px;padding:6px 11px}
+ .throws-new{gap:7px}.throws-new .btn{font-size:17px}.throws-new svg{width:38px;height:38px}.throws-new small{font-size:12px}
+ .choice h2,.turn-screen b,.report{font-size:17px}.choice small{font-size:13px}.choice .actions .btn{min-width:0;padding:10px;flex:1}
+ .win-row div{gap:1px;line-height:1.3}.win-row svg{width:22px}.win-row small{font-size:12px}.book section{padding:13px}
+ .change{font-size:18px;padding:4px 6px}.select-view .picker{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile-name{font-size:13px;word-break:normal}.tile{padding-inline:3px}.select-view .duel-side{padding:10px}
+}
+@media(max-width:365px){
+ .nav a,.nav-btn{min-width:31px;padding:0 4px;font-size:13px}.brand{font-size:15px}.brand .art{display:none}.rule-pick small{font-size:12px}
+ .choice .throws-new .btn small{font-size:11px}
+}
+@media print{.rules details:not([open])>:not(summary){display:block}.book section{break-inside:avoid}}
+
+
+.learn{
+  --lr-green:#0c553c;--lr-dark:#173e32;--lr-brass:#f4c761;--lr-stroke:#c8d9c8;
+  color:var(--lr-dark);line-height:1.48;font-size:16px;background:#fffef6;
+  margin:12px auto 22px;padding:0;width:100%;max-width:738px;
+  border:1px solid var(--lr-stroke);border-radius:24px;overflow:hidden;text-align:left;
+  box-shadow:0 12px 34px -22px #154a2b55;
+}
+.learn *{box-sizing:border-box}
+.learn .lr-head,.learn .lr-foot,.learn .lr-actions,.learn .lr-life,.learn .lr-coach,.learn .lr-sign,.learn .lr-action{display:flex;align-items:center}
+.learn .lr-head{background:var(--lr-green);color:#fffdf3;justify-content:space-between;gap:6px;padding:13px 5%}
+.learn .lr-head strong{font-size:20px;font-weight:900;letter-spacing:.03em}
+.learn .lr-head span{font-size:14px;color:#ffe499;font-weight:750}
+.learn .lr-track{display:flex;gap:8px;margin:16px 5% 0;text-align:center}
+.learn .lr-track span{flex:1;color:#586957;font-size:14px;font-weight:650;white-space:nowrap}
+.learn .lr-track span:before{content:'';display:block;background:#e1e8dd;height:6px;border-radius:6px;margin-bottom:6px}
+.learn .lr-track .lr-past:before{background:#71a388}
+.learn .lr-track [aria-current]{color:var(--lr-green);font-weight:900}
+.learn .lr-track [aria-current]:before{background:#0c714c}
+.learn .lr-arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:5px;margin:14px 5%}
+.learn .lr-side strong{display:block;font-weight:900;font-size:18px}
+.learn .lr-portrait{background:radial-gradient(ellipse at 32% 25%,#f4ffd9,#d7e8af);border-radius:50%;width:min(124px,100%);aspect-ratio:1;margin:0 auto 4px;overflow:hidden}
+.learn .lr-side-foe .lr-portrait{background:radial-gradient(ellipse at 32% 25%,#fff6d6,#f5e1b4)}
+.learn .lr-portrait svg,.learn .lr-helper svg{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0}
+.learn .lr-life{justify-content:center;margin:5px 0 8px;gap:3px}
+.learn .lr-life svg{width:min(23px,17%);height:auto}
+.learn .lr-full{color:#d83b4d}.learn .lr-empty{color:#dde4dd}
+.learn .lr-sign{display:inline-flex;justify-content:center;min-height:38px;gap:6px;background:white;border-radius:11px;padding:5px 13px;font-size:16px;font-weight:800;border:1px solid var(--lr-stroke);white-space:nowrap}
+.learn .lr-sign svg,.learn .lr-pick svg{display:block;flex-shrink:0}
+.learn .lr-middle{display:grid;justify-items:center;align-content:center;gap:8px;color:var(--lr-green);font-weight:850;font-size:15px}
+.learn .lr-middle b{font-size:24px;letter-spacing:.04em;color:#597263}
+.learn .lr-middle small{font-size:14px;background:#faebbf;color:#81491c;border-radius:9px;padding:5px 10px}
+.learn .lr-coach{background:#e7f1de;margin:0 4%;padding:13px 17px;gap:13px;border-radius:17px;text-wrap:pretty}
+.learn .lr-coach strong{display:block;font-size:19px;font-weight:900;line-height:1.45}
+.learn .lr-helper{flex:none;width:51px}
+.learn .lr-coach p{margin:4px 0 0;padding:0;font-size:16px;color:#355a43;line-height:1.55}
+.learn .lr-actions{justify-content:center;align-items:stretch;gap:12px;margin:13px 4%}
+.learn .lr-action{
+  margin:0;cursor:pointer;flex:1;justify-content:center;gap:4px;font:inherit;font-weight:800;font-size:18px;
+  color:var(--lr-green);border:2px solid var(--lr-stroke);border-radius:16px;background:white;
+  min-height:53px;padding:11px 7px;line-height:1.36;touch-action:manipulation;
+  box-shadow:0 3px 0 #c6d4c5;transition:transform .12s,box-shadow .12s;
+}
+.learn .lr-action:focus-visible{outline:3px solid #16396c;outline-offset:2px}
+.learn .lr-go{background:var(--lr-green);color:white;border-color:var(--lr-green);box-shadow:0 3px 0 #073a27}
+.learn .lr-skill{background:var(--lr-brass);border-color:#e6ad45;box-shadow:0 3px 0 #d19439;color:#573411}
+.learn .lr-pick{flex-direction:column;--cut:white}
+.learn .lr-pick strong{font-size:19px;font-weight:900}
+.learn .lr-pick small{font-size:14px}
+.learn .lr-rock{color:#a74a0e}.learn .lr-scissors{color:#b12946}.learn .lr-paper{color:#04678b}
+.learn .lr-tip{font-size:14px;color:#4f6554;line-height:1.5;margin:16px 5% 10px;text-align:center;text-wrap:pretty}
+.learn .lr-compare{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:4px;color:var(--lr-dark);padding:11px 7px;border-radius:12px;margin:10px 4%;background:#fff1ca}
+.learn .lr-compare>b{grid-column:1/-1}
+.learn .lr-compare span b{color:#823e16}
+.learn .lr-foot{border-top:1px solid #d9dfcf;justify-content:space-between;gap:10px;padding:3px 4%}
+.learn .lr-foot .lr-action{color:#385d46;min-height:44px;flex:none;font-size:14px;border:none;background:transparent;box-shadow:none;padding:6px 10px}
+@media(hover:hover){
+  .learn .lr-action:hover{border-color:currentColor;transform:translateY(-2px)}
+  .learn .lr-foot .lr-action:hover{background:#e7f1de}
+}
+.learn .lr-action:active{box-shadow:none;transform:translateY(2px)}
+@media(max-width:540px){
+  .learn{border-radius:17px;margin-top:6px}
+  .learn .lr-head{padding:11px 4%}.learn .lr-head strong{font-size:17px}.learn .lr-head span{font-size:13px}
+  .learn .lr-track{gap:5px;margin:12px 4% 0}
+  .learn .lr-track span{font-size:13px}
+  .learn .lr-arena{margin:12px 3%;gap:4px}
+  .learn .lr-side strong{font-size:16px}
+  .learn .lr-portrait{width:min(91px,100%)}
+  .learn .lr-life{gap:2px;margin:3px auto 5px}
+  .learn .lr-life svg{width:min(19px,17%)}
+  .learn .lr-middle{font-size:13px;gap:6px}
+  .learn .lr-middle b{font-size:20px}
+  .learn .lr-middle small{font-size:12px;padding:4px 6px}
+  .learn .lr-sign{font-size:14px;padding:3px 6px;gap:3px;min-height:34px}
+  .learn .lr-sign svg{width:22px;height:22px}
+  .learn .lr-helper{width:33px}
+  .learn .lr-coach{gap:8px;padding:11px 10px;margin:0 3%;border-radius:14px}
+  .learn .lr-coach strong{font-size:17px}
+  .learn .lr-coach p{font-size:15px;margin-top:3px}
+  .learn .lr-actions{gap:7px;margin:12px 3%}
+  .learn .lr-action{border-radius:12px;font-size:16px;padding:9px 4px}
+  .learn .lr-pick svg{width:39px;height:39px}
+  .learn .lr-pick strong{font-size:17px}
+  .learn .lr-pick small{font-size:13px}
+  .learn .lr-compare{grid-template-columns:1fr;font-size:15px}
+  .learn .lr-tip{font-size:13px;margin:15px 5% 9px}
+}
+@media(max-width:360px){
+  .learn .lr-track span{font-size:12px}.learn .lr-head strong{font-size:15px}
+  .learn .lr-sign{font-size:13px}.learn .lr-action{font-size:15px}.learn .lr-pick strong{font-size:16px}
+}
+@media(max-height:700px) and (min-width:541px){
+  .learn .lr-portrait{width:91px}
+  .learn .lr-arena,.learn .lr-track,.learn .lr-tip{margin-block:8px}
+  .learn .lr-pick svg{width:35px;height:35px}
+  .learn .lr-coach{padding-block:9px}
+}
+@media(prefers-reduced-motion:reduce){.learn .lr-action{transition:none}}
+/* END classroom styles */
 </style>
 </head>
 <body>
 <header class="topbar no-print">
   <a class="brand" href="#home" id="brand">昆蟲對戰室</a>
   <nav class="nav" aria-label="主要">
+    <a href="#rules" data-nav="rules">規則</a>
     <a href="#dex" data-nav="dex">圖鑑</a>
     <a href="#scan" data-nav="scan">掃卡</a>
-    <button type="button" class="nav-btn" id="mute" data-act="mute" aria-label="配樂">🎵</button>
+
     <a href="#options" data-nav="options" aria-label="設定">⚙️</a>
   </nav>
 </header>
 <main id="app"><noscript>這個遊戲需要開啟 JavaScript。</noscript></main>
-<footer class="foot no-print">昆蟲對戰室 原型 v0.2・設計：羊羊老師・昆蟲資料與數值還在測試，正式版前會再查證。配樂與音效為程式即時合成的原創旋律。</footer>
+<dialog id="help-round" aria-label="本場規則"></dialog>
+<footer class="foot no-print">昆蟲對戰室　·　羊羊老師　·　A 標試玩版</footer>
 
 <script>
 'use strict';
@@ -541,14 +706,14 @@ function confetti(n=30){
 }
 
 /* ---------- 卡片資料 ---------- */
-const HAND={rock:{e:'✊',n:'石頭',part:'硬殼・衝撞'},scissors:{e:'✌️',n:'剪刀',part:'大顎・鐮刀・螫針'},paper:{e:'🖐️',n:'布',part:'翅膀・閃躲'}};
+const HAND={rock:{e:'👊',n:'石頭',part:'硬殼・衝撞'},scissors:{e:'✌️',n:'剪刀',part:'大顎・鐮刀・螫針'},paper:{e:'🖐️',n:'布',part:'翅膀・閃躲'}};
 const BEATS={rock:'scissors',scissors:'paper',paper:'rock'};
 const NEXT={rock:'scissors',scissors:'paper',paper:'rock'};
 const RAR={1:{s:'★',n:'常見'},2:{s:'★★',n:'少見'},3:{s:'★★★',n:'保育類'}};
 const LV={low:'低年級',mid:'中年級',high:'高年級'};
 const LVN={low:1,mid:2,high:3};
 const INSECTS=[
- {code:'PW7K',art:'ladybug',name:'七星瓢蟲',group:'昆蟲・鞘翅目',hand:'rock',rarity:1,starter:true,mm:7,speed:2,eat:'吃蚜蟲',meta:'完全變態',time:'白天',place:'花園',
+ {code:'PW7K',no:'001',mark:'A',art:'ladybug',name:'七星瓢蟲',group:'昆蟲・鞘翅目',hand:'rock',rarity:1,starter:true,mm:7,speed:2,eat:'吃蚜蟲',meta:'完全變態',time:'白天',place:'花園',
   ability:{key:'heal2',name:'吃蚜蟲',text:'回復 2 血'},
   ai:{type:'shy',name:'裝死型',hint:'被打中之後，下一拳常常縮成一團，出石頭。'},
   fact:'一隻七星瓢蟲一天可以吃掉幾十隻蚜蟲，是農夫的好幫手。遇到危險時，牠還會裝死。',
@@ -556,7 +721,7 @@ const INSECTS=[
   q:[{lv:1,q:'瓢蟲有幾隻腳？',a:['6 隻','8 隻','4 隻'],ex:'所有昆蟲都是 6 隻腳。'},
      {lv:2,q:'七星瓢蟲最愛吃什麼？',a:['蚜蟲','樹葉','花蜜'],ex:'七星瓢蟲是肉食性，專吃蚜蟲，所以農夫很喜歡牠。'},
      {lv:3,q:'瓢蟲是怎麼長大的？',a:['卵→幼蟲→蛹→成蟲','卵→若蟲→成蟲','卵→成蟲'],ex:'瓢蟲是完全變態，牠的幼蟲長得一點也不像成蟲。'}]},
- {code:'HX3D',art:'rhino',name:'獨角仙',group:'昆蟲・鞘翅目',hand:'rock',rarity:2,mm:70,speed:2,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'樹林',
+ {code:'HX3D',no:'002',mark:'A',art:'rhino',name:'獨角仙',group:'昆蟲・鞘翅目',hand:'rock',rarity:2,mm:70,speed:2,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'樹林',
   ability:{key:'shell',name:'硬殼',text:'接下來 3 拳，每次最多只扣 1 血'},
   ai:{type:'brute',name:'蠻力型',hint:'超愛用角衝撞，大多出石頭。'},
   fact:'只有雄的獨角仙有長長的角，用來和其他雄蟲比力氣、搶地盤。',
@@ -564,7 +729,7 @@ const INSECTS=[
   q:[{lv:1,q:'獨角仙的角長在誰身上？',a:['雄蟲','雌蟲','雄蟲和雌蟲都有'],ex:'只有雄蟲有角，雌蟲沒有。'},
      {lv:2,q:'獨角仙的成蟲最常吃什麼？',a:['樹液和水果','樹葉','其他昆蟲'],ex:'成蟲用像刷子的口器舔食樹液和熟透的水果。'},
      {lv:3,q:'甲蟲又硬又厚、像盔甲的前翅叫什麼？',a:['鞘翅','膜翅','鱗翅'],ex:'鞘翅保護身體；真正用來飛的，是藏在下面、薄薄的後翅。'}]},
- {code:'RN9T',art:'dung',name:'糞金龜',group:'昆蟲・鞘翅目',hand:'rock',rarity:2,mm:20,speed:2,eat:'吃糞便',meta:'完全變態',time:'晚上',place:'牧場',
+ {code:'RN9T',no:'003',mark:'A',art:'dung',name:'糞金龜',group:'昆蟲・鞘翅目',hand:'rock',rarity:2,mm:20,speed:2,eat:'吃糞便',meta:'完全變態',time:'晚上',place:'牧場',
   ability:{key:'dung',name:'推糞球',text:'這一拳贏了多扣 1 血；輸了最多只扣 1 血'},
   ai:{type:'stubborn',name:'固執型',hint:'贏了就繼續出同一拳，輸了才換。'},
   fact:'糞金龜會把動物的糞便滾成球、埋進土裡，當作食物和寶寶的家。牠讓土地變肥沃，是大自然的清潔隊。',
@@ -572,7 +737,7 @@ const INSECTS=[
   q:[{lv:1,q:'糞金龜被叫做大自然的什麼？',a:['清潔隊','警察','郵差'],ex:'牠們把動物糞便分解掉，讓土地更肥沃。'},
      {lv:2,q:'糞金龜為什麼要把糞球埋起來？',a:['當食物，也給寶寶住','藏起來不讓人看見','當玩具'],ex:'母蟲會在糞球裡產卵，幼蟲孵出來就有東西吃。'},
      {lv:3,q:'把糞便和死掉的生物分解掉的生物，叫做什麼？',a:['分解者','生產者','消費者'],ex:'分解者把養分還給土壤，植物才能再利用。'}]},
- {code:'LM4V',art:'longarm',name:'台灣長臂金龜',group:'昆蟲・鞘翅目',hand:'rock',rarity:3,mm:60,speed:1,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'山林',
+ {code:'LM4V',no:'004',mark:'A',art:'longarm',name:'台灣長臂金龜',group:'昆蟲・鞘翅目',hand:'rock',rarity:3,mm:60,speed:1,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'山林',
   ability:{key:'hug',name:'長臂抱擊',text:'這一拳只要沒輸，對手就扣 3 血'},
   ai:{type:'random',name:'神秘型',hint:'神出鬼沒，出拳完全猜不透。'},
   fact:'台灣長臂金龜是台灣特有的保育類昆蟲，雄蟲的前腳長得驚人。牠住在山裡的森林，非常少見。',
@@ -580,7 +745,7 @@ const INSECTS=[
   q:[{lv:1,q:'在野外看到保育類昆蟲，應該怎麼做？',a:['只看不抓','抓回家養','帶去學校給同學看'],ex:'保育類受法律保護，不能捕捉或飼養。'},
      {lv:2,q:'台灣長臂金龜最特別的地方是什麼？',a:['雄蟲的前腳特別長','身體會發光','會在水裡游泳'],ex:'雄蟲的前腳又長又彎，看起來像長長的手臂。'},
      {lv:3,q:'「台灣特有種」是什麼意思？',a:['全世界只有台灣有','台灣的數量最多','從台灣傳到國外'],ex:'特有種只生活在台灣，如果在台灣消失，全世界就沒有了。'}]},
- {code:'TK7A',art:'mantis',name:'螳螂',group:'昆蟲・螳螂目',hand:'scissors',rarity:1,starter:true,mm:70,speed:3,eat:'吃小蟲',meta:'不完全變態',time:'白天',place:'草地',
+ {code:'TK7A',no:'005',mark:'A',art:'mantis',name:'螳螂',group:'昆蟲・螳螂目',hand:'scissors',rarity:1,starter:true,mm:70,speed:3,eat:'吃小蟲',meta:'不完全變態',time:'白天',place:'草地',
   ability:{key:'ambush',name:'埋伏',text:'這一拳如果贏，多扣 2 血'},
   ai:{type:'ambush',name:'埋伏型',hint:'常常先出布閃開；連出兩次布之後，下一拳就是剪刀！'},
   fact:'螳螂前面那對像鐮刀的腳叫「捕捉足」，上面有一排尖刺，抓住獵物就不放。牠的頭還能轉動，好像在看你。',
@@ -588,7 +753,7 @@ const INSECTS=[
   q:[{lv:1,q:'螳螂用什麼抓獵物？',a:['前面像鐮刀的腳','嘴巴','翅膀'],ex:'那對腳叫捕捉足，上面有尖刺。'},
      {lv:2,q:'螳螂吃什麼？',a:['其他小蟲','樹葉','花蜜'],ex:'螳螂是肉食性的捕捉高手。'},
      {lv:3,q:'螳螂是哪一種變態？',a:['不完全變態','完全變態','不會變態'],ex:'螳螂寶寶（若蟲）長得像縮小版的成蟲，沒有蛹這個階段。'}]},
- {code:'CJ3F',art:'stag',name:'鍬形蟲',group:'昆蟲・鞘翅目',hand:'scissors',rarity:2,mm:60,speed:2,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'樹林',
+ {code:'CJ3F',no:'006',mark:'A',art:'stag',name:'鍬形蟲',group:'昆蟲・鞘翅目',hand:'scissors',rarity:2,mm:60,speed:2,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'樹林',
   ability:{key:'pinch',name:'夾住不放',text:'這一拳，對手不能出布'},
   ai:{type:'fighter',name:'好戰型',hint:'最愛出剪刀，贏了還會再出一次。'},
   fact:'鍬形蟲頭上那對大夾子其實是牠的大顎。雄蟲會用大顎和對手打架，把對方舉起來摔出去。',
@@ -596,23 +761,23 @@ const INSECTS=[
   q:[{lv:1,q:'鍬形蟲頭上的大夾子是什麼？',a:['大顎（嘴巴的一部分）','角','前腳'],ex:'那是很大的大顎，雄蟲用它打架。'},
      {lv:2,q:'鍬形蟲和獨角仙都是哪一類昆蟲？',a:['甲蟲','蝴蝶','蜻蜓'],ex:'牠們都有又硬又厚的前翅，屬於甲蟲（鞘翅目）。'},
      {lv:3,q:'鍬形蟲的幼蟲住在哪裡？',a:['腐爛的木頭裡','水裡','花朵裡'],ex:'幼蟲吃朽木長大，常常要一年以上才變成成蟲。'}]},
- {code:'BE9M',art:'bee',name:'蜜蜂',group:'昆蟲・膜翅目',hand:'scissors',rarity:1,mm:13,speed:4,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'花園',
-  ability:{key:'sting',name:'螫刺',text:'對手立刻扣 3 血，自己也扣 2 血'},
+ {code:'BE9M',no:'007',mark:'A',art:'bee',name:'蜜蜂',group:'昆蟲・膜翅目',hand:'scissors',rarity:1,mm:13,speed:4,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'花園',
+  ability:{key:'sting',name:'螫刺',text:'對手立刻扣 3 血，自己扣 2 血，至少留 1 血'},
   ai:{type:'cycle',name:'規律型',hint:'照順序出拳：石頭 → 剪刀 → 布 → 石頭……'},
   fact:'蜜蜂會跳「搖擺舞」，告訴同伴花在哪個方向、有多遠。工蜂的螫針有倒鉤，螫了人自己也會死，所以牠不會隨便螫人。',
   task:'到花園看看，蜜蜂的後腳上有沒有黃黃的花粉團？（安靜觀察，不要揮手）',
   q:[{lv:1,q:'蜜蜂從花裡採什麼？',a:['花蜜和花粉','樹葉','露水'],ex:'花蜜做成蜂蜜，花粉是幼蟲的食物。'},
      {lv:2,q:'蜜蜂怎麼告訴同伴花在哪裡？',a:['跳舞','唱歌','寫字'],ex:'蜜蜂用搖擺舞的方向和時間，告訴同伴花的位置。'},
      {lv:3,q:'工蜂螫了人之後，通常會怎樣？',a:['自己也會死掉','毫髮無傷','變得更強'],ex:'螫針有倒鉤，螫人後拔不出來，會連同身體的一部分被扯下。'}]},
- {code:'YU4P',art:'larva',name:'柑橘鳳蝶幼蟲',group:'昆蟲・鱗翅目',hand:'scissors',rarity:1,mm:45,speed:1,eat:'啃葉子',meta:'完全變態',time:'白天',place:'柑橘樹',
-  ability:{key:'pupa',name:'化蛹羽化',text:'這一拳不出也不受傷；之後變成蝴蝶，回復 3 血、拿手拳變成布'},
+ {code:'YU4P',no:'008',mark:'A',art:'larva',name:'柑橘鳳蝶幼蟲',group:'昆蟲・鱗翅目',hand:'scissors',rarity:1,mm:45,speed:1,eat:'啃葉子',meta:'完全變態',time:'白天',place:'柑橘樹',
+  ability:{key:'pupa',name:'化蛹羽化',text:'這拳跳過猜拳。變成蝴蝶後，回復 3 血，拿手拳改成布'},
   ai:{type:'larva',name:'毛毛蟲型',hint:'沒有翅膀，所以從來不出布！（變成蝴蝶以後就不一樣了）'},
   fact:'柑橘鳳蝶的小幼蟲長得像鳥大便，騙過想吃牠的鳥；受到驚嚇時，頭上還會伸出橘色的「臭角」，發出臭味。',
   task:'找找檸檬或橘子樹的葉子上，有沒有綠色的毛毛蟲？用小樹枝輕輕碰牠，看看會不會伸出臭角。',
   q:[{lv:1,q:'柑橘鳳蝶的幼蟲長大會變成什麼？',a:['蝴蝶','螞蟻','甲蟲'],ex:'毛毛蟲經過蛹的階段，就會變成蝴蝶。'},
      {lv:2,q:'柑橘鳳蝶的幼蟲吃什麼葉子？',a:['柑橘類，像檸檬、橘子','竹子','玫瑰'],ex:'牠的名字就是這樣來的。'},
      {lv:3,q:'幼蟲變成蝴蝶之前，要先變成什麼？',a:['蛹','卵','若蟲'],ex:'完全變態：卵→幼蟲→蛹→成蟲。'}]},
- {code:'DR7H',art:'dragonfly',name:'薄翅蜻蜓',group:'昆蟲・蜻蛉目',hand:'paper',rarity:1,starter:true,mm:80,speed:5,eat:'吃小飛蟲',meta:'不完全變態',time:'白天',place:'水邊',
+ {code:'DR7H',no:'009',mark:'A',art:'dragonfly',name:'薄翅蜻蜓',group:'昆蟲・蜻蛉目',hand:'paper',rarity:1,starter:true,mm:80,speed:5,eat:'吃小飛蟲',meta:'不完全變態',time:'白天',place:'水邊',
   ability:{key:'speed',name:'高速飛行',text:'接下來 2 拳，平手算你贏'},
   ai:{type:'dash',name:'衝刺型',hint:'很愛出布，用布贏了會再衝一次。'},
   fact:'蜻蜓的大眼睛由上萬個小眼組成，幾乎看得到四面八方。牠在空中就能抓住蚊子，是飛行高手。',
@@ -620,7 +785,7 @@ const INSECTS=[
   q:[{lv:1,q:'蜻蜓有幾片翅膀？',a:['4 片','2 片','6 片'],ex:'蜻蜓有 2 對翅膀，一共 4 片。'},
      {lv:2,q:'蜻蜓的寶寶「水蠆」住在哪裡？',a:['水裡','樹上','土裡'],ex:'水蠆在水裡長大，最後爬出水面變成蜻蜓。'},
      {lv:3,q:'蜻蜓是哪一種變態？',a:['不完全變態','完全變態','不會變態'],ex:'水蠆爬出水面直接羽化成蜻蜓，沒有蛹這個階段。'}]},
- {code:'KF3W',art:'danaus',name:'樺斑蝶',group:'昆蟲・鱗翅目',hand:'paper',rarity:1,mm:70,speed:3,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'花園',
+ {code:'KF3W',no:'010',mark:'A',art:'danaus',name:'樺斑蝶',group:'昆蟲・鱗翅目',hand:'paper',rarity:1,mm:70,speed:3,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'花園',
   ability:{key:'poison',name:'警戒毒',text:'下次被打中時，打你的人也扣 2 血'},
   ai:{type:'fickle',name:'飄忽型',hint:'飛得飄忽不定，從來不會連續出同一拳。'},
   fact:'樺斑蝶的幼蟲吃有毒的馬利筋，毒素留在身體裡。鳥吃了會不舒服，所以牠鮮豔的橘色是在說：「別吃我！」',
@@ -628,7 +793,7 @@ const INSECTS=[
   q:[{lv:1,q:'樺斑蝶鮮豔的顏色是在告訴鳥什麼？',a:['我有毒，別吃我','我很好吃','我在找朋友'],ex:'鮮豔的顏色是警告：吃了我會不舒服！'},
      {lv:2,q:'樺斑蝶的幼蟲吃什麼植物？',a:['馬利筋','柑橘','竹子'],ex:'馬利筋有毒，幼蟲吃了以後，自己也變得有毒。'},
      {lv:3,q:'故意用鮮豔顏色警告敵人「我有毒」，叫做什麼？',a:['警戒色','保護色','擬態'],ex:'保護色是讓自己看不見；警戒色剛好相反，是故意讓你看見。'}]},
- {code:'ST9E',art:'stick',name:'竹節蟲',group:'昆蟲・竹節蟲目',hand:'paper',rarity:2,mm:100,speed:1,eat:'啃葉子',meta:'不完全變態',time:'晚上',place:'樹林',
+ {code:'ST9E',no:'011',mark:'A',art:'stick',name:'竹節蟲',group:'昆蟲・竹節蟲目',hand:'paper',rarity:2,mm:100,speed:1,eat:'啃葉子',meta:'不完全變態',time:'晚上',place:'樹林',
   ability:{key:'hide',name:'擬態',text:'下次被打中時，完全不扣血'},
   ai:{type:'mimic',name:'模仿型',hint:'很會模仿，常常學你上一拳出的拳。'},
   fact:'竹節蟲長得像樹枝，白天一動也不動，連鳥都認不出來。有些竹節蟲還會像被風吹動的樹枝一樣輕輕搖晃。',
@@ -636,7 +801,7 @@ const INSECTS=[
   q:[{lv:1,q:'竹節蟲長得像什麼？',a:['樹枝','石頭','花'],ex:'牠細細長長，顏色也像樹枝。'},
      {lv:2,q:'竹節蟲為什麼要長得像樹枝？',a:['讓敵人認不出來','比較好看','飛得比較快'],ex:'鳥找不到牠，牠就不會被吃掉。'},
      {lv:3,q:'長得像別的東西來騙過敵人，叫做什麼？',a:['擬態','警戒色','冬眠'],ex:'竹節蟲擬態成樹枝，枯葉蝶擬態成枯葉。'}]},
- {code:'AX4R',art:'maraho',name:'寬尾鳳蝶',group:'昆蟲・鱗翅目',hand:'paper',rarity:3,mm:110,speed:3,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'山林',
+ {code:'AX4R',no:'012',mark:'A',art:'maraho',name:'寬尾鳳蝶',group:'昆蟲・鱗翅目',hand:'paper',rarity:3,mm:110,speed:3,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'山林',
   ability:{key:'heal3',name:'優雅飛舞',text:'回復 3 血'},
   ai:{type:'grace',name:'優雅型',hint:'節奏很固定：布、布、再換別的，一直重複。'},
   fact:'寬尾鳳蝶是台灣特有的保育類蝴蝶，後翅有一對又寬又大的尾巴。牠的幼蟲主要吃台灣檫樹，所以非常稀少。',
@@ -644,11 +809,11 @@ const INSECTS=[
   q:[{lv:1,q:'寬尾鳳蝶的名字是怎麼來的？',a:['後翅的尾巴又寬又大','牠的身體很寬','牠飛得很寬'],ex:'大部分鳳蝶的尾巴細細的，寬尾鳳蝶的特別寬。'},
      {lv:2,q:'為什麼寬尾鳳蝶這麼稀少？',a:['幼蟲只吃很少數的植物','牠飛得太快','牠只在冬天出現'],ex:'幼蟲能吃的植物很少，植物不見了，牠也活不下去。'},
      {lv:3,q:'要保護寬尾鳳蝶，最重要的是什麼？',a:['保護牠吃的植物和住的森林','抓回家養','拍照後把牠帶走'],ex:'保護棲地，就是保護住在裡面的所有生物。'}]},
- {code:'NX7C',art:'spider',name:'蜘蛛',group:'蛛形綱',hand:'scissors',rarity:1,fake:true,mm:25,speed:3,eat:'吃小蟲',meta:'沒有變態',time:'晚上',place:'草地',
+ {code:'NX7C',no:'013',mark:'A',art:'spider',name:'蜘蛛',group:'蛛形綱',hand:'scissors',rarity:1,fake:true,mm:25,speed:3,eat:'吃小蟲',meta:'沒有變態',time:'晚上',place:'草地',
   ability:{key:'fake',name:'八腳連擊',text:'對手立刻扣 4 血'},
   fact:'蜘蛛有 8 隻腳，身體只分成 2 節，也沒有觸角和翅膀，所以牠不是昆蟲！牠是蠍子的親戚。'},
- {code:'WP3L',art:'pillbug',name:'鼠婦',group:'甲殼綱',hand:'rock',rarity:1,fake:true,mm:10,speed:1,eat:'吃落葉',meta:'沒有變態',time:'晚上',place:'落葉堆',
-  ability:{key:'fake',name:'捲成球',text:'這一拳不會受傷，還回復 2 血'},
+ {code:'WP3L',no:'014',mark:'A',art:'pillbug',name:'鼠婦',group:'甲殼綱',hand:'rock',rarity:1,fake:true,mm:10,speed:1,eat:'吃落葉',meta:'沒有變態',time:'晚上',place:'落葉堆',
+  ability:{key:'fake',name:'捲成球',text:'這拳雙方不出拳，自己回復 2 血'},
   fact:'鼠婦（有人叫牠西瓜蟲）有 14 隻腳，是蝦子和螃蟹的親戚，需要潮濕的環境才能呼吸。牠不是昆蟲！'}
 ];
 const GEN=[
@@ -660,6 +825,7 @@ const GEN=[
  {lv:3,q:'昆蟲的「骨頭」在哪裡？',a:['在身體外面（外骨骼）','在身體裡面','在翅膀裡面'],ex:'昆蟲有外骨骼，所以長大的時候要脫皮。'}
 ];
 const BY=Object.fromEntries(INSECTS.map(x=>[x.code,x]));
+const BY_NO=Object.fromEntries(INSECTS.map(x=>[x.no,x]));
 const REAL=INSECTS.filter(x=>!x.fake);
 
 /* ---------- 玩家紀錄（只存在這台裝置） ---------- */
@@ -671,8 +837,9 @@ function normalize(d){
   return {v:1,name:typeof d.name==='string'?d.name.slice(0,12):'',level:['low','mid','high'].includes(d.level)?d.level:'low',
     owned:obj(d.owned),seen:obj(d.seen),caught:obj(d.caught),notes:obj(d.notes),
     stats:{battles:num(st.battles),wins:num(st.wins)},
+    rule:d.rule==='standard'?'standard':'intro',lessons:{intro:!!obj(d.lessons).intro,standard:!!obj(d.lessons).standard},
     tut:num(d.tut), /* 0 還沒看過教學、1 看完、2 跳過 */
-    opt:{mash:o.mash!==false,sound:o.sound!==false,music:o.music!==false,trial:o.trial!==false}};
+    opt:{sound:o.sound!==false,music:o.music!==false,trial:o.trial!==false}};
 }
 let S;try{S=normalize(JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){S=normalize({});}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -684,82 +851,13 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const known=c=>!!(S.seen[c]||S.owned[c]||S.caught[c]);
 const available=c=>{const x=BY[c];return !!x&&!x.fake&&(S.opt.trial||x.starter||!!S.owned[c]);};
-function parseCode(s){s=String(s||'').trim();const m=s.match(/[#?&]c=([A-Za-z0-9]{4})/);const c=(m?m[1]:s).toUpperCase();return BY[c]?c:null;}
-
-/* ---------- 聲音：音效與配樂都用 Web Audio 即時合成，沒有音檔 ---------- */
-let AC=null,NB=null;
-function audio(){
-  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C();}catch(e){return null;}}
-  if(AC.state==='suspended')AC.resume().then(musicUpdate,()=>{});
-  return AC;
+function parseCode(s){
+  const input=String(s??'').trim().normalize('NFKC');
+  if(/^\d{1,3}$/.test(input))return BY_NO[input.padStart(3,'0')]?.code||null;
+  const m=input.match(/[#?&]c=([a-z0-9]{4})(?:$|[&#])/i);
+  const c=(m?m[1]:input).toUpperCase();
+  return /^[A-Z0-9]{4}$/.test(c)&&BY[c]?c:null;
 }
-function env(g,t,v,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.04,d));}
-function tone(f,t,d,w,v,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.setValueAtTime(f,t);env(g,t,v,d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05);}
-function noise(t,len,v,type,freq,dest){
-  if(!NB){NB=AC.createBuffer(1,Math.floor(AC.sampleRate*.4),AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
-  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=type;f.frequency.value=freq;env(g,t,v,len);
-  s.connect(f);f.connect(g);g.connect(dest);s.start(t);s.stop(t+len+.03);
-}
-function kick(t,v,dest){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);env(g,t,v,.16);o.connect(g);g.connect(dest);o.start(t);o.stop(t+.2);}
-function beep(f,d=.08,type='square',v=.05){if(!S.opt.sound||!audio()||AC.state!=='running')return;tone(f,AC.currentTime,d,type,v,AC.destination);}
-const seq=(notes,gap,d,w,v)=>notes.forEach((f,i)=>setTimeout(()=>beep(f,i===notes.length-1?d*2:d,w,v),i*gap));
-const SFX={
-  tap:()=>beep(660,.05,'square',.035),
-  tick:()=>beep(520,.06,'square',.04),
-  pop:()=>beep(880,.09,'triangle',.07),
-  hit:()=>{if(!S.opt.sound||!audio()||AC.state!=='running')return;const t=AC.currentTime;noise(t,.2,.14,'lowpass',1300,AC.destination);tone(170,t,.16,'sawtooth',.05,AC.destination);},
-  ab:()=>seq([660,880,1175],70,.1,'triangle',.06),
-  heal:()=>seq([523,784,1047],90,.12,'sine',.08),
-  win:()=>seq([523,659,784,1047],110,.12,'triangle',.07),
-  lose:()=>seq([392,330,262],160,.18,'triangle',.06),
-  catch:()=>seq([523,659,784,1047,1319],100,.14,'triangle',.07)
-};
-/* 配樂：音名寫法 C5、G#4；「-」延長上一個音、「.」休止、k/s/h 是大鼓/小鼓/鈸。每格是八分音符。 */
-const NOTE_I={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-const nf=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);return 440*Math.pow(2,(NOTE_I[m[1]]+(m[2]?1:0)+(+m[3]+1)*12-69)/12);};
-function voice(s){
-  const tk=s.split(/\s+/).filter(x=>x&&x!=='|'),ev=new Array(tk.length).fill(null);let last=-1;
-  tk.forEach((x,i)=>{if(x==='-'){if(last>=0)ev[last].len++;}else if(x==='.'){last=-1;}else if(/^[ksh]$/.test(x)){ev[i]={d:x};last=-1;}else{ev[i]={f:nf(x),len:1};last=i;}});
-  return ev;
-}
-const TRACKS={
-  lobby:{bpm:100,v:[ /* 大廳「森林散步」：C 大調五聲音階 */
-    ['triangle',.07,'E5 G5 A5 G5 E5 - D5 - | C5 D5 E5 G5 E5 - - . | A5 G5 E5 D5 C5 - D5 E5 | D5 - C5 - - - . . | G5 A5 C6 A5 G5 - E5 - | A5 G5 E5 D5 E5 - - . | C5 D5 E5 G5 A5 - G5 E5 | D5 - E5 - C5 - - .'],
-    ['sine',.11,'C3 - G3 - C3 - G3 - | A2 - E3 - A2 - E3 - | F2 - C3 - F2 - C3 - | G2 - D3 - G2 - D3 - | C3 - G3 - C3 - G3 - | A2 - E3 - A2 - E3 - | F2 - C3 - F2 - C3 - | G2 - D3 - G2 - B2 -'],
-    ['drum',.022,'. h . h . h . h | '.repeat(8)]]},
-  battle:{bpm:148,v:[ /* 對戰「草叢決鬥」：A 小調 */
-    ['square',.032,'A4 - C5 A4 E5 - D5 C5 | C5 - A4 C5 F5 - E5 D5 | B4 - D5 B4 G5 - F5 E5 | E5 - G#4 - B4 - E5 - | A5 G5 E5 C5 A4 - C5 E5 | F5 E5 C5 A4 F4 - A4 C5 | G5 F5 D5 B4 G4 - B4 D5 | E5 - D5 - C5 - B4 -'],
-    ['triangle',.13,'A2 A3 A2 A3 A2 A3 A2 A3 | F2 F3 F2 F3 F2 F3 F2 F3 | G2 G3 G2 G3 G2 G3 G2 G3 | E2 E3 E2 E3 E2 E3 E2 E3 | '.repeat(2)],
-    ['drum',.05,'k h s h k h s h | '.repeat(8)]]}
-};
-Object.values(TRACKS).forEach(tr=>{tr.ev=tr.v.map(x=>voice(x[2]));tr.len=tr.ev[0].length;});
-const MU={name:null,timer:0,step:0,next:0,bus:null};
-function musicWant(){
-  if(!S.opt.music||document.hidden||!AC||AC.state!=='running')return null;
-  if(VIEW!=='battle'||!B)return 'lobby';
-  return ['over','capture','netting','caught'].includes(B.phase)?'lobby':'battle';
-}
-function musicUpdate(){
-  const want=musicWant();if(want===MU.name)return;
-  clearInterval(MU.timer);MU.timer=0;
-  if(MU.bus){const old=MU.bus;old.g.gain.setTargetAtTime(0,AC.currentTime,.08);setTimeout(()=>{old.g.disconnect();old.lp.disconnect();},700);MU.bus=null;}
-  MU.name=want;if(!want)return;
-  const g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;g.gain.value=.9;g.connect(lp);lp.connect(AC.destination);
-  MU.bus={g,lp};MU.step=0;MU.next=AC.currentTime+.1;MU.timer=setInterval(musicTick,30);musicTick();
-}
-function musicTick(){
-  const tr=TRACKS[MU.name];if(!tr||!MU.bus)return;
-  const spb=60/tr.bpm/2,dest=MU.bus.g;
-  if(MU.next<AC.currentTime-.1)MU.next=AC.currentTime+.05;
-  while(MU.next<AC.currentTime+.2){
-    const t=MU.next;
-    tr.ev.forEach((ev,i)=>{const e=ev[MU.step];if(!e)return;const [w,v]=tr.v[i];
-      if(e.d==='k')kick(t,v*5,dest);else if(e.d==='s')noise(t,.12,v*2.4,'bandpass',1800,dest);else if(e.d==='h')noise(t,.04,v,'highpass',7000,dest);
-      else tone(e.f,t,e.len*spb*.9,w,v,dest);});
-    MU.step=(MU.step+1)%tr.len;MU.next+=spb;
-  }
-}
-function syncMute(){const b=$('#mute');if(!b)return;b.textContent=S.opt.music?'🎵':'🔇';b.setAttribute('aria-pressed',String(S.opt.music));b.title=S.opt.music?'配樂：開（點一下關掉）':'配樂：關（點一下打開）';}
 
 /* ---------- 共用畫面元件 ---------- */
 function cardHTML(x,o={}){
@@ -770,11 +868,11 @@ function cardHTML(x,o={}){
   const h=HAND[x.hand],spd='●'.repeat(x.speed)+'○'.repeat(5-x.speed);
   return `<article class="card h-${x.hand} r${x.rarity}${o.cls?' '+o.cls:''}" aria-label="${x.name}的卡片">
     <header class="c-top"><b class="c-name">${x.name}</b><span class="c-stars" title="${RAR[x.rarity].n}">${RAR[x.rarity].s}</span></header>
-    <div class="c-art"><span class="c-hand">${h.e}<span>${h.n}</span></span>${art(x.art)}</div>
+    <div class="c-art"><span class="c-hand">${fist(x.hand,30)}<span>${h.n}</span></span>${art(x.art)}</div>
     <div class="c-ab"><b>⚡ ${x.ability.name}<small>每場一次</small></b>${x.ability.text}</div>
-    <div class="c-stats"><span>大小 <b>${x.mm}</b> 公釐</span><span>速度 <b class="spd">${spd}</b></span></div>
+    <div class="c-stats"><span>大小 <b>${x.mm/10}</b> cm</span><span>速度 <b class="spd">${spd}</b></span></div>
     <div class="c-tags"><span>${x.eat}</span><span>${x.meta}</span><span>${x.time}</span><span>${x.place}</span></div>
-    <footer class="c-foot">${o.qr===false?'':`<div class="c-qr">${QR.svg(SITE+'#c='+x.code)}</div>`}<div class="c-code">${x.code}<small>卡號・第 1 版</small></div><div class="c-group">${x.group}</div></footer>
+    <footer class="c-foot">${o.qr===false?'':`<div class="c-qr">${QR.svg(SITE+'#c='+x.code)}</div>`}<div class="c-code">圖鑑 <b>${x.no}</b></div><div class="c-group">${x.group}</div><b class="c-mark" title="規則標記 ${x.mark}" aria-label="規則標記 ${x.mark}">${x.mark}</b></footer>
   </article>`;
 }
 function picker(slot,list,sel,hideUnknown){
@@ -782,45 +880,22 @@ function picker(slot,list,sel,hideUnknown){
     const tags=(x.starter&&!S.opt.trial?'<em>體驗夥伴</em>':'')+(S.owned[x.code]?'<em>我的卡</em>':'');
     return `<button type="button" class="tile h-${x.hand}${unk?' unknown':''}" data-act="pick" data-slot="${slot}" data-code="${x.code}" aria-pressed="${sel===x.code}">
       ${art(x.art)}<span class="tile-name">${unk?'？？？':x.name}</span>
-      <span class="tile-meta">${unk?'':h.e}<span class="stars">${RAR[x.rarity].s}</span>${tags}</span></button>`;}).join('')}</div>`;
+      <span class="tile-meta">${unk?'':fist(x.hand,21)}<span class="stars">${RAR[x.rarity].s}</span>${tags}</span></button>`;}).join('')}</div>`;
 }
 const TRI=`<ul class="tri">
-  <li><span class="chip h-rock">✊ 石頭・硬殼</span>贏<span class="chip h-scissors">✌️ 剪刀・大顎</span><small>大顎夾不動硬殼。</small></li>
+  <li><span class="chip h-rock">👊 石頭・硬殼</span>贏<span class="chip h-scissors">✌️ 剪刀・大顎</span><small>大顎夾不動硬殼。</small></li>
   <li><span class="chip h-scissors">✌️ 剪刀・大顎</span>贏<span class="chip h-paper">🖐️ 布・翅膀</span><small>鐮刀剪破翅膀（螳螂真的會抓蝴蝶）。</small></li>
-  <li><span class="chip h-paper">🖐️ 布・翅膀</span>贏<span class="chip h-rock">✊ 石頭・硬殼</span><small>一飛走，衝撞就落空。</small></li></ul>`;
+  <li><span class="chip h-paper">🖐️ 布・翅膀</span>贏<span class="chip h-rock">👊 石頭・硬殼</span><small>一飛走，衝撞就落空。</small></li></ul>`;
 
 /* ---------- 各頁 ---------- */
-const SEL={partner:null,wild:null,d0:null,d1:null,n0:'玩家1',n1:'玩家2',l0:null,l1:null,copies:1};
+const SEL={partner:null,wild:null,d0:null,d1:null,n0:'玩家1',n1:'玩家2'};
 let FAKEWRONG={},FRESH=false;
-
-function viewHome(){
-  const seen=REAL.filter(x=>known(x.code)).length,caught=REAL.filter(x=>S.caught[x.code]).length,owned=INSECTS.filter(x=>S.owned[x.code]).length;
-  const welcome=S.tut?'':`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="wl-t"><div class="modal-box welcome">${art('ladybug')}
-    <h2 id="wl-t">歡迎來到昆蟲對戰室！</h2><p>我是小瓢 🐞。第一次來的話，先跟我打一場 2 分鐘的練習賽，馬上就會玩。</p>
-    <div class="row"><button class="btn primary big" data-act="tutStart">🎓 開始新手教學</button><button class="btn ghost" data-act="tutLater">先自己逛逛</button></div></div></div>`;
-  return `<section class="hero"><span class="sun" aria-hidden="true"></span><div class="hero-art">${art('mantis')}${art('ladybug')}${art('dragonfly')}</div>
-    <h1>昆蟲對戰室</h1><p class="lead">嗨，${esc(S.name||'小小探險家')}！拿出你的昆蟲卡，來一場對戰吧。</p>
-    <p class="progress"><span>📖 遇見 ${seen}/12</span><span>🕸️ 觀察 ${caught}</span><span>📇 我的卡 ${owned}</span></p></section>
-  <nav class="menu" aria-label="主選單">
-    <a class="wild" href="#wild"><span class="ic">🌿</span><b>野外對戰</b><small>挑戰野生昆蟲，打贏就能撒網觀察</small></a>
-    <a class="duel" href="#duel"><span class="ic">⚔️</span><b>雙人對戰</b><small>一台平板，兩個人輪流出拳</small></a>
-    <a class="tut" href="#" data-act="tutStart"><span class="ic">🎓</span><b>新手教學</b><small>跟小瓢打一場練習賽，2 分鐘學會</small></a>
-    <a href="#dex"><span class="ic">📖</span><b>圖鑑</b><small>看看你遇見過哪些昆蟲</small></a>
-    <a href="#scan"><span class="ic">📷</span><b>掃卡</b><small>掃實體卡的 QR，或輸入卡號</small></a>
-    <a href="#rules"><span class="ic">📜</span><b>紙本玩法</b><small>不用平板也能玩的 4 種遊戲</small></a>
-    <a href="#print"><span class="ic">🖨️</span><b>印卡片</b><small>把 14 張卡印出來</small></a>
-  </nav>
-  <section class="box"><h2>怎麼對戰？</h2><ol class="howto">
-    <li><b>出拳：</b>跟平常猜拳一樣，石頭贏剪刀、剪刀贏布、布贏石頭。</li>
-    <li><b>拿手拳：</b>每隻蟲都有一種拿手拳，用它打贏，傷害變兩倍。</li>
-    <li><b>能力：</b>能量集滿 3 格，就能用一次特殊能力。答對題目，能量集得更快。</li></ol>${TRI}</section>${welcome}`;
-}
 
 function viewDex(){
   const seen=REAL.filter(x=>known(x.code)).length,caught=REAL.filter(x=>S.caught[x.code]).length,owned=INSECTS.filter(x=>S.owned[x.code]).length;
   const fk=INSECTS.filter(x=>x.fake&&S.notes[x.code]).length;
   return `<section><h1>圖鑑</h1>
-    <div class="dex-stats"><span><b>${seen}</b>/12 遇見</span><span><b>${caught}</b> 觀察紀錄</span><span><b>${owned}</b> 我的卡</span><span><b>${fk}</b>/2 識破冒牌</span></div>
+    <div class="dex-stats"><span><b>${seen}</b> 遇見</span><span><b>${caught}</b> 觀察紀錄</span><span><b>${owned}</b> 我的卡</span><span><b>${fk}</b> 識破冒牌</span></div>
     <div class="dex-grid">${INSECTS.map(x=>`<a class="dex-item" href="#card=${x.code}">${cardHTML(x,{unknown:!known(x.code),qr:false})}<span class="badges">${S.caught[x.code]?'<i title="觀察紀錄">🕸️</i>':''}${S.owned[x.code]?'<i title="我的卡">📇</i>':''}</span></a>`).join('')}</div></section>`;
 }
 
@@ -837,14 +912,15 @@ function viewCard(code,scanned,isNew){
       :`<div class="fact"><p><b>🤔 等一下！牠真的是昆蟲嗎？</b></p><div class="row"><button class="btn" data-act="fakeAns" data-code="${code}" data-v="yes">是昆蟲</button><button class="btn" data-act="fakeAns" data-code="${code}" data-v="no">不是昆蟲</button></div><p class="err">${FAKEWRONG[code]?'再仔細看看牠的腳和身體……數一數有幾隻腳？':''}</p></div>`;
   }else{
     info=`<dl class="facts">
-      <div><dt>拿手拳</dt><dd>${h.e} ${h.n}（${h.part}）：用這一拳打贏，傷害變兩倍。</dd></div>
-      <div><dt>⚡ ${x.ability.name}</dt><dd>${x.ability.text}（每場一次）</dd></div>
+      <div><dt>拿手拳</dt><dd>${fist(x.hand,23)} ${h.n}（${h.part}）贏了扣 2 血。</dd></div>
+      <div><dt>⚡ ${x.ability.name}</dt><dd>${x.ability.text}（標準版，每場一次，出拳前決定）</dd></div>
       <div><dt>💡 小知識</dt><dd>${x.fact}</dd></div>
       <div><dt>🔎 野外任務</dt><dd>${x.task}</dd></div>
       <div><dt>🔍 觀察筆記</dt><dd>${S.notes[code]?`${x.ai.name}：${x.ai.hint}`:'🔒 在野外跟牠打一場，就能解鎖牠的出拳習慣。'}</dd></div></dl>`;
   }
   const banner=!scanned?'':isNew?`<p class="banner new">✨ 新發現！你找到了「${x.name}」！</p>`:`<p class="banner">📷 掃描成功！${S.owned[code]?'這張卡已經在你的卡冊裡。':'這是你的卡嗎？'}</p>`;
   return `<section class="card-page">${banner}
+    <div class="first-scan"><b>第一次玩嗎？</b>${lessonButton("intro")}${lessonButton("standard")}</div>
     <div class="cp-grid"><div class="cp-card${anim?' glow':''}">${cardHTML(x,{cls:anim?'flip-in':''})}</div><div class="cp-info">
       <h1>${x.name}</h1><p class="muted">${x.group}・${RAR[x.rarity].s} ${RAR[x.rarity].n}${S.caught[code]?'・🕸️ 已觀察紀錄':''}</p>${info}
       <div class="cp-actions">${S.owned[code]?`<button class="btn" data-act="unown" data-code="${code}">✓ 已在我的卡冊（點一下移除）</button>`:`<button class="btn primary" data-act="own" data-code="${code}">📇 這是我的卡，加入卡冊</button>`}
@@ -852,156 +928,51 @@ function viewCard(code,scanned,isNew){
       <a class="btn ghost" href="#dex">回圖鑑</a></div></div></div></section>`;
 }
 
-function viewWild(){
-  const parts=REAL.filter(x=>available(x.code));
-  if(!SEL.partner||!available(SEL.partner))SEL.partner=parts[0].code;
-  const p=BY[SEL.partner],w=SEL.wild&&BY[SEL.wild];
-  return `<section><h1>野外對戰</h1><p class="lead">選一隻夥伴，再挑一隻野生昆蟲。打贏了就能撒網，把牠記錄進圖鑑。</p>
-    <h2><span class="step">1</span>選你的夥伴</h2>${picker('partner',parts,SEL.partner)}
-    ${S.opt.trial?'':'<p class="muted">想帶別的昆蟲上場？到「掃卡」掃你的實體卡，加入卡冊就可以。</p>'}
-    <h2><span class="step">2</span>選野生昆蟲<button class="btn small" data-act="randomWild">🎲 隨機遇見</button></h2>${picker('wild',REAL,SEL.wild,true)}
-    <div class="sticky-go"><p>${p.name} VS ${w?(known(w.code)?w.name:'？？？'):'（還沒選）'}</p><button class="btn primary big" data-act="startWild" ${w?'':'disabled'}>出發！</button></div></section>`;
-}
-
-function viewDuel(){
-  const parts=REAL.filter(x=>available(x.code));
-  ['l0','l1'].forEach(k=>{if(!SEL[k])SEL[k]=S.level;});
-  const side=i=>`<div class="duel-side"><h2>玩家 ${i+1}</h2>
-    <label class="field"><span>名字</span><input data-duel="n${i}" value="${esc(SEL['n'+i])}" maxlength="8"></label>
-    <label class="field"><span>題目程度</span><select data-duel="l${i}">${Object.entries(LV).map(([k,v])=>`<option value="${k}"${SEL['l'+i]===k?' selected':''}>${v}</option>`).join('')}</select></label>
-    ${picker('d'+i,parts,SEL['d'+i])}</div>`;
-  return `<section><h1>雙人對戰</h1><p class="lead">一台平板，兩個人輪流出拳；輪到對方時記得轉頭，不要偷看！每個人可以選自己的題目程度，大小孩一起玩也公平。</p>
-    <div class="duel-grid">${side(0)}${side(1)}</div>
-    <div class="sticky-go"><button class="btn primary big" data-act="startDuel" ${SEL.d0&&SEL.d1?'':'disabled'}>開始對戰！</button></div></section>`;
-}
-
 function viewScan(){
   const can=('BarcodeDetector' in window)&&!!navigator.mediaDevices;
-  return `<section><h1>掃卡</h1><p class="lead">用平板或手機的<b>相機 App</b> 對準卡片上的 QR，就會直接打開這隻昆蟲。也可以輸入卡片下方的 4 位卡號。</p>
-    <form class="code-form" data-form="code"><label for="code-in">卡號</label><input id="code-in" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TK7A"><button class="btn primary" type="submit">打開</button></form>
+  return `<section><h1>掃卡</h1><p class="lead">用手機或平板的<b>相機</b>掃卡片上的 QR，也可以輸入卡片下方「圖鑑」旁的數字。看到 001，輸入 1 就可以了。</p>
+    <form class="code-form" data-form="code"><label for="code-in">圖鑑號</label><input id="code-in" maxlength="512" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="001" aria-describedby="code-help code-err"><button class="btn primary" type="submit">打開</button></form>
+    <p class="muted" id="code-help">也能輸入舊卡的四碼卡號，或貼上掃描到的網址。卡片右下角的英文字母是規則標記，不用輸入。</p>
     <p class="err" id="code-err" role="alert"></p>
     ${can?'<button class="btn" data-act="cam">📷 用這台裝置的相機掃描</button><p class="err" id="cam-msg"></p><video id="cam" playsinline muted hidden></video>'
-      :'<p class="muted">這個瀏覽器沒辦法在網頁裡直接掃描，請改用相機 App 掃 QR，或輸入卡號。</p>'}
+      :'<p class="muted">這個瀏覽器無法直接掃描，請改用相機掃 QR，或輸入圖鑑號。</p>'}
     <details><summary>還沒有實體卡？（原型測試用）</summary><p class="muted">點一下，就等於掃了那張卡。</p>
-      <div class="sim">${INSECTS.map(x=>`<button class="btn small" data-act="simscan" data-code="${x.code}">${x.code}</button>`).join('')}</div></details></section>`;
+      <div class="sim">${INSECTS.map(x=>`<button class="btn small" data-act="simscan" data-code="${x.code}">圖鑑 ${x.no}</button>`).join('')}</div></details></section>`;
 }
 
 function viewSettings(){
   const sw=(k,t)=>`<label class="switch"><input type="checkbox" data-set="${k}"${S.opt[k]?' checked':''}><span>${t}</span></label>`;
   return `<section><h1>設定</h1>
     <label class="field"><span>暱稱</span><input data-set="name" value="${esc(S.name)}" maxlength="12" placeholder="小小探險家"></label>
-    <fieldset class="field"><legend>題目程度（也會調整連打和撒網的難度）</legend><div class="radios">${Object.entries(LV).map(([k,v])=>`<label><input type="radio" name="lv" data-set="level" value="${k}"${S.level===k?' checked':''}>${v}</label>`).join('')}</div></fieldset>
-    ${sw('music','配樂（上方的 🎵 也可以快速開關）')}
-    ${sw('sound','音效')}
-    ${sw('mash','振翅連打：打中對手時，2 秒內連續拍按鈕，可以多扣 1 血')}
+    <fieldset class="field"><legend>撒網難度</legend><div class="radios">${Object.entries(LV).map(([k,v])=>`<label><input type="radio" name="lv" data-set="level" value="${k}"${S.level===k?' checked':''}>${v}</label>`).join('')}</div></fieldset>
+
+
     ${sw('trial','試玩模式：所有昆蟲都能上場。關掉以後，只有 3 隻體驗夥伴和你加入卡冊的卡能上場。')}
-    <p><button class="btn" data-act="tutStart">🎓 重看新手教學</button></p>
+    <div class="first-scan">${lessonButton("intro")}${lessonButton("standard")}</div>
     <h2>資料</h2><p>所有紀錄只存在這台裝置的瀏覽器裡，不會上傳到任何地方。</p>
     <button class="btn danger" data-act="reset">清除所有紀錄</button></section>`;
 }
 
-function viewRules(){
-  return `<article class="rules"><h1>紙本玩法：不用平板也能玩</h1>
-  <p class="lead">每張卡片本身就是完整的遊戲道具。網站只是加分：電腦對手、撒網觀察、圖鑑和題目。</p>
-  <p class="no-print"><button class="btn" data-act="print">🖨️ 列印這份規則</button> <a class="btn ghost" href="#print">去印卡片</a></p>
-  <h2>準備</h2><ul><li>昆蟲卡一副（14 張，到「印卡片」列印，建議用厚一點的紙）。</li><li>每個人 5 個小東西當「血」：豆子、硬幣、迴紋針都可以。</li></ul>
-  <h2>① 拳鬥對戰　2 人・全年級</h2><ol>
-    <li>每人選一張昆蟲卡放在桌上，拿 5 滴血。</li>
-    <li>兩人一起喊「剪刀、石頭、布！」，<b>真的用手猜拳</b>。</li>
-    <li>贏的人打中對手，對手交出 1 滴血。<b>如果是用自己卡片上的拿手拳贏的，對手交出 2 滴血。</b></li>
-    <li>平手就再猜一次。</li>
-    <li>卡片上的 ⚡ 能力，一場只能用一次：出拳前大聲說「我要用○○！」</li>
-    <li>先把對手的血拿光就贏了。</li></ol>
-  <p class="tip"><b>冒牌卡：</b>牌裡混了 2 張「不是昆蟲」的卡，能力看起來特別強。對手用冒牌卡上場時，只要你說得出「牠不是昆蟲，因為＿＿＿」，冒牌卡就直接輸掉。</p>
-  <p class="tip"><b>進階（高年級）：</b>每人選 3 張排成一隊，第一隻沒血了就換下一隻，三隻都倒下才算輸。</p>
-  <h2>② 比大小　2–4 人・低年級</h2><ol>
+function viewRules(){return ruleBook()}
+function otherRules(){return `  <h2>比大小　2–4 人・低年級</h2><ol>
     <li>洗牌後平分，每人疊成一疊，不要偷看。</li>
     <li>輪到的人看自己最上面的卡，選一項來比：「大小」或「速度」。</li>
     <li>大家一起翻開最上面的卡，數字最大的人把這一輪的卡全部拿走；平手就把卡留到下一輪。</li>
     <li>卡片被拿光的人出局，最後留下的人贏。</li></ol>
   <p class="tip">「大小」是身體最長的那一邊；蝴蝶和蜻蜓算翅膀張開的寬度。</p>
-  <h2>③ 拍拍蟲　2–5 人・低年級</h2><ol>
+  <h2>拍拍蟲　2–5 人・低年級</h2><ol>
     <li>洗牌後平分。大家輪流把自己最上面的卡翻到桌子中間，疊成一疊。</li>
     <li>看到這兩種情況就趕快拍：<b>翻出冒牌卡</b>，或<b>連續兩張的拿手拳一樣</b>。</li>
     <li>最先拍的人要說出原因（例如「牠有 8 隻腳，不是昆蟲」），說對就把中間的卡全部拿走。</li>
     <li>拍錯的人要給每個人 1 張卡。卡片用完時，手上卡最多的人贏。</li></ol>
   <p class="tip">卡片不夠多時，可以把兩副卡混在一起玩。</p>
-  <h2>④ 猜猜我是誰　2 人以上・高年級</h2><ol>
+  <h2>猜猜我是誰　2 人以上・高年級</h2><ol>
     <li>一個人偷偷抽一張卡，不給別人看。</li>
     <li>其他人輪流問「是」或「不是」的問題，例如：「牠晚上出來嗎？」「牠是完全變態嗎？」「牠的拿手拳是布嗎？」</li>
     <li>問 10 題以內猜中就贏，換下一個人抽卡。</li></ol>
-  <p class="tip">卡片下方的四個小標籤（吃什麼、怎麼長大、白天還是晚上、住在哪裡）就是最好的線索。</p>
-  <h2>拿手拳為什麼這樣相剋？</h2>${TRI}</article>`;
-}
-
-function viewPrint(){
-  const list=[];INSECTS.forEach(x=>{for(let i=0;i<SEL.copies;i++)list.push(x);});
-  const pages=[];for(let i=0;i<list.length;i+=9)pages.push(list.slice(i,i+9));
-  return `<section><div class="no-print"><h1>印卡片</h1>
-    <p class="lead">用 A4 紙列印，縮放選「實際大小」或「100%」。每張卡是標準卡牌大小 63×88 公釐，建議用厚卡紙，或印好後套進卡套。</p>
-    <div class="row"><label>每張印 <select data-set-sel="copies"><option value="1"${SEL.copies===1?' selected':''}>1 份</option><option value="2"${SEL.copies===2?' selected':''}>2 份（玩拍拍蟲更好玩）</option></select></label><button class="btn primary" data-act="print">🖨️ 列印</button></div>
-    <p class="muted">QR 連到 ${SITE}，之後網站更新，卡片也不用重印。昆蟲資料和數值還在原型階段，正式印刷前要再查證。</p></div>
-    ${pages.map(p=>`<div class="sheet">${p.map(x=>cardHTML(x)).join('')}</div>`).join('')}</section>`;
-}
-
-/* ---------- 新手教學：跟野生樺斑蝶打一場練習賽，電腦每一拳都會故意輸 ---------- */
-const TUT=[
-  {t:'嗨！我是小瓢 🐞，今天陪你打一場練習賽。跟著我一步一步來，很快就會了！',until:'next'},
-  {t:'上面是野生的樺斑蝶，下面是你的夥伴螳螂。紅色格子是「血」，先把對方的血打光就贏了！',sel:'.panel',until:'next'},
-  {t:'跟平常猜拳一樣：石頭贏剪刀、剪刀贏布、布贏石頭。先隨便出一拳試試看！',sel:'.hands',ok:k=>k==='hand',until:'round'},
-  {t:'看到「拿手 ×2」了嗎？螳螂的拿手拳是剪刀（鐮刀）。用拿手拳打贏，傷害變兩倍！這次出剪刀。',sel:'.hand.h-scissors',ok:(k,v)=>k==='hand'&&v==='scissors',until:'round'},
-  {t:'⚡ 是能量，每出一拳多 1 格。答對題目，一次多 2 格！按「答題充能」試試看。',sel:'[data-act=quiz]',ok:k=>k==='quiz',until:'quizDone'},
-  {t:'能量滿了！按「⚡ 埋伏」使用特殊能力。能力每場只能用一次，要挑好時機喔。',sel:'[data-act=ability]',ok:k=>k==='ability',until:'ability'},
-  {t:'埋伏好了：這一拳如果贏，多扣 2 血！出拳吧！',sel:'.hands',ok:k=>k==='hand',until:'round'},
-  {t:'再一拳，把牠打倒！',sel:'.hands',ok:k=>k==='hand',until:'over'},
-  {t:'打贏了！快撒網，把牠記錄進圖鑑。',sel:'[data-act=capture]',ok:k=>k==='capture',until:'capture'},
-  {t:'等黑色指針跑進綠色區域，再按「撒網！」',sel:'[data-act=net]',ok:k=>k==='net',until:'caught'},
-  {t:'成功了！每打完一場，都會解鎖那隻昆蟲的「觀察筆記」，記下牠的出拳習慣。讀懂昆蟲，你就會越來越強！',until:'done'}
-];
-const TUT_MASH='打中了！快連拍黃色按鈕，拍越多下越痛！';
-function tutOK(k,v){if(!B||!B.tut)return true;if(B.phase==='mash')return k==='mash';const s=TUT[B.tut.step];return !!(s.ok&&s.ok(k,v));}
-function tutEvent(name){if(!B||!B.tut)return;if(name==='over'){if(B.tut.step<8)B.tut.step=8;return;}if(TUT[B.tut.step].until===name)B.tut.step++;}
-function startTutorial(){
-  const w=BY.KF3W;S.seen[w.code]=(S.seen[w.code]||0)+1;save();
-  newBattle('wild',[fighter(BY.TK7A,true,'你',S.level,5),fighter(w,false,'野生',null,8)],'野生的樺斑蝶出現了！');
-  B.sides[0].en=0;B.sides[1].en=0;B.tut={step:0,shown:-1};render();
-}
-function viewGuide(){
-  if(!B||!B.tut)return '';
-  const s=TUT[B.tut.step],mash=B.phase==='mash';
-  const btn=mash?'':s.until==='next'?'<button class="btn small primary" data-act="tutNext">下一步 ▶</button>':s.until==='done'?'<button class="btn primary" data-act="tutDone">完成教學，去野外！</button>':'';
-  return `<div class="guide${B.tut.shown!==B.tut.step?' new':''}" role="status"><div class="g-art">${art('ladybug')}</div><div><b>小瓢</b><p>${mash?TUT_MASH:s.t}</p>${btn}</div>${s.until==='done'?'':'<button type="button" class="g-skip" data-act="tutSkip">跳過教學</button>'}</div>`;
-}
-function tutHighlight(){
-  if(!B||!B.tut||VIEW!=='battle')return;
-  const sel=B.phase==='mash'?'.mash':TUT[B.tut.step].sel;if(!sel)return;
-  const els=document.querySelectorAll('#app '+sel);els.forEach(el=>el.classList.add('tut-hl'));
-  const el=els[0];if(el){const r=el.getBoundingClientRect();if(r.bottom>innerHeight-10||r.top<60)el.scrollIntoView({block:'center',behavior:'smooth'});}
-}
-
-/* ---------- 對戰 ---------- */
-let B=null,capRAF=0;
-function fighter(x,human,label,level,hp){return {ins:x,code:x.code,name:x.name,hand:x.hand,hp,max:hp,en:1,used:false,st:{},human,label,level,evolved:false};}
-function artKey(f){return f.st.pupa?'pupa':f.evolved?'xuthus':f.ins.art;}
-function dn(f){return B.mode==='wild'?(f.human?'你的'+f.name:'野生的'+f.name):f.label+'的'+f.name;}
-function fxAdd(o){const f=B.fx||(B.fx={});if(o.nums){f.nums=(f.nums||[]).concat(o.nums);delete o.nums;}Object.assign(f,o);}
-function newBattle(mode,sides,msg){
-  B={mode,sides,round:1,hist:[],phase:mode==='wild'?'pick':'cover',turn:0,picks:[null,null],quizUsed:[false,false],asked:new Set(),msg,fx:{},busy:false};
-  if(location.hash==='#battle')render();else location.hash='#battle';
-}
-function startWild(pc,wc){
-  const p=BY[pc],w=BY[wc];
-  S.seen[wc]=(S.seen[wc]||0)+1;S.stats.battles++;save();
-  /* 野生血量依稀有度 5/6/7：模擬結果亂出拳約六成勝率，看懂習慣再出拳約九成 */
-  newBattle('wild',[fighter(p,true,'你',S.level,5),fighter(w,false,'野生',null,[0,5,6,7][w.rarity])],`野生的${w.name}出現了！`);
-}
-function startDuel(c0,c1,n0,n1,l0,l1){
-  newBattle('duel',[fighter(BY[c0],true,n0,l0,5),fighter(BY[c1],true,n1,l1,5)],`${n0} 的${BY[c0].name} VS ${n1} 的${BY[c1].name}，開始！`);
-  B.setup=[c0,c1,n0,n1,l0,l1];
-}
+  <p class="tip">卡片下方的四個小標籤（吃什麼、怎麼長大、白天還是晚上、住在哪裡）就是最好的線索。</p>`}
 function wpick(w){let r=Math.random()*Object.values(w).reduce((a,b)=>a+b,0);for(const k in w){r-=w[k];if(r<0)return k;}return 'rock';}
 function aiPick(){
-  if(B.tut)return BEATS[B.picks[0]]||'rock';
   const me=B.sides[1],h=B.hist,last=h[h.length-1],last2=h[h.length-2],R=['rock','scissors','paper'];
   const myLast=last&&last.h[1],yourLast=last&&last.h[0],iWon=!!last&&last.w===1,iLost=!!last&&last.w===0,type=me.ins.ai.type;
   let p;
@@ -1024,169 +995,11 @@ function aiPick(){
   if(me.st.noPaper&&p==='paper')p=rnd(['rock','scissors']);
   return p;
 }
-function useAbility(t,fromAI){
-  if(!B||B.busy)return;
-  const f=B.sides[t],o=B.sides[1-t];
-  if(f.used||f.en<3||(!fromAI&&B.phase!=='pick'))return;
-  if(!fromAI&&!tutOK('ability'))return;
-  f.used=true;f.en=0;let m='';const nums=[],fh=f.hp,oh=o.hp;
-  switch(f.ins.ability.key){
-    case 'heal2':f.hp=Math.min(f.max,f.hp+2);m='回復 2 血。';break;
-    case 'heal3':f.hp=Math.min(f.max,f.hp+3);m='回復 3 血。';break;
-    case 'shell':f.st.shell=3;m='接下來 3 拳，每次最多只扣 1 血。';break;
-    case 'dung':f.st.dung=1;m='這一拳贏了多扣 1 血，輸了最多只扣 1 血。';break;
-    case 'hug':f.st.hug=1;m='這一拳只要沒輸，對手就扣 3 血。';break;
-    case 'ambush':f.st.ambush=1;m='這一拳如果贏，多扣 2 血。';break;
-    case 'pinch':o.st.noPaper=1;m=o.name+'被夾住了，這一拳不能出布！';break;
-    case 'sting':o.hp=Math.max(0,o.hp-3);f.hp=Math.max(1,f.hp-2);m=o.name+'扣 3 血，'+f.name+'自己也扣 2 血。';break;
-    case 'pupa':f.st.pupa=1;m='變成蛹了！這一拳不能出拳，但也不會受傷。';break;
-    case 'speed':f.st.speed=2;m='接下來 2 拳，平手算'+(f.human&&B.mode==='wild'?'你':f.name)+'贏。';break;
-    case 'poison':f.st.poison=1;m='下次被打中時，打牠的一方也扣 2 血。';break;
-    case 'hide':f.st.hide=1;m='下次被打中時，完全不扣血。';break;
-  }
-  if(f.hp>fh)nums.push({i:t,t:'+'+(f.hp-fh),c:'heal'});
-  if(f.hp<fh)nums.push({i:t,t:'-'+(fh-f.hp)});
-  if(o.hp<oh)nums.push({i:1-t,t:'-'+(oh-o.hp)});
-  fxAdd({banner:'⚡ '+f.ins.ability.name+'！',glow:t,hit:o.hp<oh?1-t:(B.fx&&B.fx.hit),nums});
-  (f.hp>fh?SFX.heal:SFX.ab)();
-  const msg=`⚡ ${dn(f)}使用了「${f.ins.ability.name}」！${m}`;
-  if(fromAI)return msg;
-  B.msg=msg;tutEvent('ability');
-  if(o.hp<=0){B.busy=true;render();setTimeout(endBattle,800);return;}
-  render();
-}
-function aiMaybeAbility(){
-  if(B.mode!=='wild'||B.tut)return;
-  const f=B.sides[1],k=f.ins.ability.key;
-  if(f.used||f.en<3)return;
-  if((k==='heal2'||k==='heal3')&&f.hp>=f.max)return;
-  if(f.hp<=Math.ceil(f.max/2)||Math.random()<.3){const m=useAbility(1,true);if(m)B.msg=(B.msg?B.msg+'\n':'')+m;}
-}
-function choose(hand){
-  if(!B||B.busy||B.phase!=='pick'||B.quiz)return;
-  const t=B.turn,f=B.sides[t];
-  if(f.st.pupa)hand=null;else{if(!HAND[hand])return;if(f.st.noPaper&&hand==='paper')return;}
-  if(!tutOK('hand',hand))return;
-  B.picks[t]=hand;SFX.tap();
-  if(B.mode==='wild'){B.picks[1]=B.sides[1].st.pupa?null:aiPick();reveal();}
-  else if(t===0){B.turn=1;B.phase='cover';render();}
-  else reveal();
-}
-function reveal(){
-  B.busy=true;B.phase='shake';B.msg='剪刀、石頭、布！';render();
-  [0,210,420].forEach(ms=>setTimeout(SFX.tick,ms));
-  setTimeout(()=>{if(!B||B.phase!=='shake')return;B.phase='reveal';SFX.pop();render();setTimeout(resolve,520);},650);
-}
-function resolve(){
-  if(!B||B.phase!=='reveal')return;
-  const [f0,f1]=B.sides,[h0,h1]=B.picks;let w,why='';
-  if(f0.st.pupa||f1.st.pupa)w=null;
-  else if(h0===h1){
-    const s0=f0.st.speed>0,s1=f1.st.speed>0;
-    if(s0&&!s1){w=0;why='speed';}else if(s1&&!s0){w=1;why='speed';}
-    else if(f0.st.hug&&!f1.st.hug){w=0;why='hug';}else if(f1.st.hug&&!f0.st.hug){w=1;why='hug';}
-    else w=-1;
-  }else w=BEATS[h0]===h1?0:1;
-  B.res={w,why,d:0,notes:[]};
-  if(w===0||w===1){
-    if(B.sides[w].human&&S.opt.mash){startMash(w);return;}
-    applyHit(w,false);
-  }else finishRound();
-}
-function startMash(w){
-  B.phase='mash';B.mash={w,count:0,need:{low:7,mid:9,high:11}[B.sides[w].level]||7};render();
-  setTimeout(()=>{if(!B||B.phase!=='mash')return;const ok=B.mash.count>=B.mash.need;B.mash=null;B.phase='reveal';applyHit(w,ok);},2000);
-}
-function mashTap(){
-  if(!B||!B.mash)return;
-  B.mash.count++;beep(500+Math.min(B.mash.count,14)*45,.04,'square',.035);
-  const n=$('#mash-n'),bar=$('#mash-bar');
-  if(n)n.textContent=B.mash.count;
-  if(bar)bar.style.width=Math.min(100,B.mash.count/B.mash.need*100)+'%';
-}
-function applyHit(w,bonus){
-  const att=B.sides[w],def=B.sides[1-w],hand=B.picks[w],notes=[];
-  let d=hand===att.hand?2:1;
-  if(hand===att.hand)notes.push('拿手拳 ×2');
-  if(att.st.ambush){d+=2;notes.push('埋伏 +2');}
-  if(att.st.dung){d+=1;notes.push('糞球 +1');}
-  if(att.st.hug){d=Math.max(d,3);notes.push('長臂抱擊');}
-  if(bonus){d+=1;notes.push('振翅連打 +1');}
-  let reflect=0;
-  if(def.st.hide){def.st.hide=0;d=0;notes.push(def.name+'擬態成樹枝，沒被打中！');}
-  else{
-    if(def.st.shell>0&&d>1){d=1;notes.push('硬殼擋住了');}
-    if(def.st.dung&&d>1){d=1;notes.push('糞球擋住了');}
-    if(def.st.poison){def.st.poison=0;reflect=2;notes.push('有毒！'+att.name+'也扣 2 血');}
-  }
-  def.hp=Math.max(0,def.hp-d);att.hp=Math.max(0,att.hp-reflect);
-  Object.assign(B.res,{d,notes});
-  fxAdd({hit:d>0?1-w:-1,lunge:w,nums:[{i:1-w,t:d>0?'-'+d:'閃過！',c:d>0?'':'miss'}].concat(reflect?[{i:w,t:'-'+reflect}]:[])});
-  (d>0?SFX.hit:SFX.tick)();
-  finishRound();
-}
-function describe(r){
-  if(r.w===null)return '🛡️ 蛹靜靜掛在枝頭，這一拳誰都打不到。';
-  if(r.w===-1)return '🤝 平手！勢均力敵。';
-  const att=B.sides[r.w],def=B.sides[1-r.w],h=HAND[B.picks[r.w]];
-  let s=r.why==='speed'?`💨 平手，但${dn(att)}比較快！`:r.why==='hug'?`💪 平手，但${dn(att)}用長臂抱住了對手！`:`${h.e} ${dn(att)}用${h.n}打中了！`;
-  if(r.d>0)s+=`${def.name}扣 ${r.d} 血。`;
-  if(r.notes.length)s+=`（${r.notes.join('・')}）`;
-  return s;
-}
-function finishRound(){
-  const [f0,f1]=B.sides,r=B.res;
-  B.hist.push({h:B.picks.slice(),w:r.w,hit:[r.w===1&&r.d>0,r.w===0&&r.d>0]});
-  const lines=[describe(r)];
-  B.sides.forEach((f,i)=>{if(f.st.pupa){lines.push(`🦋 ${dn(f)}羽化成柑橘鳳蝶了！回復 3 血，拿手拳變成布。`);f.st.pupa=0;f.evolved=true;f.hand='paper';f.name='柑橘鳳蝶';
-    const before=f.hp;f.hp=Math.min(f.max,f.hp+3);fxAdd({banner:'🦋 羽化！',glow:i,nums:f.hp>before?[{i,t:'+'+(f.hp-before),c:'heal'}]:[]});SFX.heal();}});
-  B.sides.forEach(f=>{['shell','speed'].forEach(k=>{if(f.st[k]>0)f.st[k]--;});f.st.ambush=0;f.st.dung=0;f.st.hug=0;f.st.noPaper=0;});
-  B.msg=lines.join('\n');B.picks=[null,null];B.busy=false;
-  if(f0.hp<=0||f1.hp<=0){endBattle();return;}
-  B.round++;B.sides.forEach(f=>{f.en=Math.min(3,f.en+1);});B.quizUsed=[false,false];B.turn=0;
-  if(B.mode==='wild'){B.phase='pick';aiMaybeAbility();if(f0.hp<=0){endBattle();return;}}
-  else B.phase='result';
-  tutEvent('round');
-  render();
-}
-function endBattle(){
-  if(!B)return;
-  const [f0,f1]=B.sides;
-  B.winner=f0.hp<=0&&f1.hp<=0?-1:f1.hp<=0?0:1;B.phase='over';B.busy=false;
-  if(B.mode==='wild'){S.notes[f1.code]=1;if(B.winner===0)S.stats.wins++;save();(B.winner===0?SFX.win:SFX.lose)();}
-  else SFX.win();
-  tutEvent('over');
-  render();
-}
-function openQuiz(t){
-  if(!B||B.busy||B.phase!=='pick'||B.quizUsed[t])return;
-  const f=B.sides[t];if(f.used||f.en>=3)return;
-  if(!tutOK('quiz'))return;
-  const all=[...(f.ins.q||[]),...(B.sides[1-t].ins.q||[]),...GEN],lv=LVN[f.level]||1;
-  let pool=all.filter(q=>q.lv===lv&&!B.asked.has(q.q));
-  if(!pool.length)pool=all.filter(q=>!B.asked.has(q.q));
-  if(!pool.length)pool=all;
-  const q=rnd(pool);B.asked.add(q.q);
-  B.quiz={t,q,opts:shuffle(q.a.map((a,i)=>({a,ok:i===0}))),answered:null};
-  render();
-}
-function answer(i){
-  const Q=B&&B.quiz;if(!Q||Q.answered!=null)return;
-  Q.answered=i;B.quizUsed[Q.t]=true;
-  if(Q.opts[i].ok){const f=B.sides[Q.t];f.en=Math.min(3,f.en+2);SFX.heal();}else SFX.lose();
-  render();
-}
-function closeQuiz(){
-  if(!B||!B.quiz)return;
-  B.quiz=null;
-  if(B.tut){const f=B.sides[0];if(f.en<3){f.en=3;B.msg='練習時先幫你把能量補滿！';}tutEvent('quizDone');}
-  render();
-}
 function startCapture(){
-  if(!B||B.phase!=='over'||B.winner!==0||!tutOK('capture'))return;
+  if(!B||B.phase!=='over'||B.winner!==0)return;
   const lv=S.level;
   B.cap={pos:0,dir:1,zone:.3+Math.random()*.4,w:{low:.3,mid:.22,high:.16}[lv],sp:{low:.6,mid:.8,high:1}[lv],last:performance.now(),done:false};
-  B.phase='capture';tutEvent('capture');render();cancelAnimationFrame(capRAF);
+  B.phase='capture';render();cancelAnimationFrame(capRAF);
   const step=t=>{const c=B&&B.cap;if(!c||c.done||B.phase!=='capture'||VIEW!=='battle')return;
     const dt=Math.min(.05,(t-c.last)/1000);c.last=t;c.pos+=c.dir*c.sp*dt;
     if(c.pos>1){c.pos=2-c.pos;c.dir=-1;}if(c.pos<0){c.pos=-c.pos;c.dir=1;}
@@ -1194,63 +1007,24 @@ function startCapture(){
   capRAF=requestAnimationFrame(step);
 }
 function throwNet(){
-  const c=B&&B.cap;if(!c||c.done||B.phase!=='capture'||!tutOK('net'))return;
+  const c=B&&B.cap;if(!c||c.done||B.phase!=='capture')return;
   c.done=true;cancelAnimationFrame(capRAF);
   const d=Math.abs(c.pos-c.zone);c.q=d<=c.w/6?'perfect':d<=c.w/2?'good':'miss';
-  c.ok=B.tut?true:Math.random()<{perfect:.95,good:.75,miss:.35}[c.q];
-  B.phase='netting';SFX.pop();render();
-  setTimeout(()=>{if(!B||B.phase!=='netting')return;B.phase='caught';if(c.ok){S.caught[B.sides[1].code]=Date.now();save();SFX.catch();}else SFX.lose();tutEvent('caught');render();},2200);
+  c.ok=Math.random()<{perfect:.95,good:.75,miss:.35}[c.q];
+  B.phase='netting';render();
+  B.timer=setTimeout(()=>{if(!B||B.cap!==c||B.phase!=='netting')return;B.phase='caught';if(c.ok){S.caught[B.sides[1].code]=Date.now();save();}render();},2200);
 }
 
-function panel(f,i){
-  const fx=B.fx||{};
-  const hp=Array.from({length:f.max},(_,k)=>`<i class="${k<f.hp?'on':''}"></i>`).join('');
-  const en=Array.from({length:3},(_,k)=>`<i class="${k<f.en?'on':''}"></i>`).join('');
-  const s=f.st,st=[];
-  if(s.shell>0)st.push(`🛡️ 硬殼 ${s.shell}`);if(s.speed>0)st.push(`💨 高速 ${s.speed}`);if(s.hide)st.push('🌿 擬態中');if(s.poison)st.push('☠️ 有毒');
-  if(s.ambush)st.push('🎯 埋伏');if(s.dung)st.push('🟤 糞球');if(s.hug)st.push('💪 長臂');if(s.noPaper)st.push('🦀 被夾住：不能出布');if(s.pupa)st.push('🛡️ 蛹');
-  const h=HAND[f.hand],wild=B.mode==='wild';
-  const note=wild&&!f.human&&S.notes[f.code]&&!B.tut?`<p class="note">🔍 觀察筆記：${f.ins.ai.hint}</p>`:'';
-  const cls=(i===1?' foe':' me')+(fx.hit===i?' hit':'')+(fx.glow===i?' glow':'')+(fx.lunge===i?(i===0?' lunge-up':' lunge-down'):'');
-  const nums=(fx.nums||[]).filter(n=>n.i===i).map((n,k)=>`<span class="fnum ${n.c||''}" style="animation-delay:${k*.18}s">${n.t}</span>`).join('');
-  return `<div class="panel h-${f.hand}${cls}"><div class="p-art">${art(artKey(f))}${nums}</div><div>
-    <div class="p-name"><small>${esc(wild?(f.human?'你的夥伴':'野生'):f.label)}</small>${esc(f.name)}<span class="p-hand">${h.e} 拿手：${h.n}</span></div>
-    <div class="hp" role="img" aria-label="血量 ${f.hp}/${f.max}">${hp}</div>
-    <div class="en${f.en>=3?' full':''}" role="img" aria-label="能量 ${f.en}/3">⚡${en}${f.used?'<span class="muted">（能力用過了）</span>':''}</div>
-    ${st.length?`<div class="sts">${st.map(x=>`<span>${x}</span>`).join('')}</div>`:''}${note}</div></div>`;
-}
-function controls(){
-  const wild=B.mode==='wild',t=B.turn,f=B.sides[t];
-  if(B.phase==='over')return viewOver();
-  if(B.phase==='mash'){const a=B.sides[B.mash.w];
-    return `<div><p class="center"><b>${wild?'打中了！':esc(a.label)+' 打中了！'}</b>2 秒內一直拍，拍到 ${B.mash.need} 下就多扣 1 血！</p>
-      <button class="mash" data-act="mash">🪽 振翅連打！ <b id="mash-n">${B.mash.count}</b></button><div class="bar"><i id="mash-bar" style="width:${Math.min(100,B.mash.count/B.mash.need*100)}%"></i></div></div>`;}
-  if(B.phase==='shake')return '<p class="center chant">剪刀、石頭、布！</p>';
-  if(B.phase==='reveal')return '<p class="center muted">……</p>';
-  if(B.phase==='result')return '<p class="center"><button class="btn primary big" data-act="next">下一拳 ▶</button></p>';
-  if(B.phase==='cover'){const o=B.sides[1-t];
-    return `<div class="cover">${art(f.ins.art)}<p style="font-size:20px">輪到 <b>${esc(f.label)}</b> 出拳</p><p>${esc(o.label)} 請轉頭，不要偷看 🙈</p><button class="btn big" data-act="ready">我是 ${esc(f.label)}，準備好了</button></div>`;}
-  const ab=f.ins.ability,canAb=!f.used&&f.en>=3,qOff=B.quizUsed[t]||f.en>=3||f.used;
-  const abOn=canAb&&tutOK('ability'),qOn=!qOff&&tutOK('quiz');
-  const tools=`<div class="tools">
-    <button class="btn ab${abOn?' ready':''}" data-act="ability" data-t="${t}"${abOn?'':' disabled'}>⚡ ${ab.name}<small>${f.used?'這場已經用過了':canAb?ab.text:'能量集滿 3 格才能用'}</small></button>
-    <button class="btn" data-act="quiz" data-t="${t}"${qOn?'':' disabled'}>📖 答題充能<small>${f.used?'能力已經用過了':B.quizUsed[t]?'這一拳答過了':f.en>=3?'能量已經滿了':'答對能量 +2'}</small></button></div>`;
-  const who=wild?'':`<p class="center"><b>${esc(f.label)}</b> 請出拳（${esc(f.name)}）</p>`;
-  if(f.st.pupa)return who+tools+'<p class="center"><button class="btn primary big" data-act="hand" data-h="">🛡️ 蛹靜靜等待……（這一拳不出拳）</button></p>';
-  const hands=['rock','scissors','paper'].map(h=>{const H=HAND[h],fav=f.hand===h,dis=(h==='paper'&&f.st.noPaper)||!tutOK('hand',h);
-    return `<button class="hand h-${h}" data-act="hand" data-h="${h}"${dis?' disabled':''} aria-label="${H.n}${fav?'（拿手拳）':''}"><span class="e">${H.e}</span>${H.n}<small>${H.part.split('・')[0]}</small>${fav?'<i>拿手 ×2</i>':''}</button>`;}).join('');
-  return who+tools+`<div class="hands">${hands}</div>`;
-}
 function viewOver(){
   const f1=B.sides[1];
   if(B.mode==='wild'){
-    const note=B.tut?'':`<div class="fact">🔍 觀察筆記解鎖：<b>${f1.ins.ai.name}</b>——${f1.ins.ai.hint}</div>`;
+    const note=`<div class="fact">🔍 觀察筆記解鎖：<b>${f1.ins.ai.name}</b>——${f1.ins.ai.hint}</div>`;
     if(B.winner===0)return `<div class="over win">${confetti()}<h2>🎉 你打贏了野生的${f1.ins.name}！</h2><p>快撒網，把牠記錄進圖鑑。</p>${note}<button class="btn primary big" data-act="capture">🕸️ 撒網觀察</button></div>`;
-    return `<div class="over"><h2>${B.winner===-1?'🤝 同歸於盡！':'😵 被打敗了……'}</h2><p>沒關係，看看觀察筆記，下一次就知道牠的習慣了。</p>${note}
+    return `<div class="over"><h2>${B.winner===-1?'🤝 同時歸零，平手！':'😵 被打敗了……'}</h2><p>沒關係，看看觀察筆記，下一次就知道牠的習慣了。</p>${note}
       <div class="row"><button class="btn primary" data-act="again">再挑戰一次</button><a class="btn" href="#wild">換一隻</a><a class="btn ghost" href="#home">回大廳</a></div></div>`;
   }
   const w=B.winner===-1?null:B.sides[B.winner];
-  return `<div class="over win">${w?confetti():''}<h2>${w?`🏆 ${esc(w.label)} 的${esc(w.name)}贏了！`:'🤝 同歸於盡，平手！'}</h2>
+  return `<div class="over win">${w?confetti():''}<h2>${w?`🏆 ${esc(w.label)} 的${esc(w.name)}贏了！`:'🤝 同時歸零，平手！'}</h2>
     <div class="row"><button class="btn primary" data-act="again">再來一場</button><a class="btn" href="#duel">換昆蟲</a><a class="btn ghost" href="#home">回大廳</a></div></div>`;
 }
 function viewCapture(){
@@ -1262,39 +1036,655 @@ function viewCapture(){
   if(B.phase==='netting')return `<div class="capture netting"><h2>${{perfect:'✨ 完美的時機！',good:'👍 不錯！',miss:'😬 有點偏了……'}[c.q]}</h2><div class="cap-stage">${art(artKey(f))}${NET}</div><p>網子在晃動……</p></div>`;
   if(c.ok)return `<div class="capture won">${confetti(40)}<h2>🎉 觀察紀錄完成！</h2><div class="cap-stage">${art(artKey(f))}</div><p><b>${x.name}</b> 已經記錄進圖鑑。</p>
     <div class="fact">💡 ${x.fact}</div><p>記錄完了，我們把牠放回大自然 🌿</p>
-    ${B.tut?'':`<div class="row"><a class="btn primary" href="#wild">再去野外</a><a class="btn" href="#card=${x.code}">看圖鑑</a><a class="btn ghost" href="#home">回大廳</a></div>`}</div>`;
+    <div class="row"><a class="btn primary" href="#wild">再去野外</a><a class="btn" href="#card=${x.code}">看圖鑑</a><a class="btn ghost" href="#home">回大廳</a></div></div>`;
   return `<div class="capture"><h2>💨 啊！牠飛走了</h2><p>差一點點。再挑戰一次，抓準時機！</p>
     <div class="row"><button class="btn primary" data-act="again">再挑戰一次</button><a class="btn" href="#wild">換一隻</a><a class="btn ghost" href="#home">回大廳</a></div></div>`;
 }
-function viewQuiz(){
-  const Q=B.quiz;if(!Q)return '';
-  const f=B.sides[Q.t];
-  const opts=Q.opts.map((o,i)=>{let c='';if(Q.answered!=null){if(o.ok)c=' right';else if(i===Q.answered)c=' wrong';}
-    return `<button class="btn${c}" data-act="qans" data-i="${i}"${Q.answered!=null?' disabled':''}>${esc(o.a)}</button>`;}).join('');
-  const ok=Q.answered!=null&&Q.opts[Q.answered].ok;
-  const res=Q.answered==null?'':`<div class="fact${ok?' ok':''}"><b>${ok?'答對了！能量 +2 ⚡⚡':'答錯了，沒關係！'}</b><br>${esc(Q.q.ex||'正確答案是「'+Q.q.a[0]+'」。')}</div><button class="btn primary" data-act="qclose">回到對戰</button>`;
-  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="qz-t"><div class="modal-box">
-    <p class="muted">${B.mode==='duel'?esc(f.label)+' 的題目・':''}${LV[f.level]||''}題目</p><h3 id="qz-t">${esc(Q.q.q)}</h3><div class="qz-opts">${opts}</div>${res}</div></div>`;
-}
-function viewBattle(){
-  const wild=B.mode==='wild',fx=B.fx||{};
-  const top=`<div class="bt-top"><span>${B.tut?'🎓 新手教學':wild?'🌿 野外對戰':'⚔️ 雙人對戰'}・第 ${B.round} 拳</span><button class="btn small ghost" data-act="quit">離開</button></div>`;
-  if(['capture','netting','caught'].includes(B.phase))return `<section class="battle">${top}${viewGuide()}${viewCapture()}</section>`;
-  const now=['reveal','mash'].includes(B.phase),last=B.hist[B.hist.length-1];
-  const hs=now?B.picks:(last?last.h:[undefined,undefined]);
-  const th=i=>{const f=B.sides[i];let e,cls='';
-    if(B.phase==='shake'){e='✊';cls=' shake';}
-    else{const h=hs[i];e=h===undefined?'❔':h===null?'🛡️':HAND[h].e;if(h)cls=' h-'+h;if(B.phase==='reveal')cls+=' pop';}
-    return `<div><div class="throw${cls}">${e}</div><div class="who">${esc(wild?(f.human?'你':'野生'):f.label)}</div></div>`;};
-  return `<section class="battle">${top}${viewGuide()}${panel(B.sides[1],1)}
-    <div class="arena">${fx.banner?`<div class="banner-ab">${esc(fx.banner)}</div>`:''}<div class="throws">${th(1)}<span class="vs">VS</span>${th(0)}</div><p class="msg" aria-live="polite">${esc(B.msg||'')}</p></div>
-    ${panel(B.sides[0],0)}<div>${controls()}</div>${viewQuiz()}</section>`;
+/* BEGIN classroom code */
+const handD={
+ rock:[
+  'M6 47V34Q6 20 18 18Q23 16 28 19Q33 10 43 11Q50 11 54 16Q59 11 66 13Q74 14 77 21Q89 18 94 29Q97 35 96 45L95 56Q94 63 87 65L79 77Q75 87 64 88H37Q25 87 20 76L11 62Q6 58 6 47Z',
+  'M28 20L28 49Q28 58 17 58H12M53 17V48Q53 59 41 59Q28 59 28 49M76 22V49Q76 60 65 60Q53 60 53 48M76 49Q76 61 87 62M27 56Q25 71 40 72H56Q63 72 63 65V61M42 72L38 80'
+ ],
+ scissors:[
+  'M27 52L9 15C5 4 19 -2 25 9L48 45L65 8C71 -4 85 2 81 15L68 46Q78 43 82 53Q96 52 93 67L87 81Q79 97 57 97H49Q31 96 21 82L14 70Q8 58 17 53Q21 51 27 52Z',
+  'M26 52L48 60Q57 65 52 72Q49 77 41 74L30 70M67 46L61 59Q57 69 65 72Q72 75 77 64L82 53M77 64Q72 76 83 77M43 75Q42 80 39 84'
+ ],
+ paper:[
+  'M25 57L12 21C9 11 21 7 25 16L38 44L33 10C32 0 45 -2 47 8L53 42L58 9C60 0 73 2 72 13L68 46L83 22C88 13 100 20 95 30L79 66Q78 85 65 94Q57 99 42 96Q31 94 24 83L3 58C-3 50 6 42 14 48Z',
+  'M28 60Q40 65 40 79'
+ ]
+};
+function handIcon(key,size,color='currentColor',x=0,y=0,cut='var(--cut,white)'){
+ const [body,folds]=handD[key];
+ return `<svg aria-hidden="true" x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 100 100" fill="${color}"><path d="${body}"/><path d="${folds}" fill="none" stroke="${cut}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`
 }
 
+// A 標雙人紙本裁判。每次結算建立一份新記錄，方便上一步、重播和測試。
+function startMatch(a,b){
+  const players=[a,b].map(c=>({
+    no:c.no,hp:5,hand:c.hand,used:false,shell:0,speed:0,hide:false,poison:false
+  }));
+  return {round:1,players,result:null,log:[]};
+}
+
+function playRound(match,picks,skills){
+  return resolveDuelRound(match,picks,skills,false);
+}
+
+function canSkipPicks(match,skills){
+  return resolveDuelRound(match,null,skills,true);
+}
+
+// Preview both declarations together without consuming either choice twice.
+function announcedSkills(match,skills){
+  return resolveDuelRound(match,null,skills,'preview');
+}
+
+function breakTie(players,activated){
+  const fast=players.map(p=>p.speed>0);
+  const hug=activated.map(k=>k==='hug');
+  if(fast[0]!==fast[1])return {winner:fast.indexOf(true),why:'高速飛行破平手'};
+  if(hug[0]!==hug[1])return {winner:hug.indexOf(true),why:'長臂抱擊破平手'};
+  return {winner:null,why:''};
+}
+
+// Try the weaker hand, never the opponent's secret choice. A tie can win only through a skill.
+function handForecast(match,skills,preview,i,h){
+  const other=1-i,p=preview.players[other];
+  const clamped=j=>skills[1-j]&&CARDS.find(c=>c.no===preview.players[1-j].no).ability.key==='pinch';
+  if(h==='paper'&&clamped(i))return {blocked:true};
+  const prey={rock:'scissors',scissors:'paper',paper:'rock'}[h];
+  const tieOnly=prey==='paper'&&clamped(other);
+  if(tieOnly&&preview.tieWinner!==i)return {noTarget:true};
+  const reply=tieOnly?h:prey;
+  const after=playRound(match,i?[reply,h]:[h,reply],skills);
+  return {damage:p.hp-after.players[other].hp,result:after.result,hidden:p.hide};
+}
+
+function resolveDuelRound(match,picks,skills,checkOnly){
+  if(match.result!==null)throw Error('這場已經結束了。');
+  const players=match.players.map(p=>({...p}));
+  const cards=players.map(p=>CARDS.find(c=>c.no===p.no));
+  const log=[];
+  const handNames={rock:'石頭',scissors:'剪刀',paper:'布'};
+  const beats={rock:'scissors',scissors:'paper',paper:'rock'};
+  const label=i=>cards[0].no===cards[1].no?'玩家 '+(i+1):cards[i].name;
+  const activated=cards.map((card,i)=>{
+    if(!skills[i])return null;
+    if(players[i].used)throw Error(label(i)+'已用過能力。');
+    players[i].used=true;
+    return card.ability.key==='fake'?card.art:card.ability.key;
+  });
+  const skip=activated.some(key=>key==='pupa'||key==='pillbug');
+  function heal(i,n){
+    const gain=Math.min(n,5-players[i].hp);
+    players[i].hp+=gain;
+    log.push(label(i)+(gain?'回復 '+gain+' 血。':'已經滿血。'));
+  }
+  function hurt(i,n){
+    const loss=Math.min(players[i].hp,n);
+    players[i].hp-=loss;
+    return loss;
+  }
+  function finished(){
+    return players[0].hp===0?(players[1].hp===0?'draw':1):players[1].hp===0?0:null;
+  }
+  const snapshot=()=>({round:match.round+1,players,result:finished(),log});
+
+  // 先回復，蜜蜂自扣至少留一血。雙方的直接攻擊同時計入，不觸發猜拳防禦。
+  activated.forEach((key,i)=>{
+    const p=players[i];
+    switch(key){
+      case 'heal2': case 'pillbug': heal(i,2);break;
+      case 'heal3': heal(i,3);break;
+      case 'shell': p.shell=3;break;
+      case 'speed': p.speed=2;break;
+      case 'hide': p.hide=true;break;
+      case 'poison': p.poison=true;break;
+      case 'sting':{
+        const cost=hurt(i,Math.min(2,p.hp-1));
+        log.push(label(i)+(cost?'自扣 '+cost+' 血。':'保留最後 1 血。'));
+        break;
+      }
+    }
+  });
+  activated.forEach((key,i)=>{
+    const damage=key==='sting'?3:key==='spider'?4:0;
+    if(damage)log.push(cards[i].ability.name+'讓'+label(1-i)+'扣 '+hurt(1-i,damage)+' 血。');
+  });
+  if(checkOnly==='preview')return {players,log,skip:skip||finished()!==null,result:finished(),tieWinner:breakTie(players,activated).winner};
+  if(checkOnly)return skip||finished()!==null;
+  if(finished()!==null)return snapshot();
+
+  if(skip){
+    log.push('這一拳跳過猜拳。');
+    activated.forEach((key,i)=>{
+      if(key==='pupa'){
+        players[i].hand='paper';
+        log.push(label(i)+'羽化，拿手拳改成布。');
+        heal(i,3);
+      }
+    });
+  }else{
+    for(let i=0;i<2;i++){
+      const pick=picks[i];
+      if(!Object.hasOwn(handNames,pick))throw Error('請選擇'+label(i)+'的出拳。');
+      if(activated[1-i]==='pinch'&&pick==='paper')throw Error(label(i)+'被夾住，這一拳不能出布。');
+    }
+    let winner=null,why='';
+    if(picks[0]!==picks[1]){
+      winner=beats[picks[0]]===picks[1]?0:1;
+      why=handNames[picks[winner]]+'贏'+handNames[picks[1-winner]];
+    }else{
+      ({winner,why}=breakTie(players,activated));
+    }
+    if(winner===null){
+      log.push('平手，雙方不扣血。');
+    }else{
+      const loser=1-winner,attacker=players[winner],defender=players[loser];
+      const move=activated[winner],fav=picks[winner]===attacker.hand;
+      let damage=fav?2:1;
+      if(move==='hug')damage=3;
+      if(move==='ambush')damage+=2;
+      if(move==='dung')damage++;
+      if(fav&&move!=='hug')why+='，拿手拳';
+      if(move==='ambush'||move==='dung'||(move==='hug'&&picks[0]!==picks[1]))why+='＋'+cards[winner].ability.name;
+      if(defender.hide){
+        defender.hide=false;
+        log.push(why+'，'+label(loser)+'擬態躲過了。');
+      }else{
+        if(damage>1&&(defender.shell||activated[loser]==='dung')){
+          damage=1;
+          why+='，'+(defender.shell?'硬殼':'糞球')+'減傷';
+        }
+        log.push(why+'，'+label(loser)+'扣 '+hurt(loser,damage)+' 血。');
+        if(defender.poison){
+          defender.poison=false;
+          log.push('警戒毒讓'+label(winner)+'也扣 '+hurt(winner,2)+' 血。');
+        }
+      }
+    }
+  }
+  for(const p of players){
+    if(p.speed)p.speed--;
+    if(p.shell)p.shell--;
+  }
+  return snapshot();
+}
+
+// Shared classroom rules. A round always uses its initial state until the reveal.
+const CARDS=INSECTS;
+let B=null,capRAF=0;
+const fist=(key,size=32)=>handIcon(key,size);
+const modeName=r=>r==='standard'?'標準':'入門';
+function artKey(f){return f.evolved?'xuthus':f.ins.art}
+function clearMatch(){
+ cancelAnimationFrame(capRAF);
+ if(B)clearTimeout(B.timer);
+ B=null;
+}
+function startWild(pc,wc){
+ if(!available(pc)||!REAL.includes(BY[wc]))return;
+ S.seen[wc]=(S.seen[wc]||0)+1;S.stats.battles++;save();
+ startGame('wild',[pc,wc],[S.name||'你','野生']);
+}
+function startDuel(a,b,na,nb){
+ if(!available(a)||!available(b))return;
+ startGame('duel',[a,b],[na,nb]);
+}
+function startGame(kind,codes,labels){
+ clearMatch();
+ const sides=codes.map((code,i)=>({code,ins:BY[code],name:BY[code].name,label:labels[i],hand:BY[code].hand,st:{}}));
+ B={mode:kind,setup:[...codes,...labels],sides,rule:S.rule,hist:[],match:startMatch(...sides.map(s=>s.ins))};
+ beginRound();
+ if(location.hash!=='#battle')location.hash='#battle';
+ else render();
+}
+function computerSkill(){
+ const p=B.match.players[1],k=B.sides[1].ins.ability.key;
+ if(p.used||B.rule==='intro')return false;
+ if(k==='heal2'||k==='heal3'||k==='pupa')return p.hp<=3;
+ if(k==='sting')return B.match.players[0].hp<=3||p.hp<=2;
+ return p.hp<=2||Math.random()<(B.round===1?.22:.46);
+}
+function beginRound(){
+ B.round=B.match.round;B.calls=[false,false];B.picks=[null,null];B.preview=null;
+ B.turn=0;B.skillList=[];B.summary=null;
+ if(B.rule==='standard'){
+  if(B.mode==='wild')B.calls[1]=computerSkill();
+  B.skillList=[0,1].filter(i=>!B.match.players[i].used&&(!i||B.mode==='duel'));
+ }
+ if(B.skillList.length)passTo(B.skillList[0],'skills');
+ else if(B.calls[1])publishCalls();
+ else prepareThrows();
+}
+function passTo(i,next){
+ B.turn=i;B.afterCover=next;
+ B.phase=B.mode==='duel'?'cover':next;
+}
+function decideSkill(use){
+ if(!B||B.phase!=='skills'||B.rule!=='standard'||B.turn!==B.skillList[0])return;
+ B.calls[B.turn]=use;B.skillList.shift();
+ if(B.skillList.length)passTo(B.skillList[0],'skills');
+ else if(B.calls.some(Boolean))publishCalls();
+ else prepareThrows();
+ render();
+}
+function publishCalls(){
+ B.preview=announcedSkills(B.match,B.calls);
+ if(B.preview.skip)settleRound();
+ else B.phase='announce';
+}
+function forbidPaper(i){return B.calls[1-i]&&B.sides[1-i].ins.ability.key==='pinch'}
+function prepareThrows(){
+ if(!B.preview)B.preview=announcedSkills(B.match,B.calls);
+ if(B.mode==='wild'){
+  B.sides[1].st.noPaper=forbidPaper(1);
+  // Commit the computer hand before the control for the player's hand appears.
+  B.picks[1]=aiPick();
+ }
+ passTo(0,'pick');
+}
+function choose(h){
+ if(!B||B.phase!=='pick'||!Object.hasOwn(HAND,h)||(h==='paper'&&forbidPaper(B.turn)))return;
+ B.picks[B.turn]=h;
+ if(B.mode==='duel'&&B.turn===0){passTo(1,'pick');render();return}
+ B.phase='reveal';render();
+ const round=B;
+ B.timer=setTimeout(()=>{
+  if(B!==round||B.phase!=='reveal'||VIEW!=='battle')return;
+  settleRound();render();
+ },matchMedia('(prefers-reduced-motion: reduce)').matches?40:470);
+}
+function settleRound(){
+ const prev=B.match,m=playRound(prev,B.picks,B.calls);
+ const hp=(B.preview||prev).players;
+ const hit=m.players.map((p,i)=>p.hp<hp[i].hp);
+ const w=hit[0]===hit[1]?-1:hit[0]?1:0;
+ if(B.picks.every(Boolean))B.hist.push({h:B.picks.slice(),w,hit});
+ B.summary={diff:m.players.map((p,i)=>p.hp-prev.players[i].hp),log:m.log};
+ B.preview=null;B.match=m;
+ m.players.forEach((p,i)=>{
+   const f=B.sides[i];f.hand=p.hand;
+   if(f.ins.art==='larva'&&p.hand==='paper'){f.evolved=true;f.name='柑橘鳳蝶'}
+ });
+ B.phase=m.result===null?'result':'over';
+ if(B.phase==='over'){
+  B.winner=m.result==='draw'?-1:m.result;
+  if(B.mode==='wild'){
+   S.notes[B.sides[1].code]=1;
+   if(B.winner===0)S.stats.wins++;
+   save();
+  }
+ }
+}
+function nextStep(){
+ if(!B)return;
+ if(B.phase==='cover')B.phase=B.afterCover;
+ else if(B.phase==='announce')prepareThrows();
+ else if(B.phase==='result')beginRound();
+ else return;
+ render();
+}
+function life(n){
+ return `<div class="life" aria-label="剩下 ${n} 血">${Array.from({length:5},(_,i)=>`<svg viewBox="0 0 40 40" aria-hidden="true" class="${i>=n?'lost':''}"><path fill="currentColor" d="M20 36C17 33 2 23 2 13A9.5 9.5 0 0 1 20 9A9.5 9.5 0 0 1 38 13C38 23 23 33 20 36Z"/></svg>`).join('')}<b>${n}</b></div>`;
+}
+function effectLabels(p,i){
+ const tags=[];
+ if(p.shell)tags.push('硬殼剩 '+p.shell+' 拳');
+ if(p.speed)tags.push('高速剩 '+p.speed+' 拳');
+ if(p.hide)tags.push('擬態中');
+ if(p.poison)tags.push('警戒毒待命');
+ if(B.preview&&forbidPaper(i))tags.push('不能出布');
+ if(B.preview&&B.calls[i]&&!tags.length)tags.push('本拳發動');
+ return tags.join(' · ')||(p.used?'已用過':'可使用');
+}
+function panel(f,i){
+ const p=(B.preview||B.match).players[i],h=p.hand,a=f.ins.ability;
+ const diff=B.summary?.diff[i];
+ const info=`<div class="best">${fist(h,23)}拿手${HAND[h].n}</div>`;
+
+ return `<article class="bug-panel h-${h}">
+  <header><span>${esc(f.label)}</span><b>${f.name}</b></header>
+  <div class="habitat">${art(artKey(f))}${diff?`<strong class="change ${diff>0?'heal':''}">${diff>0?'+':''}${diff}</strong>`:''}</div>
+  ${life(p.hp)}${info}
+  ${B.rule==='standard'?`<div class="ab-state"><b>${a.name}</b><small>${effectLabels(p,i)}</small></div>`:''}
+ </article>`;
+}
+function displayLabel(i){
+ if(B.mode==='wild')return i?'野生的'+B.sides[i].name:'你';
+ return esc(B.sides[i].label)+(B.sides[0].label===B.sides[1].label?'（玩家 '+(i+1)+'）':'');
+}
+function lockedDecisions(){
+ return B.calls.map((v,i)=>!v?'':`<div><b>${displayLabel(i)}使出「${B.sides[i].ins.ability.name}」</b>　${B.sides[i].ins.ability.text}</div>`).join('');
+}
+function outcome(){
+ return `<div class="report" role="status">${B.calls.some(Boolean)?`<small>${B.calls.map((v,i)=>v?displayLabel(i)+'使出'+B.sides[i].ins.ability.name:'').filter(Boolean).join('　·　')}</small>`:''}
+ ${B.summary.log.map(line=>`<div>${esc(line)}</div>`).join('')}</div>`;
+}
+// Only simulate publicly possible responses. Neither the AI hand nor a locked player hand is inspected.
+function handHint(i,h){
+ const f=handForecast(B.match,B.calls,B.preview,i,h),n=f.damage;
+ if(f.blocked)return '不能出';
+ if(f.noTarget)return '對手不能出布';
+ if(!n)return f.hidden?'擬態擋下':'無法扣血';
+ if(f.result!==null)return f.result==='draw'?'同時歸零':f.result===i?'贏就獲勝':'贏扣 '+n+'，會中毒';
+ if(B.rule==='intro')return h===B.sides[i].hand?'拿手拳 · 贏扣 2':'贏扣 1';
+ return '贏扣 '+n;
+}
+function pickHint(i){
+ const other=B.preview.players[1-i];
+ const notes=[];
+ if(B.preview.tieWinner!==null)notes.push(B.preview.tieWinner===i?'你平手也贏':'平手算對手贏');
+ if(other.shell)notes.push('硬殼讓對手最多扣 1 血');
+ if(other.poison)notes.push('打中對手，你也會扣 2 血');
+ if(other.hide)notes.push('先打中一次，才能解除擬態');
+ return notes.length?notes.join('。')+'。':'猜贏才扣對手的血。平手不扣血。';
+}
+function pastHands(i){
+ if(!B.hist.length)return '';
+ const hands=B.hist.slice(-3).map(({h})=>h[1-i]);
+ return `<div class="history">對手最近出過 ${hands.map(k=>`<span class="h-${k}">${fist(k,19)}${HAND[k].n}</span>`).join(' → ')}</div>`;
+}
+function controls(){
+ const i=B.turn,f=B.sides[i],a=f.ins.ability,who=B.mode==='duel'?displayLabel(i)+'，':'';
+ switch(B.phase){
+ case 'cover':return `<div class="turn-screen"><b>請交給 ${displayLabel(i)}</b><span>${displayLabel(1-i)} 先轉身，等一下再一起揭曉。</span><button class="btn primary" data-act="next">我準備好了，${B.afterCover==='skills'?'選技能':'選拳'}</button></div>`;
+ case 'skills':return `<div class="choice"><h2>${who}這拳要用「${a.name}」嗎？</h2><p>${a.text}</p>
+ <div class="actions"><button class="btn" data-act="hold">先留著</button><button class="btn primary" data-act="use-skill">這拳用${a.name}</button></div>
+ <small>每場只能用一次，猜輸或平手也會用掉。</small></div>`;
+ case 'announce':return `<div class="choice"><h2>一起看技能</h2>${lockedDecisions()}${B.preview.log.map(x=>`<div>${esc(x)}</div>`).join('')}<div class="actions"><button class="btn primary" data-act="next">開始出拳</button></div></div>`;
+ case 'pick':return `<div class="choice"><h2>${who}你要出哪一拳？</h2>
+ ${forbidPaper(i)?'<span class="stop">被鍬形蟲夾住了，這拳不能出布。</span>':''}
+ <div class="throws-new">${Object.keys(HAND).map(k=>{
+ const best=k===f.hand,off=forbidPaper(i)&&k==='paper';
+ return `<button class="btn h-${k} ${best?'boost':''}" data-act="hand" data-h="${k}" ${off?'disabled':''}>${fist(k,50)}<b>${HAND[k].n}</b><small>${off?'不能出':handHint(i,k)}</small></button>`;
+ }).join('')}</div>
+ <small>${pickHint(i)}</small>${pastHands(i)}</div>`;
+ case 'reveal':return '<div class="turn-screen"><b>剪刀、石頭、布！</b></div>';
+ case 'result':return outcome()+'<div class="actions"><button class="btn primary big" data-act="next">下一拳 →</button></div>';
+ case 'over':return outcome()+viewOver();
+ }
+}
+function viewBattle(){
+ const top=`<div class="battle-head"><b>${modeName(B.rule)}版 · 第 ${B.round} 拳</b><span><button class="mini" data-act="help">規則</button> <button class="mini" data-act="quit">離開</button></span></div>`;
+ if(['capture','netting','caught'].includes(B.phase))return `<section class="bout"><div class="battle-head"><b>野外觀察</b><button class="mini" data-act="quit">離開</button></div>${viewCapture()}</section>`;
+ const hands=B.summary&&B.picks.every(Boolean);
+ const middle=hands?B.picks.map((k,i)=>`<span class="h-${k}">${fist(k,40)}${HAND[k].n}</span>`).join('<em>對</em>'):'VS';
+ return `<section class="bout">${top}<div class="pair">${panel(B.sides[0],0)}<div class="vs-new ${B.phase==='reveal'?'pop':''}">${middle}</div>${panel(B.sides[1],1)}</div><div class="station">${controls()}</div></section>`;
+}
+function quickHelp(){
+ const dialog=$('#help-round');
+ dialog.innerHTML=`<form method="dialog"><div class="battle-head"><b>${modeName(B.rule)}版怎麼玩</b><button class="mini">繼續玩</button></div>${baseRules(B.rule)}
+ ${B.rule==='standard'?`<h3>這場的技能</h3>${B.sides.map(f=>`<p><b>${f.ins.name} · ${f.ins.ability.name}</b><br>${f.ins.ability.text}</p>`).join('')}${skillRules()}`:''}
+ <button class="btn primary">回到這一拳</button></form>`;
+ dialog.showModal();
+ dialog.scrollTop=0;
+}
+
+
+const STUDY=['learn','learn-standard'];
+let lessonOrigin='';
+function learningHash(rule=S.rule){return rule==='standard'?'#learn-standard':'#learn'}
+function setRule(value){
+ if(value!=='intro'&&value!=='standard')return;
+ S.rule=value;save();
+}
+function goLesson(mode){
+ if(!STUDY.includes(VIEW))lessonOrigin=location.hash;
+ const target=learningHash(mode);
+ if(location.hash===target){BugLesson.begin(mode);render()}
+ else location.hash=target;
+}
+function finishLesson(mode){
+ const origin=lessonOrigin;lessonOrigin='';
+ if(mode==='exit'){
+  if(!S.tut){S.tut=2;save()}
+  location.hash=origin||'#home';return;
+ }
+ S.tut=1;S.lessons[mode]=true;setRule(mode);
+ const code=origin.match(/^#(?:c|card)=(\w{4})$/i)?.[1]?.toUpperCase();
+ if(code&&BY[code]&&available(code))SEL.partner=code;
+ if(!SEL.partner||!available(SEL.partner))SEL.partner='TK7A';
+ if(origin==='#duel'){location.hash='#duel';return}
+ if(origin!=='#wild'||!SEL.wild)SEL.wild=mode==='standard'?'HX3D':'KF3W';
+ location.hash='#wild';
+}
+function levelPicker(){
+ return `<div class="rule-pick" role="group" aria-label="選擇玩法">
+ ${['intro','standard'].map((k,i)=>`<button data-act="switchRule" data-mode="${k}" aria-pressed="${S.rule===k}">
+  <i aria-hidden="true">${i?'⚡':fist('rock',31)}</i>
+  <span><b>${modeName(k)}版</b><small>${i?'每場一次技能':'猜拳和拿手拳'}</small></span>
+  <em aria-hidden="true">${S.rule===k?'✓':''}</em></button>`).join('')}</div>`;
+}
+function lessonButton(mode=S.rule){
+ return `<a class="practice-link" href="${learningHash(mode)}" data-act="teach" data-mode="${mode}">${art('ladybug')}跟小瓢練${modeName(mode)}版 <span aria-hidden="true">→</span></a>`;
+}
+function viewHome(){
+ const seen=REAL.filter(x=>known(x.code)).length,owned=INSECTS.filter(x=>S.owned[x.code]).length;
+ const std=S.rule==='standard',done=S.lessons[S.rule];
+ return `<section class="lobby">
+ <div class="pasture">
+  <div class="tree hill-one"></div><div class="tree hill-two"></div><div class="tree hill-three"></div>
+  <div class="warm-sun"></div><div class="garden" aria-hidden="true">${art('mantis')}${art('ladybug')}${art('rhino')}</div>
+  <div class="hello"><small>國王才藝　／　昆蟲探險課</small><h1>昆蟲對戰室</h1><p>${S.name?esc(S.name)+'，':''}${std?'什麼時候用技能，才能反敗為勝？':'五顆愛心，猜拳決勝負！'}</p></div>
+ </div>
+ <div class="choose-game">
+  ${levelPicker()}
+  <div class="welcome-line"><div><b>${done?'想再練一次嗎？':std?'學會抓準時機':'第一次玩嗎？'}</b><small>${std?'看懂硬殼，抓住出招的機會。':'跟著小瓢，試試三種拳。'}</small></div>${lessonButton()}</div>
+  <div class="game-paths">
+   <a href="#wild" class="path solo"><span><b>野外對戰</b><small>自己玩．觀察對手的習慣</small></span>${art('danaus')}<i>→</i></a>
+   <a href="#duel" class="path duo"><span><b>雙人對戰</b><small>兩個人．輪流在同一台出拳</small></span>${art('stag')}<i>→</i></a>
+  </div>
+ </div>
+ <nav class="links" aria-label="工具">
+ <a href="#scan">掃卡 <span>輸入圖鑑號</span></a>
+ <a href="#dex">我的圖鑑 <span>遇見 ${seen} · 收藏 ${owned}</span></a>
+ <a href="#rules">遊戲規則 <span>線上與紙本</span></a>
+ </nav>
+ </section>`;
+}
+function modeStrip(){
+ return `<div class="mode-strip">${levelPicker()}${lessonButton()}</div>`;
+}
+function viewWild(){
+ const list=REAL.filter(c=>available(c.code));
+ if(!SEL.partner||!available(SEL.partner))SEL.partner=list[0].code;
+ const a=BY[SEL.partner],b=BY[SEL.wild];
+ return `<section class="select-view"><h1>野外對戰</h1>${modeStrip()}
+ <h2><span class="step">1</span>選你的夥伴</h2>${picker('partner',list,SEL.partner)}
+ ${S.opt.trial?'':'<p class="muted">掃描實體卡，加入卡冊就可以帶牠上場。</p>'}
+ <h2><span class="step">2</span>選野生昆蟲 <button class="btn small" data-act="randomWild">隨機遇見</button></h2>${picker('wild',REAL,SEL.wild,true)}
+ <div class="sticky-go"><p>${a.name}　對　${b?known(b.code)?b.name:'？？？':'請選對手'}</p><button class="btn primary big" data-act="startWild" ${b?'':'disabled'}>${modeName(S.rule)}版 · 出發！</button></div></section>`;
+}
+function viewDuel(){
+ const list=REAL.filter(c=>available(c.code));
+ const side=i=>{
+  if(!available(SEL['d'+i]))SEL['d'+i]=list[i%list.length].code;
+  return `<div class="duel-side"><h2>玩家 ${i+1}</h2>
+  <label class="field"><span>名字</span><input data-duel="n${i}" value="${esc(SEL['n'+i])}" maxlength="8"></label>
+  ${picker('d'+i,list,SEL['d'+i])}</div>`;
+ };
+ return `<section class="select-view"><h1>雙人對戰</h1>${modeStrip()}
+ <p class="lead">共用一台裝置。輪流選，兩人都選好後再一起看結果。</p>
+ <div class="duel-grid">${side(0)}${side(1)}</div>
+ <div class="sticky-go"><p>${BY[SEL.d0].name}　對　${BY[SEL.d1].name}</p>
+ <button class="btn primary big" data-act="startDuel">${modeName(S.rule)}版 · 開始對戰</button></div></section>`;
+}
+function baseRules(rule='intro'){
+ const wins=[['rock','scissors'],['scissors','paper'],['paper','rock']];
+ return `<div class="win-row">${wins.map(([a,b])=>`<div><span class="h-${a}">${fist(a,32)}</span>贏<span class="h-${b}">${fist(b,28)}</span><small>${HAND[a].n}贏${HAND[b].n}</small></div>`).join('')}</div>
+ <ol><li>各選一張卡，每人有 <b>5 血</b>。線上野生對手也有 5 血。</li>
+ <li>三種拳都能出。猜贏讓對手扣 1 血，用卡片左上角的<b>拿手拳</b>贏，對手共扣 2 血。</li>
+ <li>${rule==='intro'?'平手重猜。':'平手通常重猜，有技能時先看效果。'}先歸零就輸，同時歸零算平局。</li></ol>`;
+}
+function skillRules(){
+ return `<ol><li><b>先選技能，再出拳。</b>從第一拳就能用，每人每場限一次。猜輸或平手也會用掉。想保留就選「先留著」。</li>
+ <li>兩人分別決定，一起揭曉。先算回血，最多回到 5 血，再一起算立刻扣血。有人歸零就結束，否則依技能效果猜拳。</li>
+ <li>最後一起看結果。螳螂用「埋伏」出剪刀贏了，拿手拳扣 2 血，再多扣 2 血。碰上「硬殼」，這拳就只能扣 1 血。</li></ol>
+ <details><summary>兩個技能遇上了，怎麼算？</summary>
+ <p>蜜蜂螫刺的自扣至少留 1 血，仍會受到另一方的攻擊。化蛹或捲成球跳過本拳，化蛹到拳末才回復。跳過和平手也消耗一拳。</p>
+ <p>平手先看高速飛行，再看長臂抱擊。只有一方有效才破平手。長臂抱擊命中共扣 3 血。先算加成，再看擬態、減傷、警戒毒。防禦只擋猜拳傷害。</p></details>`;
+}
+function ruleBook(){
+ return `<article class="rules book"><h1>遊戲規則</h1>
+ <section><h2>入門版　學會拿手拳</h2>${baseRules()}<div class="no-print">${lessonButton('intro')}</div></section>
+ <section><h2>標準版　每人每場一次技能</h2>${skillRules()}<div class="no-print">${lessonButton('standard')}</div></section>
+ <section><h2>拿到卡後，怎麼玩？</h2>
+ <p>圖鑑號用來找卡，A 代表這套規則。星星是稀有度。<b>速度只在紙本「比大小」用，不影響猜拳。</b>薄翅蜻蜓使出「高速飛行」後，才有兩拳的平手優勢。</p>
+ <p>自己玩選「野外對戰」，打完會解鎖對手的觀察筆記。獲勝可以撒網，指針進入綠色區域時按下撒網，有機會記錄到圖鑑。</p>
+ <p>兩個人玩可共用一台平板，或用卡片和每人五個記號物。面對面玩時，同時宣布技能，再一起用手猜拳。</p>
+ <p>蜘蛛和鼠婦在線上是觀察挑戰。紙本入門只猜拳，標準版可以加玩「識破冒牌卡」。開場時說對對方的夥伴為什麼不屬於昆蟲，便直接獲勝。雙方都被識破算平局。</p></section>
+ <div class="row no-print"><a class="btn primary" href="#wild">去野外</a><a class="btn" href="#duel">雙人對戰</a><button class="btn ghost" data-act="print">列印規則</button></div>
+ <section><h2>紙本的其他玩法</h2>${otherRules()}</section></article>`;
+}
+
+
+// Local practice only. Exercises never change the player's collection or battle stats.
+const BugLesson=(()=>{
+  const hands={rock:'石頭',scissors:'剪刀',paper:'布'};
+  const beats={rock:'scissors',scissors:'paper',paper:'rock'};
+  const exercises=[
+    {step:0,foe:'rock',title:'樺斑蝶出石頭，什麼能包住它？',hint:'每人有 5 顆心。贏一拳，對方少 1 顆。'},
+    {step:1,foe:'paper',title:'這次，試試螳螂的拿手拳！',hint:'螳螂最擅長剪刀。用剪刀贏，對方少 2 顆心。'},
+    {step:2,foe:'rock',title:'換你也出石頭，看看會怎樣。',hint:'兩個人出一樣的拳，叫作「平手」。',tie:true},
+    {step:3,foe:'scissors',title:'輪到你自己選了！',hint:'樺斑蝶出剪刀，你要出什麼？'},
+    {step:3,foe:'rock',title:'對手只剩 1 顆心！',hint:'這一拳，你想出什麼？'}
+  ];
+  let match;
+  function begin(mode){
+    match={mode:mode==='standard'?'standard':'intro',index:0,hp:[5,5],last:null,armed:null,used:false};
+  }
+  begin('intro');
+  function state(){
+    const {mode,index,last,armed,used}=match;
+    const standard=mode==='standard';
+    const task=standard?{step:index,foe:'paper'}:exercises[index];
+    const decide=standard&&!last&&!used&&armed===null;
+    const done=!!last&&last.pass&&index===(standard?1:exercises.length-1);
+    return {standard,task,decide,done};
+  }
+  function throwHand(hand){
+    const {standard,task}=state();
+    const tie=hand===task.foe,won=beats[hand]===task.foe;
+    const on=!!match.armed;
+    const base=hand==='scissors'?2:1;
+    const damage=won?(standard&&match.index===0?1:base+(on?2:0)):0;
+    const taken=won||tie?0:!standard&&task.foe==='paper'?2:1;
+    const pass=standard||(task.tie?tie:won);
+    match.last={hand,tie,won,on,damage,taken,pass};
+    // Intro retries start from the original position. Both decisions stand in the timing puzzle.
+    if(pass){
+      match.hp[0]=Math.max(0,match.hp[0]-taken);
+      match.hp[1]=Math.max(0,match.hp[1]-damage);
+    }
+    if(on)match.used=true;
+  }
+  function click(target){
+    const action=target.dataset.lesson;
+    const {standard,decide,done}=state();
+    if(action==='exit')return finishLesson('exit');
+    if(action==='restart')begin(match.mode);
+    else if(action==='standard'&&done&&!standard)return goLesson('standard');
+    else if(action==='play'&&done)return finishLesson(match.mode);
+    else if(action==='retry'&&match.last&&!match.last.pass)match.last=null;
+    else if(action==='next'&&match.last?.pass&&!done){
+      match.index++;match.last=null;match.armed=null;
+    }else if((action==='save'||action==='use')&&decide)match.armed=action==='use';
+    else if(Object.hasOwn(hands,action)&&!match.last&&!decide)throwHand(action);
+    else return;
+    render();
+  }
+  function feedback(){
+    const {standard,task,decide,done}=state();
+    const {index,last,used,armed,hp}=match;
+    if(!standard){
+      if(!last)return [task.title,task.hint];
+      const {tie,won,hand,pass}=last;
+      if(!pass){
+        if(task.tie)return ['這次沒有平手。','試試看，兩邊都出石頭，心會變少嗎？'];
+        const clue={rock:'什麼可以包住石頭？',scissors:'剪刀剪不動什麼？',paper:'什麼可以剪開布？'}[task.foe];
+        return [tie?'平手！兩邊都不扣血。':hands[task.foe]+'贏'+hands[hand]+'，換一拳試試。',clue];
+      }
+      if(done)return ['樺斑蝶的心歸零了，你贏了！','每一種拳都能出。用拿手拳贏，對方就少 2 顆心。'];
+      if(tie)return ['平手！兩邊都不扣血。','再猜一次，想換別的拳也可以。'];
+      if(index===1)return ['剪刀剪開布，這拳扣 2 血！','拿手拳贏了，一次就能拿走兩顆心。'];
+      return [hands[hand]+'贏'+hands[task.foe]+'，對手扣 1 血！',
+        index===0?'看，樺斑蝶少了 1 顆心。先把對手的心打光就贏。':'螳螂也能出石頭。還差最後一拳！'];
+    }
+    if(decide&&index===0)return ['兩拳打掉 5 顆心，什麼時候用「埋伏」？','發動埋伏，猜贏就多扣 2 血。獨角仙還有最後一拳硬殼，這拳最多扣 1 血。'];
+    if(decide)return ['硬殼結束了！要用埋伏嗎？','每場只能用一次。選好了，才知道對手要出什麼。'];
+    if(!last)return [armed?'埋伏發動！你要出什麼？':used?'埋伏已經用過了。出拳吧！':'這拳不用埋伏。換你出拳！',
+      index===0?'獨角仙出布。記得，螳螂擅長剪刀。':'獨角仙又出布了。現在硬殼擋不住你了。'];
+    const result=last.won?'剪刀贏布，對手扣 '+last.damage+' 血':last.tie?'平手，雙方都不扣血':'布贏石頭，你扣 1 血';
+    if(done){
+      if(hp[1]===0)return ['挑戰成功！打掉了 5 顆心。','第二拳用剪刀贏了扣 2 血，埋伏又多扣 2 血。'];
+      return [result+'。獨角仙還有 '+hp[1]+' 血。',last.on&&!last.won?'這拳沒贏，埋伏也用掉了。再試試看！':'兩拳都出剪刀，再換個時間用埋伏試試。'];
+    }
+    if(!last.won)return [result+'。',last.on?'這拳沒贏，埋伏也用掉了。':'你還留著埋伏。下一拳，硬殼就結束了。'];
+    return ['硬殼擋住了！對手只扣 1 血。',last.on?'埋伏也被擋住了。這場不能再用。':'你還留著埋伏。下一拳，硬殼就結束了。'];
+  }
+  function hearts(n){
+    const heart='<path fill="currentColor" d="M12 22Q1 14 1 7.7A5.9 5.9 0 0 1 12 5A5.9 5.9 0 0 1 23 7.7Q23 14 12 22Z"/>';
+    return '<div class="lr-life" role="img" aria-label="剩下 '+n+' 血">'+Array.from({length:5},(_,i)=>
+      `<svg class="${i<n?'lr-full':'lr-empty'}" viewBox="0 0 24 24" aria-hidden="true">${heart}</svg>`).join('')+'</div>';
+  }
+  function panel(side,key,name,move,wait,hp){
+    return `<div class="lr-side lr-side-${side}">
+      <div class="lr-portrait">${art(key)}</div><strong>${name}</strong>${hearts(hp)}
+      <div class="lr-sign ${move?'lr-'+move:''}">${move?fist(move,25)+'出'+hands[move]:wait}</div></div>`;
+  }
+  function button(key,text,cls=''){
+    return `<button type="button" class="lr-action ${cls}" data-lesson="${key}">${text}</button>`;
+  }
+  function actions(){
+    const {standard,decide,done}=state();
+    const {last,index}=match;
+    if(done)return button('play',standard?'去玩標準版':'去玩入門版','lr-go')+(standard?'':button('standard','學用技能'));
+    if(last)return last.pass?button('next',standard?'最後一拳':index===2?'我自己試試':'下一拳','lr-go'):button('retry','再試這一拳','lr-go');
+    if(decide)return button('use','現在用埋伏','lr-skill')+button('save',index===0?'留到下一拳':'這拳不用');
+    const guided=standard||index===1;
+    return Object.keys(hands).map(hand=>button(hand,fist(hand,46)+'<strong>'+hands[hand]+'</strong>'+
+      (guided?'<small>'+(hand==='scissors'?'拿手拳':'一般拳')+'</small>':''),'lr-pick lr-'+hand)).join('');
+  }
+  function view(){
+    const {standard,task,decide,done}=state();
+    const {index,last,used,mode}=match;
+    const labels=standard?['硬殼剩一拳','硬殼結束']:['猜拳','拿手拳','平手','自己試'];
+    const [title,hint]=feedback();
+    const hp=match.hp.slice();
+    if(last&&!last.pass){
+      hp[0]=Math.max(0,hp[0]-last.taken);
+      hp[1]=Math.max(0,hp[1]-last.damage);
+    }
+    const note=standard?
+      (used?'埋伏已用':match.armed?'埋伏發動':match.armed===false?'埋伏保留':'埋伏可用'):(index===0?'每人 5 血':'拿手剪刀');
+    const tip=standard?'先一起宣布要不要用技能，再一起猜拳。沒贏也算用過。':'練習先看對手出拳。正式玩時，兩人一起出拳。';
+    return `<section class="learn" data-lesson-mode="${mode}" aria-label="跟小瓢練習">
+      <div class="lr-head"><strong>跟小瓢練習</strong><span>${standard?'標準 · 技能時機':'入門 · 剪刀石頭布'}</span></div>
+      <div class="lr-track">${labels.map((v,i)=>`<span class="${i<=task.step?'lr-past':''}" ${i===task.step?'aria-current="step"':''}>${i+1}　${v}</span>`).join('')}</div>
+      <div class="lr-arena">
+        ${panel('me','mantis','你的螳螂',last?.hand,decide?'用技能嗎？':'你出什麼？',hp[0])}
+        <div class="lr-middle"><span>第 ${index+1} 拳</span><b>VS</b><small>${note}</small></div>
+        ${panel('foe',standard?'rhino':'danaus',standard?'獨角仙':'樺斑蝶',decide?null:task.foe,'還沒出拳',hp[1])}
+      </div>
+      <div class="lr-coach"><div class="lr-helper">${art('ladybug')}</div>
+        <div role="status" aria-live="polite"><strong>${title}</strong><p>${hint}</p></div></div>
+      ${standard&&done?`<div class="lr-compare"><b>同樣兩拳都用剪刀贏</b>
+         <span>先用埋伏　1 ＋ 2 ＝ <b>3 血</b></span><span>後用埋伏　1 ＋ 4 ＝ <b>5 血</b></span></div>`:''}
+      <div class="lr-actions">${actions()}</div>
+      <p class="lr-tip">${tip}</p>
+      <div class="lr-foot">${button('restart',done&&standard?'換個時機試試':'重新練習')}${button('exit',done?'回到遊戲':'跳過練習')}</div>
+    </section>`;
+  }
+  return {begin,view,click};
+})();
+/* END classroom code */
 /* ---------- 路由與事件 ---------- */
 let VIEW='home',LASTHASH='';
-const VIEWS=['home','dex','wild','duel','battle','scan','print','rules','options'];
-const TITLES={home:'',dex:'圖鑑',card:'昆蟲卡',wild:'野外對戰',duel:'雙人對戰',battle:'對戰中',scan:'掃卡',print:'印卡片',rules:'紙本玩法',options:'設定'};
+const VIEWS=[...STUDY,'home','dex','wild','duel','battle','scan','rules','options'];
+const TITLES={home:'',dex:'圖鑑',card:'昆蟲卡',wild:'野外對戰',duel:'雙人對戰',battle:'對戰中',scan:'掃卡',learn:'入門練習','learn-standard':'標準練習',rules:'遊戲規則',options:'設定'};
 function parseHash(){
   let h=location.hash.replace(/^#/,'');try{h=decodeURIComponent(h);}catch(e){}
   let m;
@@ -1306,55 +1696,54 @@ function render(){
   const r=parseHash(),prev=VIEW;VIEW=r.v;
   FRESH=location.hash!==LASTHASH;LASTHASH=location.hash;
   if(VIEW!=='scan')stopCam();
+  if(VIEW!=='battle'){
+    if(B)clearMatch();
+    if($('#help-round').open)$('#help-round').close();
+  }
+  if(STUDY.includes(VIEW)&&FRESH)BugLesson.begin(VIEW==='learn'?'intro':'standard');
   if(VIEW==='battle'&&!B){location.replace('#wild');return;}
   const isNew=!!(r.scan&&BY[r.code]&&!known(r.code));
   if(r.scan&&BY[r.code]&&!S.seen[r.code]){S.seen[r.code]=1;save();}
   document.body.dataset.view=VIEW;
-  const html=VIEW==='dex'?viewDex():VIEW==='card'?viewCard(r.code,r.scan,isNew):VIEW==='wild'?viewWild():VIEW==='duel'?viewDuel():VIEW==='battle'?viewBattle()
-    :VIEW==='scan'?viewScan():VIEW==='print'?viewPrint():VIEW==='rules'?viewRules():VIEW==='options'?viewSettings():viewHome();
+  const html=STUDY.includes(VIEW)?BugLesson.view():VIEW==='dex'?viewDex():VIEW==='card'?viewCard(r.code,r.scan,isNew):VIEW==='wild'?viewWild():VIEW==='duel'?viewDuel():VIEW==='battle'?viewBattle()
+    :VIEW==='scan'?viewScan():VIEW==='rules'?viewRules():VIEW==='options'?viewSettings():viewHome();
   const app=$('#app');app.innerHTML=html;
   if(FRESH&&(VIEW!==prev||VIEW==='card')){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');}
-  if(B){B.fx={};if(B.tut)B.tut.shown=B.tut.step;}
-  tutHighlight();
   document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.nav===VIEW)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.title=(TITLES[VIEW]?TITLES[VIEW]+'・':'')+'昆蟲對戰室';
-  syncMute();musicUpdate();
+
 }
-function leaveBattle(to){B=null;cancelAnimationFrame(capRAF);location.hash=to;}
+function leaveBattle(to){clearMatch();location.hash=to;}
 const ACT={
-  pick:t=>{SEL[t.dataset.slot]=t.dataset.code;SFX.tap();render();},
-  randomWild:()=>{SEL.wild=rnd(REAL).code;SFX.pop();render();},
+  pick:t=>{SEL[t.dataset.slot]=t.dataset.code;render();},
+  randomWild:()=>{SEL.wild=rnd(REAL).code;render();},
   startWild:()=>{if(SEL.partner&&SEL.wild)startWild(SEL.partner,SEL.wild);},
-  startDuel:()=>{if(SEL.d0&&SEL.d1)startDuel(SEL.d0,SEL.d1,(SEL.n0||'').trim()||'玩家1',(SEL.n1||'').trim()||'玩家2',SEL.l0||S.level,SEL.l1||S.level);},
+  startDuel:()=>{if(SEL.d0&&SEL.d1)startDuel(SEL.d0,SEL.d1,(SEL.n0||'').trim()||'玩家1',(SEL.n1||'').trim()||'玩家2');},
   hand:t=>choose(t.dataset.h||null),
-  ability:t=>useAbility(+t.dataset.t),
-  quiz:t=>openQuiz(+t.dataset.t),
-  qans:t=>answer(+t.dataset.i),
-  qclose:()=>closeQuiz(),
-  ready:()=>{if(B&&B.phase==='cover'){B.phase='pick';render();}},
-  next:()=>{if(B&&B.phase==='result'){B.phase='cover';B.turn=0;render();}},
-  mash:()=>mashTap(),
+  'use-skill':()=>decideSkill(true),
+  hold:()=>decideSkill(false),
+  next:()=>nextStep(),
+  help:()=>quickHelp(),
+  switchRule:t=>{setRule(t.dataset.mode);render();},
+  teach:t=>goLesson(t.dataset.mode),
   capture:()=>startCapture(),
   net:()=>throwNet(),
   again:()=>{if(!B)return;if(B.mode==='wild')startWild(B.sides[0].code,B.sides[1].code);else startDuel(...B.setup);},
-  quit:()=>{if(B&&B.tut&&!S.tut){S.tut=2;save();}leaveBattle(B&&B.mode==='duel'?'#duel':B&&B.tut?'#home':'#wild');},
-  tutStart:()=>startTutorial(),
-  tutLater:()=>{S.tut=2;save();render();},
-  tutNext:()=>{if(B&&B.tut&&TUT[B.tut.step].until==='next'){B.tut.step++;SFX.tap();render();}},
-  tutDone:()=>{S.tut=1;save();leaveBattle('#wild');},
-  tutSkip:()=>{if(!S.tut){S.tut=2;save();}leaveBattle('#home');},
-  mute:()=>{S.opt.music=!S.opt.music;save();syncMute();musicUpdate();},
-  own:t=>{const c=t.dataset.code;S.owned[c]=Date.now();if(!S.seen[c])S.seen[c]=1;save();SFX.catch();render();},
+  quit:()=>{if(B)leaveBattle(B.mode==='duel'?'#duel':'#wild');},
+
+  own:t=>{const c=t.dataset.code;S.owned[c]=Date.now();if(!S.seen[c])S.seen[c]=1;save();render();},
   unown:t=>{delete S.owned[t.dataset.code];save();render();},
   simscan:t=>{location.hash='#c='+t.dataset.code;},
-  fakeAns:t=>{const c=t.dataset.code;if(t.dataset.v==='no'){S.notes[c]=1;save();SFX.win();}else{FAKEWRONG[c]=true;SFX.lose();}render();},
+  fakeAns:t=>{const c=t.dataset.code;if(t.dataset.v==='no'){S.notes[c]=1;save();}else{FAKEWRONG[c]=true;}render();},
   goWild:t=>{SEL.partner=t.dataset.code;SEL.wild=null;location.hash='#wild';},
   print:()=>window.print(),
   cam:()=>startCam(),
-  reset:()=>{if(confirm('確定要清除所有紀錄嗎？圖鑑和卡冊都會清空，而且沒辦法復原。')){S=normalize({});save();B=null;render();}}
+  reset:()=>{if(confirm('確定要清除所有紀錄嗎？圖鑑和卡冊都會清空，而且沒辦法復原。')){S=normalize({});save();clearMatch();FAKEWRONG={};Object.assign(SEL,{n0:"玩家1",n1:"玩家2",partner:null,wild:null,d0:null,d1:null});render();}}
 };
 document.addEventListener('click',e=>{
-  audio();musicUpdate(); /* 瀏覽器規定要使用者先點一下，才能開始播放聲音 */
+
+  const lesson=e.target.closest('[data-lesson]');
+  if(lesson&&STUDY.includes(VIEW)){e.preventDefault();BugLesson.click(lesson);return;}
   const t=e.target.closest('[data-act]');if(!t||t.disabled)return;
   const fn=ACT[t.dataset.act];if(fn){e.preventDefault();fn(t);}
 });
@@ -1366,28 +1755,26 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target,k=t.dataset.set;
   if(k==='level'){S.level=t.value;save();}
-  else if(k==='mash'||k==='sound'||k==='trial'||k==='music'){S.opt[k]=t.checked;save();if(k==='music'){syncMute();musicUpdate();}}
+  else if(k==='trial'){S.opt.trial=t.checked;save();}
   if(t.dataset.duel&&t.tagName==='SELECT')SEL[t.dataset.duel]=t.value;
-  if(t.dataset.setSel==='copies'){SEL.copies=+t.value||1;render();}
 });
 document.addEventListener('submit',e=>{
   if(e.target.dataset.form!=='code')return;
   e.preventDefault();
   const c=parseCode($('#code-in').value);
-  if(c)location.hash='#c='+c;else $('#code-err').textContent='找不到這個卡號，請再檢查一次（4 個英文字母或數字）。';
+  if(c)location.hash='#c='+c;else $('#code-err').textContent='找不到這張卡。請確認圖鑑號、舊卡號或 QR 網址，再試一次。';
 });
 document.addEventListener('keydown',e=>{
-  audio();musicUpdate();
+
   if(VIEW!=='battle'||!B||e.target.closest('input,select,textarea,button'))return;
-  if(B.quiz){if(e.key==='Escape'&&B.quiz.answered!=null)closeQuiz();return;}
+  if($('#help-round').open||e.repeat)return;
   if(e.key===' '||e.key==='Enter'){
-    if(B.phase==='mash'){e.preventDefault();mashTap();}
-    else if(B.phase==='capture'){e.preventDefault();throwNet();}
+    if(B.phase==='capture'){e.preventDefault();throwNet();}
     return;
   }
   if(B.phase==='pick'){const h={'1':'rock','2':'scissors','3':'paper'}[e.key];if(h)choose(h);}
 });
-document.addEventListener('visibilitychange',musicUpdate);
+
 let camStream=null,camOn=false;
 async function startCam(){
   const v=$('#cam'),msg=$('#cam-msg');if(!v)return;
