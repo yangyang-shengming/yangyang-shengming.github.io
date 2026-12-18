@@ -426,6 +426,10 @@ body[data-view="battle"] .nav a{display:none}
 .learn .lr-full{color:#d83b4d}.learn .lr-empty{color:#dde4dd}
 .learn .lr-sign{display:inline-flex;justify-content:center;min-height:38px;gap:6px;background:white;border-radius:11px;padding:5px 13px;font-size:16px;font-weight:800;border:1px solid var(--lr-stroke);white-space:nowrap}
 .learn .lr-sign svg,.learn .lr-pick svg{display:block;flex-shrink:0}
+.learn .lr-hidden{color:#fff;background:#174559;border-color:#174559}
+.learn .lr-hidden:before{content:'?';display:grid;place-items:center;width:19px;height:19px;font-size:14px;font-weight:900;background:#fee698;color:#173e32;border-radius:50%}
+.learn .lr-show{background:#fff;animation:lr-reveal .34s ease-out both}
+@keyframes lr-reveal{from{transform:rotateY(86deg);opacity:.35}to{transform:none;opacity:1}}
 .learn .lr-middle{display:grid;justify-items:center;align-content:center;gap:8px;color:var(--lr-green);font-weight:850;font-size:15px}
 .learn .lr-middle b{font-size:24px;letter-spacing:.04em;color:#597263}
 .learn .lr-middle small{font-size:14px;background:#faebbf;color:#81491c;border-radius:9px;padding:5px 10px}
@@ -448,9 +452,6 @@ body[data-view="battle"] .nav a{display:none}
 .learn .lr-pick small{font-size:14px}
 .learn .lr-rock{color:#a74a0e}.learn .lr-scissors{color:#b12946}.learn .lr-paper{color:#04678b}
 .learn .lr-tip{font-size:14px;color:#4f6554;line-height:1.5;margin:16px 5% 10px;text-align:center;text-wrap:pretty}
-.learn .lr-compare{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:4px;color:var(--lr-dark);padding:11px 7px;border-radius:12px;margin:10px 4%;background:#fff1ca}
-.learn .lr-compare>b{grid-column:1/-1}
-.learn .lr-compare span b{color:#823e16}
 .learn .lr-foot{border-top:1px solid #d9dfcf;justify-content:space-between;gap:10px;padding:3px 4%}
 .learn .lr-foot .lr-action{color:#385d46;min-height:44px;flex:none;font-size:14px;border:none;background:transparent;box-shadow:none;padding:6px 10px}
 @media(hover:hover){
@@ -482,20 +483,64 @@ body[data-view="battle"] .nav a{display:none}
   .learn .lr-pick svg{width:39px;height:39px}
   .learn .lr-pick strong{font-size:17px}
   .learn .lr-pick small{font-size:13px}
-  .learn .lr-compare{grid-template-columns:1fr;font-size:15px}
   .learn .lr-tip{font-size:13px;margin:15px 5% 9px}
 }
 @media(max-width:360px){
   .learn .lr-track span{font-size:12px}.learn .lr-head strong{font-size:15px}
   .learn .lr-sign{font-size:13px}.learn .lr-action{font-size:15px}.learn .lr-pick strong{font-size:16px}
 }
-@media(max-height:700px) and (min-width:541px){
+@media(max-height:790px) and (min-width:541px){
   .learn .lr-portrait{width:91px}
   .learn .lr-arena,.learn .lr-track,.learn .lr-tip{margin-block:8px}
   .learn .lr-pick svg{width:35px;height:35px}
   .learn .lr-coach{padding-block:9px}
 }
-@media(prefers-reduced-motion:reduce){.learn .lr-action{transition:none}}
+@media(max-height:685px) and (max-width:540px){
+  body:is([data-view=learn],[data-view=learn-standard]) main{padding-block:5px}
+  .learn{margin-block:2px}
+  .learn .lr-portrait{width:64px}
+  .learn .lr-head,.learn .lr-coach{padding-block:6px}
+  .learn .lr-track,.learn .lr-arena,.learn .lr-actions,.learn .lr-tip{margin-block:7px}
+  .learn .lr-track span:before{height:4px;margin-bottom:2px}
+  .learn .lr-coach p{font-size:14px;line-height:1.4}
+  .learn .lr-pick{padding-block:6px;gap:1px}
+  .learn .lr-pick svg{width:32px;height:32px}
+}
+@media(max-height:500px) and (min-width:541px){
+  body:is([data-view=learn],[data-view=learn-standard]) main{padding:6px 10px}
+  .learn{margin-block:0;display:grid;grid-template-columns:45% 55%;grid-template-areas:"head head" "track coach" "arena coach" "arena controls" "tip foot";border-radius:15px}
+  .learn .lr-head{grid-area:head;padding:5px 3%}
+  .learn .lr-head strong{font-size:16px}
+  .learn .lr-track{grid-area:track;margin:7px 5% 0}
+  .learn .lr-track span:before{height:4px;margin-bottom:3px}
+  .learn .lr-arena{grid-area:arena;margin:6px}
+  .learn .lr-portrait{width:68px}
+  .learn .lr-middle{gap:3px;font-size:13px}
+  .learn .lr-middle small{font-size:12px;padding:4px 5px}
+  .learn .lr-life{margin-block:3px}
+  .learn .lr-side strong{font-size:15px}
+  .learn .lr-sign{min-height:30px;padding:3px 5px;gap:3px;font-size:13px}
+  .learn .lr-coach{grid-area:coach;gap:6px;margin:7px 8px 0 0;padding:7px}
+  .learn .lr-helper{width:32px}
+  .learn .lr-coach strong{font-size:16px}
+  .learn .lr-coach p{font-size:14px;margin-top:2px}
+  .learn .lr-actions{grid-area:controls;margin:8px 8px 7px 0;gap:6px}
+  .learn .lr-action{font-size:15px;padding:5px;gap:2px}
+  .learn .lr-pick strong{font-size:16px}
+  .learn .lr-pick small{font-size:13px}
+  .learn .lr-tip{grid-area:tip;margin:5px 9px;font-size:12px}
+  .learn .lr-foot{grid-area:foot}
+}
+@media(max-height:355px) and (min-width:541px){
+  .learn .lr-head{padding-block:2px}
+  .learn .lr-portrait{width:52px}
+  .learn .lr-pick svg{width:28px;height:28px}
+  .learn .lr-coach{padding:4px 6px}
+  .learn .lr-coach p{font-size:13px;line-height:1.35}
+  .learn .lr-tip,.learn .lr-foot{padding-block:0;margin-block:0}
+  .learn .lr-tip{align-self:center}
+}
+@media(prefers-reduced-motion:reduce){.learn .lr-action{transition:none}.learn .lr-show{animation:none}}
 
 /* Forest Clash • phone first, auto-height control deck */
 :root{--navy:#041b30;--ice:#ace8ff;--amber:#ffce35;--turq:#27ead7;--brd:#367390}
@@ -762,7 +807,7 @@ body:is([data-view=battle],[data-view=card]) #app{position:relative;z-index:1;an
 .forest-air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .lobby-chrome{z-index:2}
 .lobby-sound,.lobby-sound button,.welcome-row,.welcome-row button,.guide-heading,.guide-top,.guide-actions,
-#guide button,#guide a,.guide-life,.guide-pair,.guide-score>div,.guide-note,.guide-power,.guide-book,.forest-volume{display:flex;align-items:center}
+#guide button,#guide a,.guide-life,.guide-score>div,.guide-book,.forest-volume{display:flex;align-items:center}
 .lobby-sound{gap:8px}
 .lobby-sound button{min-height:42px;min-width:42px;line-height:1.2;font-weight:800;border-color:#b8dada8c;border-radius:14px;background:#04172de6;color:#e3faff;font-size:14px}
 .lobby-sound button[aria-pressed=true]{color:#a4ffe1;border-color:#79eecd;background:#073833}
@@ -788,7 +833,7 @@ body:is([data-view=battle],[data-view=card]) #app{position:relative;z-index:1;an
 .lobby .home-console nav a{min-height:44px}
 @media(hover:hover){
  .lobby :is(.welcome-row button,.game-links a,.hud-icon,.launch,.home-console nav a):hover,#guide :is(button,a):hover{filter:brightness(1.12)}
- .welcome-row button:hover,#guide .guide-modes button:hover,.guide-hands button:hover{transform:translateY(-2px)}
+ .welcome-row button:hover{transform:translateY(-2px)}
 }
 @media(min-width:900px) and (min-aspect-ratio:6/5){
  .forest-air{width:66%}
@@ -846,8 +891,7 @@ body:is([data-view=battle],[data-view=card]) #app{position:relative;z-index:1;an
 @keyframes guideStar{0%,100%{transform:scale(.4);opacity:.55}50%{transform:scale(1.15) rotate(40deg);opacity:1}}
 @keyframes forestEq{from{transform:scaleY(.34)}to{transform:scaleY(1)}}
 @keyframes guideReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-@keyframes guideRing{50%{box-shadow:0 0 0 4px #eeac3277}}
-/* Quick rules and hands-on tour */
+/* Quick rules */
 body:has(#guide[open]){overflow:hidden}
 #guide{position:fixed;margin:auto;border:2px solid #9debd2;border-radius:25px;background:#fcfcef;color:#123b39;padding:0;width:min(490px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 30px);box-shadow:0 26px 90px #0008,0 0 0 6px #06344299;font-size:16px;line-height:1.55;overscroll-behavior:contain}
 #guide::backdrop{background:#031829b5;backdrop-filter:blur(5px)}
@@ -855,13 +899,9 @@ body:has(#guide[open]){overflow:hidden}
 #guide :is(button,a):focus-visible{outline:3px solid #ea8a22;outline-offset:2px}
 #guide .guide-top{background:linear-gradient(103deg,#0e655e,#093954);color:#e4ffff;gap:10px;font-size:16px;letter-spacing:.04em;font-weight:900;padding:8px 10px 8px 20px;position:sticky;z-index:1;top:0}
 #guide .guide-top button{padding:0;font-size:26px;border:1px solid #96dcd788;background:#09263f88;color:#fff;min-height:40px;width:40px;border-radius:50%}
-.guide-top button:first-child{transform:rotate(180deg);margin-left:-10px}
 #guide .guide-top [data-welcome=note]{position:relative;margin-left:auto;color:#96ffe0}
 #guide .guide-top [data-welcome=note][aria-pressed=false]{color:#cee0e4}
 #guide .guide-top [data-welcome=note][aria-pressed=false]:after{content:'';position:absolute;background:currentColor;width:25px;height:2px;transform:rotate(45deg);box-shadow:0 2px #10374a}
-.guide-progress{display:flex;gap:5px}
-.guide-progress i{height:5px;width:22px;border-radius:8px;background:#ffffff36}
-.guide-progress .reached{background:#ffe466}
 .guide-body{padding:18px 22px 22px;animation:guideReveal .25s ease-out}
 .guide-heading{gap:10px;justify-content:flex-start}
 .guide-heading .art{width:62px;height:62px;transform:rotate(-13deg);filter:drop-shadow(0 4px 2px #0645462a)}
@@ -878,40 +918,11 @@ body:has(#guide[open]){overflow:hidden}
 .guide-life{gap:3px;justify-content:center}
 .guide-life svg{width:18px;height:18px;fill:#f25050}
 .guide-life svg.spent{fill:#cdd6cf}
-.guide-skill,.guide-note,.guide-tip{display:flex;align-items:flex-start;gap:8px;font-size:15px;color:#155749;padding:12px;background:#e1f4e9;border-radius:12px}
-.guide-skill svg,.guide-note svg{flex:none}
+.guide-skill{display:flex;align-items:flex-start;gap:8px;font-size:15px;color:#155749;padding:12px;background:#e1f4e9;border-radius:12px}
+.guide-skill svg{flex:none}
 .guide-actions{gap:10px;margin-top:14px}
 .guide-actions>*{flex:1}
 #guide .guide-go{background:linear-gradient(#ffe896,#ffcb3e);border:2px solid #e79a15;color:#42260a;box-shadow:0 3px 0 #c17e12;font-size:18px;font-weight:900}
-#guide .guide-fight{width:100%;min-height:54px;font-size:20px}
-.guide-modes{display:grid;gap:12px;margin-block:20px}
-#guide .guide-modes button{display:grid;grid-template-columns:52px 1fr 24px;text-align:left;column-gap:14px;row-gap:1px;padding:14px;border:2px solid #39aa8c;background:#d0f7e4}
-#guide .guide-modes button+button{background:#e4efff;color:#153e71;border-color:#95b8e2}
-.guide-modes span,.guide-modes button>svg{grid-row:1/3;grid-column:1}
-.guide-modes button>svg{grid-column:3}
-.guide-modes b,.guide-modes small{grid-column:2;line-height:1.35}
-.guide-modes b{font-size:21px}
-.guide-modes small{font-size:15px;font-weight:600}
-.guide-modes span{display:grid;place-items:center;background:#10705a;--cut:#10705a;color:white;border-radius:50%;width:52px;height:52px}
-.guide-modes button+button span{background:#24589b}
-.guide-note{background:none;justify-content:center;align-items:center;padding:0}
-.guide-power,.guide-pair{border-radius:18px;margin:12px 0;padding:12px 6px;gap:6px;background:linear-gradient(140deg,#184736,#092d46);color:white}
-.guide-power{justify-content:center}
-.guide-power b{color:#ffe086;font-size:18px}
-.guide-pair{justify-content:space-evenly;text-align:center}
-.guide-pair>div,.guide-pair>span{display:grid;justify-items:center;gap:4px}
-.guide-power .art,.guide-pair .art{width:105px;height:96px;filter:drop-shadow(0 5px 5px #06222f99)}
-.guide-pair>span{font-weight:900;color:#ffe063;--cut:#123942;font-size:15px}
-.guide-pair .guide-life svg{fill:#ff6564;stroke:#ffcf90;stroke-width:1px}
-.guide-pair svg.spent{fill:#ffffff35;stroke:none;animation:lostHeart .68s ease both}
-.guide-pair svg.spent:nth-last-child(2){animation-delay:.09s}
-.guide-pair svg.spent:nth-last-child(3){animation-delay:.18s}
-.guide-pair svg.spent:nth-last-child(4){animation-delay:.27s}
-@keyframes lostHeart{0%,30%{fill:#ff6564;transform:scale(1)}58%{fill:#ffb74e;transform:translateY(-5px) scale(1.2)}100%{fill:#ffffff35;transform:scale(1)}}
-.guide-hint{text-align:center;color:#094c42}
-.guide-hands{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-#guide .guide-hands button{flex-direction:column;border:2px solid var(--hand);background:var(--hand-bg);color:var(--hand);--cut:var(--hand-bg);gap:4px;padding-block:12px;font-size:18px}
-.try-this{animation:guideRing 1.3s ease-in-out infinite}
 .forest-settings{padding:17px 17px 2px;border-radius:16px;border:1px solid var(--line);background:var(--surface);margin-bottom:20px}
 .forest-volume{gap:12px;max-width:390px;font-size:15px;font-weight:800}
 .forest-volume input{accent-color:var(--leaf);min-width:0;flex:1;height:30px}
@@ -922,26 +933,23 @@ body:has(#guide[open]){overflow:hidden}
  #guide{font-size:15px}.guide-body{padding:12px 14px 18px}.guide-heading h2{font-size:20px}
  .guide-heading .art{width:48px;height:48px}.guide-body .win-row svg{width:25px;height:26px}
  .guide-body .win-row small{font-size:12px}.guide-life{gap:2px}.guide-life svg{width:15px;height:15px}
- .guide-power .art,.guide-pair .art{width:85px;height:82px}.guide-score{padding-inline:10px}
- .guide-progress i{width:16px}#guide .guide-actions>*{padding-inline:5px;font-size:15px}
+ .guide-score{padding-inline:10px}
+ #guide .guide-actions>*{padding-inline:5px;font-size:15px}
 }
 @media(max-width:355px){
  #guide{font-size:14px}.guide-body{padding-inline:10px}.guide-heading h2{font-size:18px}
- .guide-pair .art,.guide-power .art{width:74px;height:70px}
  .guide-score>div{gap:3px}.guide-score{padding-inline:6px}
  .guide-life svg{width:13px;height:13px}.guide-body .win-row svg{width:22px}
- .guide-progress i{width:10px}.guide-modes small{font-size:13px}
  #guide .guide-top{gap:7px;padding-left:13px}
- .guide-top button:first-child{margin-left:-5px}
  .radios label{padding-inline:8px;gap:4px;font-size:14px}
 }
 @media(max-height:625px){
  #guide{max-height:calc(100dvh - 16px)}
  #guide .guide-top{padding-block:4px}
  .guide-body{padding-block:8px 13px}
- .guide-body p,.guide-score,.guide-pair{margin-block:8px}
+ .guide-body p,.guide-score{margin-block:8px}
  .guide-body .guide-score>div{padding-block:2px}
- .guide-body .guide-skill,.guide-body .guide-tip{padding:8px}
+ .guide-body .guide-skill{padding:8px}
  .guide-heading .art{width:43px;height:43px}
  .guide-body .guide-actions{margin-top:10px}
 }
@@ -979,23 +987,108 @@ body:has(#guide[open]){overflow:hidden}
  .guide-heading h2{font-size:19px}
  .guide-body{padding-inline:14px}
  .guide-heading .art{width:36px;height:36px}
- #guide-arena{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}
- .guide-pair{grid-row:1/3;margin:0}
- .guide-pair .art{width:74px;height:69px}
- .guide-pair .guide-life svg{width:13px;height:13px}
- .guide-modes{grid-template-columns:1fr 1fr;margin-block:12px}
- #guide .guide-modes button{padding:9px;grid-template-columns:42px 1fr 20px;column-gap:7px}
- .guide-modes span{width:42px;height:42px}.guide-modes small{font-size:13px}
- .guide-body:has(.guide-fight){display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 14px}
- .guide-body:has(.guide-fight) .guide-heading{grid-column:1/-1}
- .guide-body:has(.guide-fight) .guide-pair{grid-row:2/4}
- .guide-body:has(.guide-fight) p{margin-block:2px}
- #guide .guide-fight{min-height:46px;font-size:17px}
- #guide .guide-fight+.guide-actions{margin-top:0}
 }
 .lobby.still *,.lobby.still :before,.lobby.still :after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){
  .lobby *,.lobby :before,.lobby :after{animation:none!important;transition:none!important}
+}
+
+/* The transparent opening follows the live control; no cloned or simulated buttons. */
+.touring #app,.tour-lesson #app{animation:none!important}
+.touring:not([data-view=home]) #app{padding-bottom:54vh}
+.touring .sticky-go{visibility:hidden}
+.touring [data-dimmed]{pointer-events:none}
+.touring [data-lit] :is(a,button),.touring [data-lit]{transition:none!important;scroll-margin-block:20vh}
+.touring [data-lit] button:hover,.touring button[data-lit]:hover{transform:none}
+.touring [data-lit]:focus-visible,.touring [data-lit] :focus-visible,#trail button:focus-visible,[data-trail]:focus-visible{outline:3px solid #feaf14;outline-offset:3px}
+#trail{position:fixed;inset:0;z-index:200;pointer-events:none;overflow:hidden;isolation:isolate;color:#103b33;line-height:1.4}
+.trail-lens{position:absolute;border:3px solid #fff291;border-radius:18px;box-shadow:0 0 12px 3px #ffe36789,0 0 0 200vmax #000d20be}
+.trail-lens:before{content:'';position:absolute;inset:-3px;border-radius:inherit;box-shadow:0 0 0 2px #ffcc30;animation:trailPing 1.9s ease-out infinite}
+.trail-card{pointer-events:auto;position:absolute;width:min(390px,calc(100% - 20px));max-height:calc(100% - 18px);background:#fffdf1;border:2px solid #d5f7e7;box-shadow:0 10px 36px #0006,0 0 0 3px #064f45;border-radius:23px;isolation:isolate;animation:trailAppear .2s ease-out}
+.trail-card:before{content:'';position:absolute;width:19px;height:19px;transform:rotate(45deg);z-index:-1;box-shadow:3px 3px 0 #07574c;background:#fffdf1}
+.trail-card[data-edge=bottom]:before{left:calc(var(--tip) - 11px);bottom:-10px}
+.trail-card[data-edge=top]:before{left:calc(var(--tip) - 11px);top:-10px;transform:rotate(225deg);background:#10584f}
+.trail-card[data-edge=right]:before{top:calc(var(--tip) - 11px);right:-10px;transform:rotate(-45deg)}
+.trail-top,.trail-controls,.trail-speech,.trail-top i,[data-trail]{display:flex;align-items:center}
+.trail-top{padding:3px 7px 3px 16px;gap:9px;color:#fff;background:linear-gradient(115deg,#096653,#0c444e);border-radius:20px 20px 6px 6px;font-size:15px;font-weight:900}
+.trail-top span{color:#ffed99;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trail-top i{gap:4px}
+.trail-top s{display:block;width:7px;height:7px;background:#fff4;border-radius:50%}
+.trail-top s.lit{background:#ffde57;box-shadow:0 0 4px #f4cb3261}
+[data-trail],#guide .guide-top button.guide-skip{cursor:pointer;font-size:15px;font-weight:850;min-height:41px;border-radius:13px;justify-content:center;gap:4px;padding:6px 12px;line-height:1.3;border:1px solid transparent;background:none;color:#255e56;white-space:nowrap}
+.trail-top [data-trail=skip],#guide .guide-top button.guide-skip,.tour-lesson .lr-head button{background:#0027335e;color:#f5fffc;border-color:#b9fdf963;font-size:14px;min-height:38px;width:auto;padding:6px 10px}
+.trail-top [data-trail=skip]{margin-left:auto}
+.trail-speech{gap:8px;padding:14px 17px 6px 10px}
+.trail-mascot{display:grid;place-items:center;flex:none;width:82px;height:84px;background:radial-gradient(ellipse,#adedd7 0,#d5f4ce 58%,transparent 60%);position:relative}
+.trail-mascot .art{width:99px;height:99px;position:absolute;transform:rotate(-14deg);filter:drop-shadow(0 4px 3px #06373642)}
+.trail-mascot:after{content:'';position:absolute;right:5px;top:-3px;background:#ffb41a;width:16px;height:20px;clip-path:polygon(50% 0,65% 34%,100% 50%,65% 66%,50% 100%,35% 66%,0 50%,35% 34%)}
+.trail-speech h2{font-weight:950;font-size:21px;line-height:1.35;display:block;text-wrap:balance;margin:0 0 5px;outline:none;color:#084339}
+.trail-speech p{font-size:16px;font-weight:600;line-height:1.52;margin:0;text-wrap:pretty}
+.trail-controls{justify-content:flex-end;gap:6px;padding:1px 12px 10px 10px}
+.trail-controls [data-trail=next]{background:#e0f4e8;border-color:#99c9b3;color:#075244;padding-inline:15px}
+.trail-controls [data-trail=back]{margin-right:auto}
+#trail :is([data-trail=back],[data-trail=next]):hover{background:#c5f2db}
+#trail[data-view=home] .trail-lens:after{
+ content:'';position:absolute;width:38px;height:43px;right:3%;bottom:-28px;filter:drop-shadow(0 2px 1px #032735a6);
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 47'%3E%3Cg fill='none' stroke='%23ffee70' stroke-linecap='round' stroke-width='2.8'%3E%3Cpath d='M9 8 7 3m-3 9-3-1m16-4 1-5m4 9 4-3'/%3E%3C/g%3E%3Cpath d='m17 21-4-7c-3-5-8-2-6 3l5 12-4-2c-5-3-8 2-4 6l10 9c5 4 11 3 17-1 6-4 8-10 5-16l-3-6c-1-3-5-4-7-1-2-3-6-2-7 1z' fill='%23fff' stroke='%230e3144' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+ animation:trailTap 1.6s ease-in-out infinite;transform-origin:top left}
+#trail[data-step=mode] .trail-lens:after{right:58%}
+#trail[data-step=practice] .trail-lens:after,#trail[data-step=cards] .trail-lens:after,#trail[data-step=settings] .trail-lens:after{bottom:-12px;right:-10px;width:31px;height:34px}
+#trail[data-step=players] .trail-lens:after{right:48%}
+#trail[data-view=options] .trail-lens{border-radius:20px}
+.tour-lesson .topbar,.tour-lesson .foot{display:none}
+.tour-lesson #app{padding:10px}
+.tour-lesson{background:#072434}
+.tour-lesson .learn{margin-block:0}
+.tour-lesson .lr-head{gap:6px;padding:6px 10px;flex-wrap:nowrap}
+.tour-lesson .lr-head strong{font-size:16px;margin-right:auto}
+.tour-lesson .lr-foot{justify-content:center}
+.tour-lesson .lr-actions [data-trail]{background:#ffdc6c;color:#402900;border-color:#edaf33;font-size:18px;min-height:48px;width:100%;box-shadow:0 3px 0 #af751d}
+@keyframes trailPing{0%,22%{opacity:.9}78%,100%{opacity:0;inset:-10px}}
+@keyframes trailTap{0%,40%,100%{transform:translate(0,0)}18%{transform:translate(-3px,-5px)}}
+@keyframes trailAppear{from{opacity:.6;translate:0 4px}}
+@media(min-width:1100px) and (min-height:650px){
+ .trail-card{width:414px}
+ .trail-speech h2{font-size:23px}.trail-speech p{font-size:17px}
+ .trail-speech{padding:17px 20px 11px 13px;gap:12px}
+ .trail-top{font-size:16px;padding-block:5px}
+}
+@media(max-width:378px){
+ .trail-speech{gap:6px;padding:10px 10px 3px 6px}
+ .trail-mascot{width:62px;height:68px}.trail-mascot .art{width:75px;height:75px}
+ .trail-speech h2{font-size:18px}.trail-speech p{font-size:15px}
+ .trail-top{font-size:14px;gap:6px;padding-left:10px}.trail-top i{gap:3px}.trail-top s{width:6px;height:6px}
+ .tour-lesson .lr-head strong{font-size:13px}.tour-lesson .lr-head button{font-size:13px;padding:4px 7px}
+}
+@media(max-height:520px) and (min-width:540px){
+ .trail-card{width:min(360px,calc(100vw - 348px));min-width:274px}
+ .trail-speech{gap:4px;padding:9px 9px 2px 5px}
+ .trail-speech h2{font-size:17px;margin:0 0 3px}.trail-speech p{font-size:14px;line-height:1.4}
+ .trail-mascot{width:57px;height:60px}.trail-mascot .art{width:66px;height:66px}
+ .trail-top{padding:2px 6px 2px 10px;font-size:14px;gap:5px}.trail-top i{gap:3px}.trail-top s{width:5px;height:5px}
+ .trail-controls{padding:2px 9px 5px}
+ .trail-controls button,.trail-top button[data-trail=skip]{font-size:13px;min-height:34px;padding:5px 8px}
+ .tour-lesson #app{padding:3px}.tour-lesson .lr-head{padding-block:1px}
+ .tour-lesson .lr-foot button{min-height:33px}
+ #trail:not([data-view=home]) .trail-card{width:min(518px,calc(100% - 20px))}
+ #trail:not([data-view=home]) .trail-speech{padding-block:5px 0}
+ #trail:not([data-view=home]) .trail-speech h2{margin-bottom:1px}
+ #trail:not([data-view=home]) .trail-controls{padding-block:0 5px}
+ .touring .select-view .tile{padding:3px;min-height:0}
+ .touring .select-view .tile .art{max-width:52px;height:50px}
+}
+@media(min-width:540px) and (max-width:635px) and (max-height:520px){
+ #trail[data-view=home] .trail-card{width:calc(100vw - 338px);min-width:198px}
+ #trail[data-view=home] .trail-top i{display:none}
+ #trail[data-view=home] .trail-top{padding-inline:5px}
+ #trail[data-view=home] .trail-speech{gap:2px;padding-inline:2px 6px}
+ #trail[data-view=home] .trail-mascot{width:44px;height:46px}
+ #trail[data-view=home] .trail-mascot .art{width:51px;height:51px}
+ #trail[data-view=home] .trail-speech h2{font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
+}
+#trail.still *,#trail.still :before,#trail.still :after{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ #trail *,#trail :before,#trail :after{animation:none!important}
 }
 
 :root{--face-ladybug:url("data:image/webp;base64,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")}.art.rig-ladybug{--portrait:var(--face-ladybug)}
@@ -1251,7 +1344,7 @@ const INSECTS=[
      {lv:3,q:'甲蟲又硬又厚、像盔甲的前翅叫什麼？',a:['鞘翅','膜翅','鱗翅'],ex:'鞘翅保護身體；真正用來飛的，是藏在下面、薄薄的後翅。'}]},
  {code:'RN9T',no:'003',mark:'A',art:'dung',group:'昆蟲・鞘翅目',hand:'rock',rarity:2,mm:20,speed:2,eat:'吃糞便',meta:'完全變態',time:'晚上',place:'牧場',
   ability:{key:'dung',name:'推糞球',text:'這一拳贏了多扣 1 血；輸了最多只扣 1 血'},
-  ai:{type:'stubborn',name:'固執型',hint:'贏了就繼續出同一拳，輸了才換。'},
+  ai:{type:'stubborn',name:'固執型',hint:'贏了常常繼續出同一拳，輸了比較會換。'},
   fact:'糞金龜會把動物的糞便滾成球、埋進土裡，當作食物和寶寶的家。牠讓土地變肥沃，是大自然的清潔隊。',
   task:'請大人陪你去有牛或羊的地方，找找地上有沒有小洞或被推走的糞球（不要用手摸）。',
   q:[{lv:1,q:'糞金龜被叫做大自然的什麼？',a:['清潔隊','警察','郵差'],ex:'牠們把動物糞便分解掉，讓土地更肥沃。'},
@@ -1267,7 +1360,7 @@ const INSECTS=[
      {lv:3,q:'「台灣特有種」是什麼意思？',a:['全世界只有台灣有','台灣的數量最多','從台灣傳到國外'],ex:'特有種只生活在台灣，如果在台灣消失，全世界就沒有了。'}]},
  {code:'TK7A',no:'005',mark:'A',art:'mantis',group:'昆蟲・螳螂目',hand:'scissors',rarity:1,starter:true,mm:70,speed:3,eat:'吃小蟲',meta:'不完全變態',time:'白天',place:'草地',
   ability:{key:'ambush',name:'埋伏',text:'這一拳如果贏，多扣 2 血'},
-  ai:{type:'ambush',name:'埋伏型',hint:'常常先出布閃開；連出兩次布之後，下一拳就是剪刀！'},
+  ai:{type:'ambush',name:'埋伏型',hint:'常常先出布閃開。連出兩次布後，很可能改出剪刀！'},
   fact:'螳螂前面那對像鐮刀的腳叫「捕捉足」，上面有一排尖刺，抓住獵物就不放。牠的頭還能轉動，好像在看你。',
   task:'在草叢或灌木上找找看。螳螂常常停著不動，等獵物自己靠近。',
   q:[{lv:1,q:'螳螂用什麼抓獵物？',a:['前面像鐮刀的腳','嘴巴','翅膀'],ex:'那對腳叫捕捉足，上面有尖刺。'},
@@ -1275,7 +1368,7 @@ const INSECTS=[
      {lv:3,q:'螳螂是哪一種變態？',a:['不完全變態','完全變態','不會變態'],ex:'螳螂寶寶（若蟲）長得像縮小版的成蟲，沒有蛹這個階段。'}]},
  {code:'CJ3F',no:'006',mark:'A',art:'stag',group:'昆蟲・鞘翅目',hand:'scissors',rarity:2,mm:60,speed:2,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'樹林',
   ability:{key:'pinch',name:'夾住不放',text:'這一拳，對手不能出布'},
-  ai:{type:'fighter',name:'好戰型',hint:'最愛出剪刀，贏了還會再出一次。'},
+  ai:{type:'fighter',name:'好戰型',hint:'最愛出剪刀，贏了常常再出同一拳。'},
   fact:'鍬形蟲頭上那對大夾子其實是牠的大顎。雄蟲會用大顎和對手打架，把對方舉起來摔出去。',
   task:'夏天晚上，找找樹幹上流出樹液的地方，常會有鍬形蟲在吃。',
   q:[{lv:1,q:'鍬形蟲頭上的大夾子是什麼？',a:['大顎（嘴巴的一部分）','角','前腳'],ex:'那是很大的大顎，雄蟲用它打架。'},
@@ -1283,7 +1376,7 @@ const INSECTS=[
      {lv:3,q:'鍬形蟲的幼蟲住在哪裡？',a:['腐爛的木頭裡','水裡','花朵裡'],ex:'幼蟲吃朽木長大，常常要一年以上才變成成蟲。'}]},
  {code:'BE9M',no:'007',mark:'A',art:'bee',group:'昆蟲・膜翅目',hand:'scissors',rarity:1,mm:13,speed:4,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'花園',
   ability:{key:'sting',name:'螫刺',text:'對手立刻扣 3 血，自己扣 2 血，至少留 1 血'},
-  ai:{type:'cycle',name:'規律型',hint:'照順序出拳：石頭 → 剪刀 → 布 → 石頭……'},
+  ai:{type:'cycle',name:'規律型',hint:'常常照著石頭、剪刀、布的順序出拳，偶爾會換招。'},
   fact:'蜜蜂會跳「搖擺舞」，告訴同伴花在哪個方向、有多遠。工蜂的螫針有倒鉤，螫了人自己也會死，所以牠不會隨便螫人。',
   task:'到花園看看，蜜蜂的後腳上有沒有黃黃的花粉團？（安靜觀察，不要揮手）',
   q:[{lv:1,q:'蜜蜂從花裡採什麼？',a:['花蜜和花粉','樹葉','露水'],ex:'花蜜做成蜂蜜，花粉是幼蟲的食物。'},
@@ -1299,7 +1392,7 @@ const INSECTS=[
      {lv:3,q:'幼蟲變成蝴蝶之前，要先變成什麼？',a:['蛹','卵','若蟲'],ex:'完全變態：卵→幼蟲→蛹→成蟲。'}]},
  {code:'DR7H',no:'009',mark:'A',art:'dragonfly',group:'昆蟲・蜻蛉目',hand:'paper',rarity:1,starter:true,mm:80,speed:5,eat:'吃小飛蟲',meta:'不完全變態',time:'白天',place:'水邊',
   ability:{key:'speed',name:'高速飛行',text:'接下來 2 拳，平手算你贏'},
-  ai:{type:'dash',name:'衝刺型',hint:'很愛出布，用布贏了會再衝一次。'},
+  ai:{type:'dash',name:'衝刺型',hint:'很愛出布，用布贏了常常再衝一次。'},
   fact:'蜻蜓的大眼睛由上萬個小眼組成，幾乎看得到四面八方。牠在空中就能抓住蚊子，是飛行高手。',
   task:'到水池、稻田或空地找找看。蜻蜓喜歡在一個地方來回巡邏。',
   q:[{lv:1,q:'蜻蜓有幾片翅膀？',a:['4 片','2 片','6 片'],ex:'蜻蜓有 2 對翅膀，一共 4 片。'},
@@ -1307,7 +1400,7 @@ const INSECTS=[
      {lv:3,q:'蜻蜓是哪一種變態？',a:['不完全變態','完全變態','不會變態'],ex:'水蠆爬出水面直接羽化成蜻蜓，沒有蛹這個階段。'}]},
  {code:'KF3W',no:'010',mark:'A',art:'danaus',group:'昆蟲・鱗翅目',hand:'paper',rarity:1,mm:70,speed:3,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'花園',
   ability:{key:'poison',name:'警戒毒',text:'下次被打中時，打你的人也扣 2 血'},
-  ai:{type:'fickle',name:'飄忽型',hint:'飛得飄忽不定，從來不會連續出同一拳。'},
+  ai:{type:'fickle',name:'飄忽型',hint:'飛得飄忽不定，很少連續出同一拳。'},
   fact:'樺斑蝶的幼蟲吃有毒的馬利筋，毒素留在身體裡。鳥吃了會不舒服，所以牠鮮豔的橘色是在說：「別吃我！」',
   task:'找找花園裡的馬利筋（開橘紅色小花），葉子上可能有樺斑蝶的幼蟲。',
   q:[{lv:1,q:'樺斑蝶鮮豔的顏色是在告訴鳥什麼？',a:['我有毒，別吃我','我很好吃','我在找朋友'],ex:'鮮豔的顏色是警告：吃了我會不舒服！'},
@@ -1323,7 +1416,7 @@ const INSECTS=[
      {lv:3,q:'長得像別的東西來騙過敵人，叫做什麼？',a:['擬態','警戒色','冬眠'],ex:'竹節蟲擬態成樹枝，枯葉蝶擬態成枯葉。'}]},
  {code:'AX4R',no:'012',mark:'A',art:'maraho',group:'昆蟲・鱗翅目',hand:'paper',rarity:3,mm:110,speed:3,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'山林',
   ability:{key:'heal3',name:'優雅飛舞',text:'回復 3 血'},
-  ai:{type:'grace',name:'優雅型',hint:'節奏很固定：布、布、再換別的，一直重複。'},
+  ai:{type:'grace',name:'優雅型',hint:'常常連出兩次布，再換別的拳。'},
   fact:'寬尾鳳蝶是台灣特有的保育類蝴蝶，後翅有一對又寬又大的尾巴。牠的幼蟲主要吃台灣檫樹，所以非常稀少。',
   task:'牠是保育類，只能看、不能抓。可以到博物館或昆蟲館認識牠。',
   q:[{lv:1,q:'寬尾鳳蝶的名字是怎麼來的？',a:['後翅的尾巴又寬又大','牠的身體很寬','牠飛得很寬'],ex:'大部分鳳蝶的尾巴細細的，寬尾鳳蝶的特別寬。'},
@@ -1365,7 +1458,7 @@ function normalize(d){
       // Older saves had only one working sound switch. Preserve their quiet setting.
       music:o.volume==null&&o.sound===false?false:o.music!==false,
       volume:Number.isFinite(o.volume)?Math.max(.05,Math.min(1,o.volume)):.35,
-      motion:o.motion!==false,toured:o.toured===true}};
+      motion:o.motion!==false,tourVersion:num(o.tourVersion)}};
 }
 let S;try{S=normalize(JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){S=normalize({});}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -2081,141 +2174,111 @@ function ruleBook(){
 }
 
 
-// Local practice only. Exercises never change the player's collection or battle stats.
+// Two real, unscored rounds. Secret choices stay here until both players commit.
 const BugLesson=(()=>{
-  const hands={rock:'石頭',scissors:'剪刀',paper:'布'};
-  const beats={rock:'scissors',scissors:'paper',paper:'rock'};
-  const exercises=[
-    {step:0,foe:'rock',title:'樺斑蝶出石頭，什麼能包住它？',hint:'每人有 5 顆心。贏一拳，對方少 1 顆。'},
-    {step:1,foe:'paper',title:'這次，試試螳螂的拿手拳！',hint:'螳螂最擅長剪刀。用剪刀贏，對方少 2 顆心。'},
-    {step:2,foe:'rock',title:'換你也出石頭，看看會怎樣。',hint:'兩個人出一樣的拳，叫作「平手」。',tie:true},
-    {step:3,foe:'scissors',title:'輪到你自己選了！',hint:'樺斑蝶出剪刀，你要出什麼？'},
-    {step:3,foe:'rock',title:'對手只剩 1 顆心！',hint:'這一拳，你想出什麼？'}
-  ];
-  let match;
-  function begin(mode){
-    match={mode:mode==='standard'?'standard':'intro',index:0,hp:[5,5],last:null,armed:null,used:false};
+  const hands=Object.keys(HAND);
+  let mode,foe,game,turn;
+  function begin(rule){
+    mode=rule==='standard'?'standard':'intro';
+    foe=mode==='standard'?BY.HX3D:BY.KF3W;
+    game=startMatch(BY.TK7A,foe);
+    startTurn();
   }
-  begin('intro');
-  function state(){
-    const {mode,index,last,armed,used}=match;
+  function startTurn(){
     const standard=mode==='standard';
-    const task=standard?{step:index,foe:'paper'}:exercises[index];
-    const decide=standard&&!last&&!used&&armed===null;
-    const done=!!last&&last.pass&&index===(standard?1:exercises.length-1);
-    return {standard,task,decide,done};
+    turn={n:game.round,shield:standard&&!game.players[1].used&&Math.random()<.25};
+    if(!standard||game.players[0].used)prepare(false);
   }
-  function throwHand(hand){
-    const {standard,task}=state();
-    const tie=hand===task.foe,won=beats[hand]===task.foe;
-    const on=!!match.armed;
-    const base=hand==='scissors'?2:1;
-    const damage=won?(standard&&match.index===0?1:base+(on?2:0)):0;
-    const taken=won||tie?0:!standard&&task.foe==='paper'?2:1;
-    const pass=standard||(task.tie?tie:won);
-    match.last={hand,tie,won,on,damage,taken,pass};
-    // Intro retries start from the original position. Both decisions stand in the timing puzzle.
-    if(pass){
-      match.hp[0]=Math.max(0,match.hp[0]-taken);
-      match.hp[1]=Math.max(0,match.hp[1]-damage);
-    }
-    if(on)match.used=true;
+  function prepare(ambush){
+    turn.calls=[ambush,turn.shield];
+    turn.shell=announcedSkills(game,turn.calls).players[1].shell;
+    // Draw exactly once before enabling the player's three buttons. Never redraw on render.
+    turn.hidden=rnd(hands);
   }
+  function reveal(hand){
+    const picks=[hand,turn.hidden];
+    const after=playRound(game,picks,turn.calls);
+    turn.result={picks,loss:after.players.map((p,i)=>game.players[i].hp-p.hp)};
+    game=after;
+  }
+  function done(){return !!turn.result&&(turn.n===2||game.result!==null)}
   function click(target){
     const action=target.dataset.lesson;
-    const {standard,decide,done}=state();
     if(action==='exit')return finishLesson('exit');
-    if(action==='restart')begin(match.mode);
-    else if(action==='standard'&&done&&!standard)return goLesson('standard');
-    else if(action==='play'&&done)return finishLesson(match.mode);
-    else if(action==='retry'&&match.last&&!match.last.pass)match.last=null;
-    else if(action==='next'&&match.last?.pass&&!done){
-      match.index++;match.last=null;match.armed=null;
-    }else if((action==='save'||action==='use')&&decide)match.armed=action==='use';
-    else if(Object.hasOwn(hands,action)&&!match.last&&!decide)throwHand(action);
+    if(action==='restart')begin(mode);
+    else if(action==='standard'&&done()&&mode==='intro')return goLesson('standard');
+    else if(action==='play'&&done())return finishLesson(mode);
+    else if(action==='next'&&turn.result&&!done())startTurn();
+    else if((action==='save'||action==='use')&&!turn.calls)prepare(action==='use');
+    else if(hands.includes(action)&&turn.calls&&!turn.result)reveal(action);
     else return;
     render();
   }
   function feedback(){
-    const {standard,task,decide,done}=state();
-    const {index,last,used,armed,hp}=match;
-    if(!standard){
-      if(!last)return [task.title,task.hint];
-      const {tie,won,hand,pass}=last;
-      if(!pass){
-        if(task.tie)return ['這次沒有平手。','試試看，兩邊都出石頭，心會變少嗎？'];
-        const clue={rock:'什麼可以包住石頭？',scissors:'剪刀剪不動什麼？',paper:'什麼可以剪開布？'}[task.foe];
-        return [tie?'平手！兩邊都不扣血。':hands[task.foe]+'贏'+hands[hand]+'，換一拳試試。',clue];
-      }
-      if(done)return ['樺斑蝶的心歸零了，你贏了！','每一種拳都能出。用拿手拳贏，對方就少 2 顆心。'];
-      if(tie)return ['平手！兩邊都不扣血。','再猜一次，想換別的拳也可以。'];
-      if(index===1)return ['剪刀剪開布，這拳扣 2 血！','拿手拳贏了，一次就能拿走兩顆心。'];
-      return [hands[hand]+'贏'+hands[task.foe]+'，對手扣 1 血！',
-        index===0?'看，樺斑蝶少了 1 顆心。先把對手的心打光就贏。':'螳螂也能出石頭。還差最後一拳！'];
+    if(!turn.calls)return ['要用螳螂的「埋伏」嗎？','猜贏就多扣 2 顆心。每場只能用一次，平手或猜輸也算用掉喔！'];
+    const ambush=turn.calls[0];
+    if(!turn.result){
+      if(turn.shell)return [turn.shield?'獨角仙用「硬殼」了！':'硬殼還在！','這拳猜贏，獨角仙最多只少 1 顆心。選好才一起亮拳。'];
+      if(ambush)return ['埋伏發動！你要出什麼？','對手已經選好了。等你選好，兩邊一起亮拳！'];
+      return ['猜猜看，你想出什麼？','對手已經選好了。點下面任一種拳，兩邊一起亮拳！'];
     }
-    if(decide&&index===0)return ['兩拳打掉 5 顆心，什麼時候用「埋伏」？','發動埋伏，猜贏就多扣 2 血。獨角仙還有最後一拳硬殼，這拳最多扣 1 血。'];
-    if(decide)return ['硬殼結束了！要用埋伏嗎？','每場只能用一次。選好了，才知道對手要出什麼。'];
-    if(!last)return [armed?'埋伏發動！你要出什麼？':used?'埋伏已經用過了。出拳吧！':'這拳不用埋伏。換你出拳！',
-      index===0?'獨角仙出布。記得，螳螂擅長剪刀。':'獨角仙又出布了。現在硬殼擋不住你了。'];
-    const result=last.won?'剪刀贏布，對手扣 '+last.damage+' 血':last.tie?'平手，雙方都不扣血':'布贏石頭，你扣 1 血';
-    if(done){
-      if(hp[1]===0)return ['挑戰成功！打掉了 5 顆心。','第二拳用剪刀贏了扣 2 血，埋伏又多扣 2 血。'];
-      return [result+'。獨角仙還有 '+hp[1]+' 血。',last.on&&!last.won?'這拳沒贏，埋伏也用掉了。再試試看！':'兩拳都出剪刀，再換個時間用埋伏試試。'];
+    const {picks,loss}=turn.result;
+    const [me,other]=picks.map(h=>HAND[h].n);
+    if(!loss[0]&&!loss[1]){
+      return ['都出'+me+'，平手！','兩邊的心都沒變。'+(ambush?'埋伏也用掉了。':'平手時，兩邊都可以重新選拳。')];
     }
-    if(!last.won)return [result+'。',last.on?'這拳沒贏，埋伏也用掉了。':'你還留著埋伏。下一拳，硬殼就結束了。'];
-    return ['硬殼擋住了！對手只扣 1 血。',last.on?'埋伏也被擋住了。這場不能再用。':'你還留著埋伏。下一拳，硬殼就結束了。'];
+    const win=loss[1]>0;
+    const title=win?me+'贏'+other+'！對手少了 '+loss[1]+' 顆心。':other+'贏'+me+'！你少了 '+loss[0]+' 顆心。';
+    const fav=picks[win?0:1]===game.players[win?0:1].hand;
+    if(win&&turn.shell&&(fav||ambush))return [title,'硬殼擋住了額外的傷害，這一拳只扣 1 顆心。'];
+    if(win&&ambush)return [title,(fav?'拿手拳扣 2 顆心':'猜贏扣 1 顆心')+'，埋伏再多扣 2 顆！'+(game.result===0?'獨角仙的心歸零了！':'')];
+    if(!win&&ambush)return [title,'猜輸了，埋伏沒有加成，但這場已經用掉了。'];
+    if(fav)return [title,(win?'剪刀是螳螂':other+'是'+foe.name)+'的拿手拳，贏了能扣 2 顆心。'];
+    if(turn.shell)return [title,'這一拳是一般拳，猜贏就扣 1 顆心。'];
+    return [title,'一般拳贏了扣 1 顆心。螳螂用拿手拳「剪刀」贏，就能扣 2 顆。'];
   }
   function hearts(n){
     const heart='<path fill="currentColor" d="M12 22Q1 14 1 7.7A5.9 5.9 0 0 1 12 5A5.9 5.9 0 0 1 23 7.7Q23 14 12 22Z"/>';
-    return '<div class="lr-life" role="img" aria-label="剩下 '+n+' 血">'+Array.from({length:5},(_,i)=>
+    return '<div class="lr-life" role="img" aria-label="剩下 '+n+' 顆心">'+Array.from({length:5},(_,i)=>
       `<svg class="${i<n?'lr-full':'lr-empty'}" viewBox="0 0 24 24" aria-hidden="true">${heart}</svg>`).join('')+'</div>';
   }
   function panel(side,key,name,move,wait,hp){
     return `<div class="lr-side lr-side-${side}">
       <div class="lr-portrait">${art(key)}</div><strong>${name}</strong>${hearts(hp)}
-      <div class="lr-sign ${move?'lr-'+move:''}">${move?fist(move,25)+'出'+hands[move]:wait}</div></div>`;
+      <div class="lr-sign ${move?'lr-show lr-'+move:side==='foe'?'lr-hidden':''}">${move?fist(move,25)+'出'+HAND[move].n:wait}</div></div>`;
   }
   function button(key,text,cls=''){
     return `<button type="button" class="lr-action ${cls}" data-lesson="${key}">${text}</button>`;
   }
   function actions(){
-    const {standard,decide,done}=state();
-    const {last,index}=match;
-    if(done)return button('play',standard?'去玩標準版':'去玩入門版','lr-go')+(standard?'':button('standard','學用技能'));
-    if(last)return last.pass?button('next',standard?'最後一拳':index===2?'我自己試試':'下一拳','lr-go'):button('retry','再試這一拳','lr-go');
-    if(decide)return button('use','現在用埋伏','lr-skill')+button('save',index===0?'留到下一拳':'這拳不用');
-    const guided=standard||index===1;
-    return Object.keys(hands).map(hand=>button(hand,fist(hand,46)+'<strong>'+hands[hand]+'</strong>'+
-      (guided?'<small>'+(hand==='scissors'?'拿手拳':'一般拳')+'</small>':''),'lr-pick lr-'+hand)).join('');
+    if(done())return button('play',mode==='standard'?'去玩標準版':'去玩入門版','lr-go')+(mode==='standard'?'':button('standard','學用技能'));
+    if(turn.result)return button('next','下一拳','lr-go');
+    if(!turn.calls)return button('use','現在用埋伏','lr-skill')+button('save',turn.n===1?'留到下一拳':'這拳不用');
+    return hands.map(hand=>button(hand,fist(hand,46)+'<strong>'+HAND[hand].n+'</strong>'+
+      '<small>'+(hand===game.players[0].hand?'拿手拳':'一般拳')+'</small>','lr-pick lr-'+hand)).join('');
   }
   function view(){
-    const {standard,task,decide,done}=state();
-    const {index,last,used,mode}=match;
-    const labels=standard?['硬殼剩一拳','硬殼結束']:['猜拳','拿手拳','平手','自己試'];
+    const standard=mode==='standard',picks=turn.result?.picks;
     const [title,hint]=feedback();
-    const hp=match.hp.slice();
-    if(last&&!last.pass){
-      hp[0]=Math.max(0,hp[0]-last.taken);
-      hp[1]=Math.max(0,hp[1]-last.damage);
-    }
-    const note=standard?
-      (used?'埋伏已用':match.armed?'埋伏發動':match.armed===false?'埋伏保留':'埋伏可用'):(index===0?'每人 5 血':'拿手剪刀');
-    const tip=standard?'先一起宣布要不要用技能，再一起猜拳。沒贏也算用過。':'練習先看對手出拳。正式玩時，兩人一起出拳。';
+    const note=standard?(turn.calls?.[0]?'埋伏發動':game.players[0].used?'埋伏已用':turn.calls?'埋伏保留':'埋伏可用'):'不計戰績';
+    const tip=done()?'練習完成！正式對戰時，先讓對手的心歸零就贏了。':
+      picks?'練習不計戰績。下一拳，兩邊都會重新選。':
+      !turn.calls?'先決定要不要用技能，再一起揭曉技能，最後才猜拳。':
+      turn.shell?'硬殼能擋住拿手拳和埋伏多扣的心。':
+      '每人從 5 顆心開始，拿手拳贏了扣 2 顆。';
     return `<section class="learn" data-lesson-mode="${mode}" aria-label="跟小瓢練習">
       <div class="lr-head"><strong>跟小瓢練習</strong><span>${standard?'標準 · 技能時機':'入門 · 剪刀石頭布'}</span></div>
-      <div class="lr-track">${labels.map((v,i)=>`<span class="${i<=task.step?'lr-past':''}" ${i===task.step?'aria-current="step"':''}>${i+1}　${v}</span>`).join('')}</div>
+      <div class="lr-track">${[1,2].map(i=>`<span class="${i<=turn.n?'lr-past':''}" ${i===turn.n?'aria-current="step"':''}>第 ${i} 拳${i<turn.n||i===turn.n&&picks?' ✓':''}</span>`).join('')}</div>
       <div class="lr-arena">
-        ${panel('me','mantis','你的螳螂',last?.hand,decide?'用技能嗎？':'你出什麼？',hp[0])}
-        <div class="lr-middle"><span>第 ${index+1} 拳</span><b>VS</b><small>${note}</small></div>
-        ${panel('foe',standard?'rhino':'danaus',standard?'獨角仙':'樺斑蝶',decide?null:task.foe,'還沒出拳',hp[1])}
+        ${panel('me','mantis','你的螳螂',picks?.[0],turn.calls?'你出什麼？':'用技能嗎？',game.players[0].hp)}
+        <div class="lr-middle"><span>${done()?'完成！':picks?'一起亮拳':'共練兩拳'}</span><b>VS</b><small>${note}</small></div>
+        ${panel('foe',foe.art,foe.name,picks?.[1],turn.calls?'已選好':'準備中',game.players[1].hp)}
       </div>
       <div class="lr-coach"><div class="lr-helper">${art('ladybug')}</div>
         <div role="status" aria-live="polite"><strong>${title}</strong><p>${hint}</p></div></div>
-      ${standard&&done?`<div class="lr-compare"><b>同樣兩拳都用剪刀贏</b>
-         <span>先用埋伏　1 ＋ 2 ＝ <b>3 血</b></span><span>後用埋伏　1 ＋ 4 ＝ <b>5 血</b></span></div>`:''}
       <div class="lr-actions">${actions()}</div>
       <p class="lr-tip">${tip}</p>
-      <div class="lr-foot">${button('restart',done&&standard?'換個時機試試':'重新練習')}${button('exit',done?'回到遊戲':'跳過練習')}</div>
+      <div class="lr-foot">${button('restart','重新練習')}${button('exit',done()?'回到遊戲':'跳過練習')}</div>
     </section>`;
   }
   return {begin,view,click};
@@ -6861,87 +6924,31 @@ const ForestAir=(()=>{
  return {mount,stop};
 })();
 
-// The three-step lobby demo uses an isolated match. It never grants cards or records wins.
+// The same quick rules are available during the tour and in the lobby.
 const Welcome=(()=>{
- let mode='intro',activated=false,failed=false,request=0;
+ let activated=false,failed=false,request=0;
  const icon=(key,size)=>Arcade.icon(key,size);
  const heartRow=n=>`<span class="guide-life" role="img" aria-label="剩 ${n} 顆心">${Array.from({length:5},(_,i)=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="${i<n?'full':'spent'}"><path d="M12 22 3 13C-4 5 6-2 12 5 18-2 28 5 21 13Z"/></svg>`).join('')}</span>`;
- function display(title,step,body,back=''){
-  const dialog=$('#guide');
-  const progress=[1,2,3].map(i=>`<i class="${step>=i?'reached':''}"></i>`).join('');
-  dialog.innerHTML=`<div class="guide-top">
-    ${back?`<button data-welcome="${back}" aria-label="上一步">${icon('arrow',19)}</button>`:''}
-    ${step?`<span>新手導覽　${step} / 3</span><span class="guide-progress" aria-hidden="true">${progress}</span>`:icon('book',23)+'遊戲規則'}
+ function rules(guided=false){
+  const d=$('#guide');
+  d.innerHTML=`<div class="guide-top">
+    ${icon('book',23)}遊戲規則
     <button data-welcome="note">${icon('music',19)}</button>
-    <button data-welcome="close" aria-label="關閉">×</button></div>
-    <div class="guide-body">
-      <div class="guide-heading">${art('ladybug')}<h2 id="guide-title" tabindex="-1">${title}</h2></div>
-      ${body}
-    </div>`;
-  if(!dialog.open)dialog.showModal();
-  updateNote();
-  dialog.scrollTop=0;
-  $('#guide-title').focus({preventScroll:true});
- }
- function rules(){
-  display('誰先拿走對方的 5 顆心？',0,`
-   <p>每隻昆蟲都有 5 顆心。對手的心先歸零，你就贏了！一起歸零算平局。</p>
+    ${guided?'<button class="guide-skip" data-trail="skip">跳過導覽</button>':'<button data-welcome="close" aria-label="關閉">×</button>'}</div>
+   <div class="guide-body">
+   <div class="guide-heading">${art('ladybug')}<h2 id="guide-title" tabindex="-1">誰先拿走對方的 5 顆心？</h2></div>
+   <p>各有 5 顆心。一起亮拳，才知道誰贏！對手的心先歸零，你就贏了。一起歸零算平局。</p>
    ${winningHands()}
    <div class="guide-score"><div><b>猜拳贏了</b>${heartRow(4)}<strong>扣 1 顆</strong></div>
     <div><b>拿手拳贏了</b>${heartRow(3)}<strong>扣 2 顆</strong></div></div>
    <p>三種拳都能出。卡片左上角是拿手拳，螳螂的拿手拳就是剪刀。平手再猜一次！</p>
    <p class="guide-skill">${icon('bolt',21)}<span><b>標準版</b>　出拳前決定要不要用技能。每人每場一次，平手或猜輸也會用掉。有技能時，先看技能效果。</span></p>
-   <div class="guide-actions">
-    <a href="#rules" class="guide-detail">完整規則 ${icon('arrow',16)}</a>
-    <button class="guide-go" data-welcome="tour">試出一拳 ${icon('play',16)}</button></div>`);
- }
- function tour(){
-  display('嗨，我是小瓢！選個玩法吧',1,`
-   <p>第一次玩，先點「入門版」。不用卡片也能玩！</p>
-   <div class="guide-modes">
-     <button data-welcome="intro"><span>${fist('rock',34)}</span><b>入門版</b><small>學猜拳和拿手拳</small>${icon('arrow',18)}</button>
-     <button data-welcome="standard"><span>${icon('bolt',32)}</span><b>標準版</b><small>多一次用技能的機會</small>${icon('arrow',18)}</button>
-   </div><div class="guide-note">${icon('leaf',17)}這一拳是練習，不算戰績。</div>`);
- }
- function pair(n=5){
-  return `<div class="guide-pair">
-    <div>${art('mantis')}<b>你・螳螂</b>${heartRow(5)}</div>
-    <span>${n===5?fist('paper',37):fist('scissors',37)}<b>${n===5?'對手出布':'剪刀贏布'}</b></span>
-    <div>${art('rhino')}<b>獨角仙</b>${heartRow(n)}</div>
-   </div>`;
- }
- function tryHand(){
-  const skill=mode==='standard';
-  display(skill?'出拳前，先決定用不用技能':'獨角仙出布，你要出什麼？',2,`
-    ${skill?`<div class="guide-power">${art('mantis')}<div><b>螳螂的技能「埋伏」</b><br>這一拳猜贏，多扣 2 顆心。</div></div>
-      <p>每場只能用一次，猜輸或平手也算用掉喔！</p>
-      <div class="guide-actions"><button data-welcome="hold">先留著</button>
-      <button data-welcome="cast" class="guide-go">${icon('bolt',22)}發動埋伏</button></div>`:''}
-    <div id="guide-arena">${skill?'':throws(false)}</div>`,'tour');
- }
- function throws(use){
-  const hint=use?'埋伏發動！試試看，什麼能剪開布？':'點一種拳，幫螳螂贏過布！';
-  return `${pair()}<p class="guide-hint" aria-live="polite" tabindex="-1">${hint}</p>
-   <div class="guide-hands">${['rock','scissors','paper'].map(h=>`<button class="h-${h}" data-welcome="hand" data-hand="${h}" data-use="${use}">${fist(h,45)}${HAND[h].n}</button>`).join('')}</div>`;
- }
- function conclude(hand,use){
-  const before=startMatch(BY.TK7A,BY.HX3D);
-  const after=playRound(before,[hand,'paper'],[use,false]);
-  const hp=after.players[1].hp;
-  if(hp===5){
-    const hint=$('.guide-hint');
-    hint.textContent=(hand==='paper'?'平手了！':'布包住石頭了！')+(use?'練習可以重來，試試剪刀！':'再試試螳螂的剪刀。');
-    $('#guide .h-scissors').classList.add('try-this');
-    return;
-  }
-  S.opt.toured=true;save();
-  $('.guide-invite small').textContent='跟小瓢再練一次';
-  display(`猜贏了！對手少了 ${5-hp} 顆心`,3,`
-   ${pair(hp)}
-   <p>剪刀是螳螂的<b>拿手拳</b>，贏了就扣 2 顆心。${use?'加上「埋伏」再扣 2 顆！':'一般的拳贏了只扣 1 顆。'}</p>
-   <p class="guide-tip">正式對戰各有 5 顆心。點黃色按鈕，帶螳螂去挑戰獨角仙！</p>
-   <button data-welcome="fight" class="guide-go guide-fight">${icon('bolt',23)}快速開戰 · ${modeName(mode)}版</button>
-   <div class="guide-actions"><button data-welcome="practice">跟小瓢繼續練</button><button data-welcome="close">回大廳</button></div>`,'again');
+   <div class="guide-actions">${guided?
+    `<button data-trail="back">回上一步</button><button class="guide-go" data-trail="next">看懂了，繼續 ${icon('arrow',16)}</button>`:
+    `<a href="#rules" class="guide-detail">完整規則 ${icon('arrow',16)}</a><button class="guide-go" data-act="teach" data-mode="${S.rule}">試出一拳 ${icon('play',16)}</button>`}
+   </div></div>`;
+  d.showModal();updateNote();d.scrollTop=0;
+  $('#guide-title').focus({preventScroll:true});
  }
  function settings(sw){
   return `<h2>聲音與動畫</h2>
@@ -7002,37 +7009,270 @@ const Welcome=(()=>{
  document.addEventListener('visibilitychange',music);
  window.addEventListener('pagehide',()=>ForestMusic.stop());
  window.addEventListener('pageshow',e=>{if(e.persisted)music()});
+ function unlock(){
+  activated=true;music();
+ }
  document.addEventListener('click',e=>{
   if(VIEW!=='home')return;
-  const btn=e.target.closest('[data-welcome]'),action=btn?.dataset.welcome;
+  const action=e.target.closest('[data-welcome]')?.dataset.welcome;
   if(action==='music'||action==='note'){change('music',!ForestMusic.isPlaying());return}
-  if(action==='tour'||action==='rules'||e.target.closest('[data-act=switchRule]')){
-    activated=true;music();
-  }
+  if(action==='tour'||action==='rules'||e.target.closest('[data-act=switchRule]'))unlock();
   const d=$('#guide');
-  if(!d)return;
-  if(e.target===d){
+  if(action==='tour')LobbyTour.start();
+  if(action==='rules')rules();
+  if(action==='close')d.close();
+  if(e.target===d&&!LobbyTour.active()){
     const r=d.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
-    return;
-  }
-  switch(action){
-    case 'rules':rules();break;
-    case 'tour':tour();break;
-    case 'close':d.close();break;
-    case 'intro':case 'standard':mode=action;tryHand();break;
-    case 'again':tryHand();break;
-    case 'cast':case 'hold':
-      $('#guide-title').textContent='獨角仙出布，你要出什麼？';
-      $('.guide-body').querySelectorAll('.guide-power,.guide-actions,p').forEach(el=>el.remove());
-      $('#guide-arena').innerHTML=throws(action==='cast');
-      $('#guide-title').focus();break;
-    case 'hand':conclude(btn.dataset.hand,btn.dataset.use==='true');break;
-    case 'practice':d.close();goLesson(mode);break;
-    case 'fight':d.close();setRule(mode);Arcade.quick('TK7A');break;
   }
  });
- return {sync,settings,change};
+ return {sync,settings,change,rules,unlock};
+})();
+
+// A spotlight on the real controls. Temporary visits reuse their normal views and
+// replace the URL until the next step, so the Back button never replays the tour.
+const LobbyTour=(()=>{
+ const version=1;
+ const steps=[
+   {key:'mode',target:'.home-console .rule-pick',title:'嗨，我是小瓢！<wbr>先選玩法',
+    text:'第一次玩，點「入門版」猜拳。想加上技能，就點「標準版」。'},
+   {key:'rules',target:'.guide-book',title:'怎麼猜才會贏？',
+    text:'點「遊戲規則」，看看哪種拳能贏，還有怎麼拿走對手的心。'},
+   {key:'practice',target:'.home-console [data-act="teach"]',title:'換你來猜拳！',
+    text:'點「練習」試兩拳。雙方都選好才亮拳，輸贏都不算戰績。'},
+   {key:'players',target:'.game-links',title:'你想跟誰玩？',
+    text:'自己玩，點「野外選角」。和朋友共用一台手機，點「雙人對戰」。選一個看看！'},
+   {key:'cards',target:'.home-console nav a:is([href="#scan"],[href="#dex"])',title:'昆蟲卡藏在哪裡？',
+    text:'有卡片就點「掃卡」，用 QR Code 召喚夥伴。沒帶卡也能點「圖鑑」看看！'},
+   {key:'settings',target:'.home-console nav a[href="#options"]',title:'聲音太大了嗎？',
+    text:'點「設定」調音量、關動畫。右上角的音符管音樂，喇叭管音效。'},
+   {key:'fight',target:'.home-console .launch',title:'準備好挑戰了嗎？',
+    text:'點「快速開戰」，帶螳螂挑戰獨角仙！想自己逛逛，也可以先完成導覽。'}
+ ];
+ const visits={
+   wild:{target:'[data-slot=partner]',title:'選你的昆蟲夥伴',text:'點一隻試試看。正式玩時，還能自己選對手！',row:true},
+   duel:{target:'[data-slot=d0]',title:'一人選一隻昆蟲',text:'幫玩家 1 選一隻。兩個人輪流拿手機，偷偷選拳！',row:true},
+   scan:{target:'.code-form',title:'找找卡片下方的數字',text:'圖鑑號 005，輸入 5 就能打開螳螂卡。沒帶卡就點「下一步」。'},
+   dex:{target:'.dex-stats',title:'這裡記著你的發現',text:'玩過、觀察過、收集過幾隻昆蟲，都能在這裡查。點「下一步」回大廳。'},
+   options:{target:'.forest-settings',title:'把聲音調得剛剛好',text:'試試看拉動音量，或開關音樂和動畫。調好就點「下一步」。'}
+ };
+ let tour=null,layer=null,box=null,watch=null,frame=0;
+ const active=()=>!!tour;
+ const icon=(key,size)=>Arcade.icon(key,size);
+ const action=(key,label)=>`<button type="button" data-trail="${key}">${label}</button>`;
+ const skip=()=>action('skip','跳過導覽');
+ function clear(){
+  cancelAnimationFrame(frame);frame=0;
+  watch?.disconnect();watch=null;
+  layer?.remove();layer=box=null;
+  document.body.classList.remove('touring','tour-lesson');
+  for(const el of document.querySelectorAll('[data-dimmed]')){
+    el.inert=false;el.removeAttribute('data-dimmed');
+  }
+  for(const el of document.querySelectorAll('[data-lit]')){
+    el.removeAttribute('data-lit');el.removeAttribute('aria-describedby');
+  }
+ }
+ // Only the lit controls and the coach can receive pointer or keyboard input.
+ function isolate(keep,parent=document.body){
+  for(const el of parent.children){
+    if(keep.includes(el)||el.inert||el.tagName==='SCRIPT')continue;
+    if(keep.some(node=>el.contains(node)))isolate(keep,el);
+    else{el.inert=true;el.dataset.dimmed=''}
+  }
+ }
+ function start(){
+  if(tour||VIEW!=='home')return;
+  tour={index:0,home:location.href,visit:''};
+  if(S.opt.tourVersion<version){S.opt.tourVersion=version;save()}
+  show();
+ }
+ function visit(hash){
+  clear();
+  tour.visit=hash.slice(1);
+  history.replaceState(history.state,'',hash);
+  render();
+ }
+ function closeDialog(){
+  const dialog=$('#guide');
+  if(dialog?.open){dialog.close();dialog.replaceChildren()}
+ }
+ function stop(restore=true){
+  if(!tour)return;
+  const {visit,home}=tour;
+  tour=null;closeDialog();clear();
+  if(!restore)return;
+  if(visit){history.replaceState(history.state,'',home);render()}
+  window.scrollTo(0,0);
+  $('.guide-invite')?.focus({preventScroll:true});
+ }
+ function move(by){
+  const wasVisit=tour.visit;
+  closeDialog();
+  if(by>0&&tour.index===steps.length-1){stop();return}
+  if(by>0||!wasVisit)tour.index=Math.max(0,tour.index+by);
+  if(wasVisit){
+    tour.visit='';history.replaceState(history.state,'',tour.home);render();
+  }else show();
+ }
+ function lesson(){
+  // Keep both insects and the coach visible during the real, unscored practice.
+  document.body.classList.add('tour-lesson');
+  const learn=$('.learn'),head=learn.querySelector('.lr-head');
+  head.innerHTML=`<strong>小瓢導覽　${tour.index+1} / ${steps.length}</strong>${action('back','上一步')}${skip()}`;
+  const play=learn.querySelector('[data-lesson=play]');
+  if(play)learn.querySelector('.lr-actions').innerHTML=action('next','練習完成，繼續導覽 '+icon('arrow',18));
+  learn.querySelector('.lr-foot').innerHTML=play?action('retry','再練一次'):action('next','略過練習，繼續導覽');
+  isolate([learn]);
+  const target=learn.querySelector('.lr-actions button');
+  target?.focus({preventScroll:true});
+  if(target?.getBoundingClientRect().bottom>innerHeight)target.scrollIntoView({block:'center',behavior:'instant'});
+ }
+ function show(){
+  clear();
+  if(STUDY.includes(tour.visit)){lesson();return}
+  const stage=steps[tour.index],info=visits[tour.visit]||stage;
+  const nodes=Array.from(document.querySelectorAll(info.target));
+  if(!nodes.length){stop();return}
+  const last=tour.index===steps.length-1;
+  layer=document.createElement('div');layer.id='trail';
+  layer.dataset.step=stage.key;layer.dataset.view=VIEW;
+  if(!S.opt.motion)layer.classList.add('still');
+  layer.innerHTML=`<div class="trail-lens" aria-hidden="true"></div>
+   <section class="trail-card" aria-label="小瓢的新手導覽">
+    <div class="trail-top"><b>小瓢導覽</b><span>${tour.index+1} / ${steps.length}</span>
+      <i aria-hidden="true">${steps.map((_,i)=>`<s class="${i<=tour.index?'lit':''}"></s>`).join('')}</i>${skip()}</div>
+    <div class="trail-speech"><div class="trail-mascot">${art('ladybug')}</div>
+      <div id="trail-text" aria-live="polite"><h2 tabindex="-1">${info.title}</h2><p>${info.text}</p></div>
+    </div>
+    <div class="trail-controls">
+      ${tour.index||tour.visit?action('back','上一步'):''}
+      ${action('next',last?'完成導覽':'下一步 '+icon('arrow',15))}
+    </div>
+   </section>`;
+  document.body.appendChild(layer);
+  box={nodes,info,card:layer.querySelector('.trail-card'),lens:layer.querySelector('.trail-lens')};
+  document.body.classList.add('touring');
+  place(true);
+  layer.querySelector('h2').focus({preventScroll:true});
+  if(window.ResizeObserver){
+    watch=new ResizeObserver(schedule);
+    [box.card,...nodes].forEach(n=>watch.observe(n));
+  }
+ }
+ const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+ function place(first=false){
+  if(!box||!tour)return;
+  const {nodes,info,lens,card}=box;
+  const W=layer.clientWidth,H=layer.clientHeight;
+  let targets=nodes;
+  if(VIEW==='options'&&H<530){
+    targets=Array.from(nodes[0].querySelectorAll('.switch:first-child,.forest-volume'));
+  }
+  if(VIEW==='options'){
+    card.querySelector('p').textContent=H<530?'試試看開關音樂、拉動音量。調好就點「下一步」。':info.text;
+  }
+  if(info.row){
+    const y=nodes[0].getBoundingClientRect().top;
+    targets=nodes.filter(n=>Math.abs(n.getBoundingClientRect().top-y)<5);
+  }
+  const changed=first||box.targets?.length!==targets.length||targets.some((t,i)=>box.targets[i]!==t);
+  if(changed){
+    if(!first){
+      for(const el of document.querySelectorAll('[data-dimmed]')){el.inert=false;el.removeAttribute('data-dimmed')}
+      for(const n of box.targets){n.removeAttribute('data-lit');n.removeAttribute('aria-describedby')}
+    }
+    box.targets=targets;
+    isolate([...targets,layer]);
+    for(const t of targets){t.dataset.lit='';t.setAttribute('aria-describedby','trail-text')}
+  }
+  const rects=targets.map(t=>t.getBoundingClientRect());
+  const l=Math.min(...rects.map(r=>r.left)),r=Math.max(...rects.map(r=>r.right));
+  let y=Math.min(...rects.map(r=>r.top)),b=Math.max(...rects.map(r=>r.bottom));
+  const cw=card.offsetWidth,ch=card.offsetHeight,margin=10,gap=24;
+  const side=l>=cw+gap+margin;
+  // Choose a reachable scroll position before placing the arrow, even when
+  // the focus row was outside the viewport or the phone has just rotated.
+  const h=b-y,need=ch+gap+margin;
+  const high=y+scrollY,low=high-Math.max(0,document.documentElement.scrollHeight-H);
+  const allowed=(min,max)=>min<=max?clamp(y,min,max):null;
+  const candidates=(side?[[margin,H-h-margin]]:[[need,H-h-margin],[margin,H-h-need]])
+    .map(([min,max])=>allowed(Math.max(min,low),Math.min(max,high)))
+    .filter(v=>v!==null).sort((a,b)=>Math.abs(a-y)-Math.abs(b-y));
+  const shift=y-(candidates[0]??clamp(y,margin,H-h-margin));
+  if(Math.abs(shift)>.6){
+    const before=scrollY;
+    window.scrollBy({top:shift,behavior:'instant'});
+    const delta=scrollY-before;y-=delta;b-=delta;
+  }
+  const cx=(l+r)/2,cy=(y+b)/2;
+  let left,top,edge;
+  if(side){
+    left=l-gap-cw;top=clamp(cy-ch/2,margin,H-ch-margin);edge='right';
+  }else{
+    const above=y>=ch+gap+margin||y>H-b;
+    left=clamp(cx-cw/2,margin,W-cw-margin);
+    top=clamp(above?y-gap-ch:b+gap,margin,H-ch-margin);edge=above?'bottom':'top';
+  }
+  card.dataset.edge=edge;
+  card.style.setProperty('--tip',clamp(side?cy-top:cx-left,24,(side?ch:cw)-24)+'px');
+  card.style.left=left+'px';card.style.top=top+'px';
+  Object.assign(lens.style,{left:l-4+'px',top:y-4+'px',width:r-l+8+'px',height:b-y+8+'px'});
+ }
+ function schedule(){
+   if(!box||frame)return;
+   frame=requestAnimationFrame(()=>{frame=0;place()});
+ }
+ function sync(){
+  if(tour){
+    if(VIEW!==(tour.visit||'home')){stop(false);return}
+    show();
+  }else if(VIEW==='home'&&S.opt.tourVersion<version)start();
+ }
+ function handle(action){
+  if(action==='skip')stop();
+  else if(action==='next'||action==='back')move(action==='next'?1:-1);
+  else if(action==='retry'){BugLesson.begin(S.rule);render()}
+ }
+ document.addEventListener('click',e=>{
+  if(!tour)return;
+  const control=e.target.closest('[data-trail]');
+  if(control){
+    e.preventDefault();e.stopImmediatePropagation();
+    if(control.dataset.trail!=='skip'&&VIEW==='home')Welcome.unlock();
+    handle(control.dataset.trail);return;
+  }
+  if(!box)return;
+  const t=box.targets.find(el=>el.contains(e.target));
+  if(!t){e.preventDefault();e.stopImmediatePropagation();return}
+  if(tour.visit){
+    if(!box.info.row)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    SEL[t.dataset.slot]=t.dataset.code;move(1);return;
+  }
+  const button=e.target.closest('a,button');
+  if(!button||!t.contains(button))return;
+  const key=steps[tour.index].key;
+  if(key==='fight'){stop(false);return} // normal instant battle handler
+  e.preventDefault();e.stopImmediatePropagation();
+  Welcome.unlock();
+  if(key==='mode'){
+    setRule(button.dataset.mode);tour.index++;render();
+  }else if(key==='rules'){
+    clear();Welcome.rules(true);
+  }else if(button.hash)visit(button.hash);
+ },true);
+ document.addEventListener('keydown',e=>{
+  if(!tour||e.key!=='Escape')return;
+  e.preventDefault();e.stopImmediatePropagation();stop();
+ },true);
+ document.addEventListener('cancel',e=>{
+  if(tour&&e.target.id==='guide'){e.preventDefault();stop()}
+ },true);
+ window.addEventListener('resize',schedule);
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.visualViewport?.addEventListener('resize',schedule);
+ return {active,start,sync};
 })();
 
 // Shared UI and camera director for wild and pass-and-play modes.
@@ -7412,8 +7652,8 @@ const Arcade=(()=>{
    </div>
    <div class="home-console">
     <div class="welcome-row">
-     <button class="guide-invite" data-welcome="tour" aria-haspopup="dialog"><span class="guide-bug">${art('ladybug')}</span>
-       <span><small>${S.opt.toured?'跟小瓢再練一次':'第一次玩？點這裡！'}</small>新手導覽</span>${icon('arrow',18)}</button>
+     <button class="guide-invite" data-welcome="tour"><span class="guide-bug">${art('ladybug')}</span>
+       <span><small>跟小瓢逛大廳</small>新手導覽</span>${icon('arrow',18)}</button>
      <button class="guide-book" data-welcome="rules" aria-haspopup="dialog">${icon('book',24)}遊戲規則</button>
     </div>
     ${levelPicker()}
@@ -7462,7 +7702,7 @@ function render(){
   document.body.dataset.view=VIEW;
   const html=STUDY.includes(VIEW)?BugLesson.view():VIEW==='dex'?viewDex():VIEW==='card'?viewCard(r.code,r.scan,isNew):VIEW==='wild'?viewWild():VIEW==='duel'?viewDuel():VIEW==='battle'?viewBattle()
     :VIEW==='scan'?viewScan():VIEW==='rules'?viewRules():VIEW==='options'?viewSettings():viewHome();
-  const app=$('#app');app.innerHTML=html;Arcade.sync();Welcome.sync();
+  const app=$('#app');app.innerHTML=html;Arcade.sync();Welcome.sync();LobbyTour.sync();
   if(FRESH&&(VIEW!==prev||VIEW==='card')){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');}
   document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.nav===VIEW)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.title=(TITLES[VIEW]?TITLES[VIEW]+'・':'')+'昆蟲對戰室';
