@@ -7,18 +7,17 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%230c4336'/%3E%3Cpath d='M32 7Q8 6 8 23Q8 32 18 32Q33 32 32 7' fill='%23ffdf74'/%3E%3Cpath d='M7 34L24 16' stroke='%230c4336' stroke-width='3'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#f3efe2">
 <title>國王才藝・昆蟲鬥技場</title>
-<meta name="description" content="跟小瓢學猜拳，帶著你的昆蟲到野外挑戰，或找朋友一起玩。入門版學拿手拳，標準版再學怎麼用技能。">
+<meta name="description" content="跟小瓢學猜拳，帶著你的昆蟲到野外挑戰，或找朋友一起玩。入門版學拿手拳，標準版再學加油拳。">
 
 <!--
 昆蟲對戰室（insect/）— A 標 · 入門與標準
-單一檔案、沒有建置步驟，推到 main 就會發布在 https://yangyang-shengming.github.io/insect/
+從 build-game.cjs 產生單一檔案，推到 main 就會發布在 https://yangyang-shengming.github.io/insect/
 資料都在下面的 <script>：
 - INSECTS：一張卡一筆。no 為固定圖鑑號，mark 為規則標記。新版說明卡的 QR 是 SITE，舊卡仍支援 SITE + '#c=' + code。
   ⚠ code 永遠不能改、不能刪、不能重複使用，否則印好的卡會失效。退休的卡也要留在陣列裡。
   ⚠ SITE（網址）也不能改；網站搬家前要先想好舊網址怎麼轉過去。
-- 印在卡上的只有不會變的東西：名字、圖、拿手拳、能力、大小、速度、四個標籤。
-  雙方各有五顆星，標準版每場各使用一次技能。紙本每人每局可用一次加油拳。
-- ruleBook() 和 BugLesson 分別是規則和分步練習。紙本加油拳在 rules-visual.js；線上技能用 resolveDuelRound() 結算。
+- 卡名、拿手拳和加油拳由紙卡資料帶入。每隻昆蟲的專屬攻擊動作只影響畫面。
+  雙方各有五顆愛心。紙本和線上標準版每人每局可用一次加油拳。
 - 僅保存裝置偏好。當局與導覽只供原分頁重整時接續。
 -->
 <style>
@@ -271,9 +270,9 @@ body[data-view="battle"] .nav a{display:none}
 .bug-panel header b{flex:none}
 .habitat{position:relative;display:grid;place-items:center;padding-top:2px}
 .habitat .art{width:clamp(86px,16vh,140px);background:var(--hand-bg);border-radius:50%;animation:breathe 2.8s ease-in-out infinite}
-.life{color:#ffda39;gap:4px}
-.life-star{display:inline-block;width:1.2em;height:auto;vertical-align:-.18em;flex:none;fill:currentColor;color:#ffda39;stroke-linejoin:round;stroke:#9f5700;stroke-width:1.8px}
-.life-star.lost{color:#d7ddd2;stroke:#8e9b91}
+.life{color:#f44257;gap:4px}
+.life-star{display:inline-block;width:1.2em;height:auto;vertical-align:-.18em;flex:none;fill:currentColor;color:#f44257;stroke-linejoin:round;stroke:#fff3e5;stroke-width:1.8px}
+.life-star.lost{color:#10203788;stroke:#aebdc8}
 .life-star.lost .star-glint{display:none}
 .life svg{width:24px}.life .lost{color:#d7ddd2}
 .life b{font-size:21px;margin-left:3px;color:var(--ink)}
@@ -567,23 +566,21 @@ body[data-view=home] main{background:linear-gradient(0deg,#031729 20%,#06233966 
 .stats small{font-size:13px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:700;color:#b6ebff;grid-column:1/-1}
 .team-1 .stats small{color:#ffdbbe}
 .stats b{font-size:19px;font-weight:1000;grid-column:1/-1;white-space:nowrap}
-.stats .life{grid-column:1/-1;gap:3px;justify-content:flex-start;color:#ffda39;filter:drop-shadow(0 1px 0 #0007);margin-top:3px}
-.stats .life svg{width:20px;stroke:#fff2ca;stroke-width:2px}.stats .life .lost{color:#02172ad1;stroke:#ffffff70}
+.stats .life{grid-column:1/-1;gap:3px;justify-content:flex-start;color:#f44257;filter:drop-shadow(0 1px 0 #0007);margin-top:3px}
+.stats .life svg{width:20px;stroke:#fff3e5;stroke-width:2px}
 .stats .life b{font-size:16px;color:#fff}
 .stats .life .lost,.quest-score .life .lost{color:#061729a8;stroke:#ffffffa1}
 @media(prefers-reduced-motion:no-preference){
- .stats .life .just-lost{animation:starFade .72s ease-in-out both}
- .stats .life .just-gained{animation:starUp .52s ease-out both}
+ .stats .life .just-lost{animation:heartFade .72s ease-in-out both}
 }
-@keyframes starFade{0%,15%{color:#ffdc39;stroke:#fff4bb;scale:1.1}58%{color:#ffe97e;scale:.65}100%{scale:1}}
-@keyframes starUp{0%{scale:.6}65%{scale:1.3}}
+@keyframes heartFade{0%,15%{color:#f44257;stroke:#fff3e5;scale:1.1}58%{color:#ff8999;scale:.65}100%{scale:1}}
 .team-1 .life,.team-1 .meter-hand{justify-content:flex-end}
 .meter-hand{--cut:#081c34;font-size:12px;font-weight:800;color:#ffe888;grid-column:1/-1;line-height:1.45}
 .meter .ab-state{position:absolute;bottom:-27px;left:3px;white-space:nowrap;font-size:13px;border-radius:0 0 9px 9px;background:#021a30ed;border:1px solid #a1e1eb73;color:#e1faff;padding:3px 10px;font-weight:700;margin:0;line-height:1.45}
 .team-1 .ab-state{left:auto;right:3px}
-.dmg{position:absolute;top:108%;right:8%;display:flex;align-items:center;gap:4px;color:#fff;font:italic 1000 clamp(20px,3.6vw,34px)/1 Arial,sans-serif;background:#031527e6;border:2px solid #ffd360;border-radius:25px;padding:3px .4em 3px .25em;animation:scorePop 1.35s ease-out forwards;filter:drop-shadow(0 2px 0 #0007);pointer-events:none}
+.dmg{position:absolute;top:108%;right:8%;display:flex;align-items:center;gap:4px;color:#fff;font:italic 1000 clamp(20px,3.6vw,34px)/1 Arial,sans-serif;background:#031527e6;border:2px solid #ff8794;border-radius:25px;padding:3px .4em 3px .25em;animation:scorePop 1.35s ease-out forwards;filter:drop-shadow(0 2px 0 #0007);pointer-events:none}
 .dmg .life-star{width:.96em}
-.team-1 .dmg{left:8%;right:auto}.dmg.plus{color:#93ff68}.ab-state+.dmg{top:calc(100% + 29px)}
+.team-1 .dmg{left:8%;right:auto}.ab-state+.dmg{top:calc(100% + 29px)}
 @keyframes scorePop{0%{transform:scale(.58);opacity:0}16%{transform:scale(1.09)}30%,72%{transform:scale(1);opacity:1}100%{transform:translateY(-10px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.dmg{display:none}}
 .command-console{background:linear-gradient(112deg,#092a43,#04192b 66%,#0c3646);padding:9px 14px max(12px,env(safe-area-inset-bottom));box-shadow:0 -3px 20px #0013214d;text-align:center;line-height:1.4;position:relative;color:white}
@@ -664,7 +661,11 @@ body:is([data-view=battle],[data-view=card]) #app{position:relative;z-index:1;an
 @media(min-height:720px){.combat:not([data-state=over]) .command-console{min-height:clamp(202px,25vh,240px);display:flex;flex-direction:column;justify-content:center}.command-console>*{width:100%}}
 @media(max-height:530px) and (orientation:landscape){.command-console{justify-content:safe center}}
 @media(prefers-reduced-motion:reduce){.pollen,.pollen:before,.speed-rays,.comic-impact,.entrance,.slam{display:none}}
-
+/* Keep the two annotated status tags on their own sides of smaller screens. */
+@media(max-width:380px){
+ html[data-read=zy] .meter .ab-state{padding-inline:4px;font-size:10px}
+ html[data-read=zy] .combat[data-state=skills] .actions .btn{padding-inline:6px}
+}
 
 /* Moves use the same team colours in combat and on scanned cards. */
 .scan-stage{height:clamp(282px,44dvh,495px)}
@@ -1542,14 +1543,15 @@ zy-c:is([data-zy="ㄗ"],[data-zy="ㄧ"])[data-tone="˙"]:after{top:31%}
 .paper-rules p{margin:6px 0 0;color:#233f38;font-weight:690;text-wrap:pretty}
 .paper-five,.paper-example,.paper-powers,.paper-powers>span,.paper-turn{display:flex;align-items:center;justify-content:center;gap:6px}
 .paper-five{color:#197450;--cut:#fffbef}
-.paper-rules .power-stars{color:#ffce4d;letter-spacing:1px;font-size:23px;line-height:1;white-space:nowrap;-webkit-text-stroke:1px #9a4c0c}
+.paper-rules .power-hearts{display:inline-flex;gap:1px;font-size:23px;line-height:1}
+.paper-rules .power-hearts .life-star{width:1em;stroke:#b52140;stroke-width:1.8}
 .paper-example{justify-content:space-evenly;border-radius:13px;background:#eef4dc;margin:8px 0;padding:7px 10px 9px}
 .paper-example .art{width:70px;height:52px;flex:none}
 .paper-example b{display:block;text-align:center;font-size:14px}
 .paper-powers{margin-top:5px}
 .paper-powers>span{color:var(--hand);background:white;--cut:#fff;border-radius:9px;padding:3px 6px}
 .paper-powers>span:first-child{background:#ffefbd;outline:2px solid #e99d45;--cut:#ffefbd}
-.paper-powers .power-stars{font-size:20px}
+.paper-powers .power-hearts{font-size:20px}
 .paper-turn{padding:8px 5px;gap:9px;border-radius:12px;background:#ffedbb;color:#74360d;margin:6px 0}
 .paper-turn i{display:block;background:linear-gradient(#84c1a3 55%,#fff 55%);border-radius:4px;width:20px;height:28px;box-shadow:inset 0 0 0 2px white;border:2px solid #134b3c}
 .paper-turn i:last-of-type{transform:rotate(90deg);margin-right:5px}
@@ -1565,8 +1567,8 @@ zy-c:is([data-zy="ㄗ"],[data-zy="ㄧ"])[data-tone="˙"]:after{top:31%}
  .rp-card .drill-links button{padding-inline:2px;font-size:13px}
 }
 @media(max-width:342px){
- .paper-turn i,.paper-turn svg{display:none}
- .paper-powers .power-stars{font-size:17px}
+ .paper-turn i,.paper-turn>svg{display:none}
+ .paper-powers .power-hearts{font-size:17px}
 }
 @media print{.paper-rules section{break-inside:avoid}}
 
@@ -1868,7 +1870,7 @@ html[lang=en] .battle-tools .round-tag{flex-wrap:nowrap;line-height:1.12}
 .mini-meter{position:relative}
 .mini-field .mini-stars{display:flex;gap:2px;margin:1px 0 0}
 .mini-field .mini-stars i{display:flex;flex:0 0 auto}
-.mini-field .mini-stars .life-star{height:20px;width:20px;fill:#ffdb46;stroke:#fff8ba;stroke-width:1.6}
+.mini-field .mini-stars .life-star{height:20px;width:20px;stroke-width:1.6}
 .mini-field .mini-stars .life-star.lost{fill:#061d3499;stroke:#a9becc;stroke-width:2}
 .mini-field .prior-stars{display:none}
 .mini-moving .mini-field .prior-stars{position:absolute;inset:0;display:block;animation:showOld .78s step-end both}
@@ -2377,75 +2379,61 @@ const BEATS={rock:'scissors',scissors:'paper',paper:'rock'};
 const NEXT={rock:'scissors',scissors:'paper',paper:'rock'};
 const RAR={1:{s:'★',n:'常見'},2:{s:'★★',n:'少見'},3:{s:'★★★',n:'保育類'}};
 const INSECTS=[
- {code:'PW7K',no:'001',mark:'A',art:'ladybug',group:'昆蟲・鞘翅目',hand:'rock',rarity:1,mm:7,speed:2,eat:'吃蚜蟲',meta:'完全變態',time:'白天',place:'花園',
-  ability:{key:'heal2',name:'吃蚜蟲',text:'回復 2 血'},
+ {code:'PW7K',no:'001',mark:'A',art:'ladybug',group:'昆蟲・鞘翅目',rarity:1,mm:7,speed:2,eat:'吃蚜蟲',meta:'完全變態',time:'白天',place:'花園',
   ai:{type:'shy',name:'裝死型',hint:'被打中之後，下一拳常常縮成一團，出石頭。'},
   fact:'一隻七星瓢蟲一天可以吃掉幾十隻蚜蟲，是農夫的好幫手。遇到危險時，牠還會裝死。',
   task:'到花園找找看嫩葉和花苞，有沒有瓢蟲正在吃蚜蟲？'},
- {code:'HX3D',no:'002',mark:'A',art:'rhino',group:'昆蟲・鞘翅目',hand:'rock',rarity:2,mm:70,speed:2,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'樹林',
-  ability:{key:'shell',name:'硬殼',text:'接下來 3 拳，每次最多只扣 1 血'},
+ {code:'HX3D',no:'002',mark:'A',art:'rhino',group:'昆蟲・鞘翅目',rarity:2,mm:70,speed:2,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'樹林',
   ai:{type:'brute',name:'蠻力型',hint:'超愛用角衝撞，大多出石頭。'},
   fact:'只有雄的獨角仙有長長的角，用來和其他雄蟲比力氣、搶地盤。',
   task:'夏天晚上，請大人陪你到樹林邊的路燈下找找看。'},
- {code:'RN9T',no:'003',mark:'A',art:'dung',group:'昆蟲・鞘翅目',hand:'rock',rarity:2,mm:20,speed:2,eat:'吃糞便',meta:'完全變態',time:'晚上',place:'牧場',
-  ability:{key:'dung',name:'推糞球',text:'這一拳贏了多扣 1 血；輸了最多只扣 1 血'},
+ {code:'RN9T',no:'003',mark:'A',art:'dung',group:'昆蟲・鞘翅目',rarity:2,mm:20,speed:2,eat:'吃糞便',meta:'完全變態',time:'晚上',place:'牧場',
   ai:{type:'stubborn',name:'固執型',hint:'贏了常常繼續出同一拳，輸了比較會換。'},
   fact:'有些糞金龜會把動物的糞便滾成球、埋進土裡，當作食物和寶寶的家。牠讓土地變肥沃，是大自然的清潔隊。',
   task:'請大人陪你去有牛或羊的地方，找找地上有沒有小洞或被推走的糞球（不要用手摸）。'},
- {code:'LM4V',no:'004',mark:'A',art:'longarm',group:'昆蟲・鞘翅目',hand:'rock',rarity:3,mm:60,speed:1,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'山林',
-  ability:{key:'hug',name:'長臂抱擊',text:'這一拳只要沒輸，對手就扣 3 血'},
+ {code:'LM4V',no:'004',mark:'A',art:'longarm',group:'昆蟲・鞘翅目',rarity:3,mm:60,speed:1,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'山林',
   ai:{type:'random',name:'神秘型',hint:'神出鬼沒，出拳完全猜不透。'},
   fact:'台灣長臂金龜是台灣特有的保育類昆蟲，雄蟲的前腳長得驚人。牠住在山裡的森林，非常少見。',
   task:'牠是保育類，在野外看到只能看、不能抓。可以到博物館或昆蟲館看看牠的標本。'},
- {code:'TK7A',no:'005',mark:'A',art:'mantis',group:'昆蟲・螳螂目',hand:'scissors',rarity:1,mm:70,speed:3,eat:'吃小蟲',meta:'不完全變態',time:'白天',place:'草地',
-  ability:{key:'ambush',name:'埋伏',text:'這一拳如果贏，多扣 2 血'},
-  ai:{type:'ambush',name:'埋伏型',hint:'常常先出布閃開。連出兩次布後，很可能改出剪刀！'},
+ {code:'TK7A',no:'005',mark:'A',art:'mantis',group:'昆蟲・螳螂目',rarity:1,mm:70,speed:3,eat:'吃小蟲',meta:'不完全變態',time:'白天',place:'草地',
+  ai:{type:'dodge',name:'閃避型',hint:'常常先出布閃開。連出兩次布後，很可能改出剪刀！'},
   fact:'螳螂前面那對像鐮刀的腳叫「捕捉足」，上面有兩排尖刺，抓住獵物就不放。牠的頭還能轉動，好像在看你。',
   task:'在草叢或灌木上找找看。螳螂常常停著不動，等獵物自己靠近。'},
- {code:'CJ3F',no:'006',mark:'A',art:'stag',group:'昆蟲・鞘翅目',hand:'scissors',rarity:2,mm:60,speed:2,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'樹林',
-  ability:{key:'pinch',name:'夾住不放',text:'這一拳，對手不能出布'},
+ {code:'CJ3F',no:'006',mark:'A',art:'stag',group:'昆蟲・鞘翅目',rarity:2,mm:60,speed:2,eat:'吸樹液',meta:'完全變態',time:'晚上',place:'樹林',
   ai:{type:'fighter',name:'好戰型',hint:'最愛出剪刀，贏了常常再出同一拳。'},
   fact:'鍬形蟲頭上那對大夾子其實是牠的大顎。雄蟲會用大顎和對手打架，把對方舉起來摔出去。',
   task:'夏天晚上，找找樹幹上流出樹液的地方，常會有鍬形蟲在吃。'},
- {code:'BE9M',no:'007',mark:'A',art:'bee',group:'昆蟲・膜翅目',hand:'scissors',rarity:1,mm:13,speed:4,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'花園',
-  ability:{key:'sting',name:'螫刺',text:'對手立刻扣 3 血，自己扣 2 血，至少留 1 血'},
+ {code:'BE9M',no:'007',mark:'A',art:'bee',group:'昆蟲・膜翅目',rarity:1,mm:13,speed:4,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'花園',
   ai:{type:'cycle',name:'規律型',hint:'常常照著石頭、剪刀、布的順序出拳，偶爾會換招。'},
   fact:'蜜蜂會跳「搖擺舞」，告訴同伴花在哪個方向、有多遠。工蜂的螫針有倒鉤，螫了人自己也會死，所以牠不會隨便螫人。',
   task:'到花園看看，蜜蜂的後腳上有沒有黃黃的花粉團？（安靜觀察，不要揮手）'},
- {code:'YU4P',no:'008',mark:'A',art:'larva',group:'昆蟲・鱗翅目',hand:'scissors',rarity:1,mm:45,speed:1,eat:'啃葉子',meta:'完全變態',time:'白天',place:'柑橘樹',
-  ability:{key:'pupa',name:'化蛹羽化',text:'這拳跳過猜拳。變成蝴蝶後，回復 3 血，拿手拳改成布'},
-  ai:{type:'larva',name:'毛毛蟲型',hint:'沒有翅膀，所以從來不出布！（變成蝴蝶以後就不一樣了）'},
+ {code:'YU4P',no:'008',mark:'A',art:'larva',group:'昆蟲・鱗翅目',rarity:1,mm:45,speed:1,eat:'啃葉子',meta:'完全變態',time:'白天',place:'柑橘樹',
+  ai:{type:'larva',name:'毛毛蟲型',hint:'只出剪刀和石頭，從來不出布！'},
   fact:'柑橘鳳蝶的小幼蟲長得像鳥大便，騙過想吃牠的鳥；受到驚嚇時，頭後方還會伸出橘色的「臭角」，發出臭味。',
   task:'看看檸檬或橘子樹上的毛毛蟲。牠和葉子一樣綠嗎？靜靜看，別碰牠。'},
- {code:'DR7H',no:'009',mark:'A',art:'dragonfly',group:'昆蟲・蜻蛉目',hand:'paper',rarity:1,mm:80,speed:5,eat:'吃小飛蟲',meta:'不完全變態',time:'白天',place:'水邊',
-  ability:{key:'speed',name:'高速飛行',text:'接下來 2 拳，平手算你贏'},
+ {code:'DR7H',no:'009',mark:'A',art:'dragonfly',group:'昆蟲・蜻蛉目',rarity:1,mm:80,speed:5,eat:'吃小飛蟲',meta:'不完全變態',time:'白天',place:'水邊',
   ai:{type:'dash',name:'衝刺型',hint:'很愛出布，用布贏了常常再衝一次。'},
   fact:'蜻蜓的大眼睛由上萬個小眼組成，幾乎看得到四面八方。牠在空中就能抓住蚊子，是飛行高手。',
   task:'到水池、稻田或空地找找看。蜻蜓喜歡在一個地方來回巡邏。'},
- {code:'KF3W',no:'010',mark:'A',art:'danaus',group:'昆蟲・鱗翅目',hand:'paper',rarity:1,mm:70,speed:3,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'花園',
-  ability:{key:'poison',name:'警戒毒',text:'下次被打中時，打你的人也扣 2 血'},
+ {code:'KF3W',no:'010',mark:'A',art:'danaus',group:'昆蟲・鱗翅目',rarity:1,mm:70,speed:3,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'花園',
   ai:{type:'fickle',name:'飄忽型',hint:'飛得飄忽不定，很少連續出同一拳。'},
   fact:'樺斑蝶的幼蟲吃有毒的馬利筋，毒素留在身體裡。鳥吃了會不舒服，所以牠鮮豔的橘色是在說：「別吃我！」',
   task:'找找花園裡的馬利筋（開橘紅色小花），葉子上可能有樺斑蝶的幼蟲。'},
- {code:'ST9E',no:'011',mark:'A',art:'stick',group:'昆蟲・竹節蟲目',hand:'paper',rarity:2,mm:100,speed:1,eat:'啃葉子',meta:'不完全變態',time:'晚上',place:'樹林',
-  ability:{key:'hide',name:'擬態',text:'下次被打中時，完全不扣血'},
+ {code:'ST9E',no:'011',mark:'A',art:'stick',group:'昆蟲・竹節蟲目',rarity:2,mm:100,speed:1,eat:'啃葉子',meta:'不完全變態',time:'晚上',place:'樹林',
   ai:{type:'mimic',name:'模仿型',hint:'很會模仿，常常學你上一拳出的拳。'},
   fact:'竹節蟲長得像樹枝，白天一動也不動，連鳥都認不出來。有些竹節蟲還會像被風吹動的樹枝一樣輕輕搖晃。',
   task:'晚上請大人陪你帶手電筒去樹叢找找看，白天認不出來的竹節蟲，晚上會出來吃葉子。'},
- {code:'AX4R',no:'012',mark:'A',art:'maraho',group:'昆蟲・鱗翅目',hand:'paper',rarity:3,mm:110,speed:3,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'山林',
-  ability:{key:'heal3',name:'優雅飛舞',text:'回復 3 血'},
+ {code:'AX4R',no:'012',mark:'A',art:'maraho',group:'昆蟲・鱗翅目',rarity:3,mm:110,speed:3,eat:'吸花蜜',meta:'完全變態',time:'白天',place:'山林',
   ai:{type:'grace',name:'優雅型',hint:'常常連出兩次布，再換別的拳。'},
   fact:'寬尾鳳蝶是台灣特有的保育類蝴蝶，後翅有一對又寬又大的尾巴。牠的幼蟲主要吃台灣檫樹，所以非常稀少。',
   task:'牠是保育類，只能看、不能抓。可以到博物館或昆蟲館認識牠。'},
- {code:'NX7C',no:'013',mark:'A',art:'spider',group:'蛛形綱',hand:'scissors',rarity:1,fake:true,mm:25,speed:3,eat:'吃小蟲',meta:'沒有變態',time:'晚上',place:'草地',
-  ability:{key:'fake',name:'八腳連擊',text:'對手立刻扣 4 血'},
+ {code:'NX7C',no:'013',mark:'A',art:'spider',group:'蛛形綱',rarity:1,fake:true,mm:25,speed:3,eat:'吃小蟲',meta:'沒有變態',time:'晚上',place:'草地',
   fact:'蜘蛛有 8 隻腳，身體分成頭胸部和腹部，也沒有觸角和翅膀，所以牠不是昆蟲！牠是蠍子的親戚。'},
- {code:'WP3L',no:'014',mark:'A',art:'pillbug',group:'甲殼綱',hand:'rock',rarity:1,fake:true,mm:10,speed:1,eat:'吃落葉',meta:'沒有變態',time:'晚上',place:'落葉堆',
-  ability:{key:'fake',name:'捲成球',text:'這拳雙方不出拳，自己回復 2 血'},
+ {code:'WP3L',no:'014',mark:'A',art:'pillbug',group:'甲殼綱',rarity:1,fake:true,mm:10,speed:1,eat:'吃落葉',meta:'沒有變態',time:'晚上',place:'落葉堆',
   fact:'鼠婦（有人叫牠西瓜蟲）長大後有 14 隻腳，是蝦子和螃蟹的親戚，需要潮濕的環境才能呼吸。牠不是昆蟲！'}
 ];
-const PRINT_NAMES={"PW7K":"七星瓢蟲","HX3D":"獨角仙","RN9T":"糞金龜","LM4V":"台灣長臂金龜","TK7A":"螳螂","CJ3F":"鍬形蟲","BE9M":"蜜蜂","YU4P":"柑橘鳳蝶幼蟲","DR7H":"薄翅蜻蜓","KF3W":"樺斑蝶","ST9E":"竹節蟲","AX4R":"寬尾鳳蝶","NX7C":"蜘蛛","WP3L":"鼠婦"};
-for(const x of INSECTS)x.name=PRINT_NAMES[x.code];
+const CARD_RULES={"PW7K":{"name":"七星瓢蟲","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"HX3D":{"name":"獨角仙","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"RN9T":{"name":"糞金龜","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"LM4V":{"name":"台灣長臂金龜","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"TK7A":{"name":"螳螂","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"CJ3F":{"name":"鍬形蟲","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"BE9M":{"name":"蜜蜂","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"YU4P":{"name":"柑橘鳳蝶幼蟲","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"DR7H":{"name":"薄翅蜻蜓","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"KF3W":{"name":"樺斑蝶","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"ST9E":{"name":"竹節蟲","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"AX4R":{"name":"寬尾鳳蝶","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"NX7C":{"name":"蜘蛛","hand":"scissors","ability":{"key":"fake","name":"觀察卡","text":"只觀察，不對戰。"}},"WP3L":{"name":"鼠婦","hand":"rock","ability":{"key":"fake","name":"觀察卡","text":"只觀察，不對戰。"}}};
+for(const x of INSECTS)Object.assign(x,CARD_RULES[x.code]);
 const BY=Object.fromEntries(INSECTS.map(x=>[x.code,x]));
 const BY_NO=Object.fromEntries(INSECTS.map(x=>[x.no,x]));
 const REAL=INSECTS.filter(x=>!x.fake);
@@ -2585,10 +2573,10 @@ function aiPick(){
     case 'shy':p=last&&last.hit[1]?'rock':wpick({rock:2,scissors:1,paper:1});break;
     case 'brute':p=wpick({rock:6.5,scissors:1.75,paper:1.75});break;
     case 'stubborn':p=!myLast?'rock':iLost?rnd(R.filter(x=>x!==myLast)):myLast;break;
-    case 'ambush':p=last&&last2&&last.h[1]==='paper'&&last2.h[1]==='paper'?'scissors':wpick({paper:3,rock:1,scissors:1});break;
+    case 'dodge':p=last&&last2&&last.h[1]==='paper'&&last2.h[1]==='paper'?'scissors':wpick({paper:3,rock:1,scissors:1});break;
     case 'fighter':p=iWon&&myLast?myLast:wpick({scissors:3,rock:1,paper:1});break;
     case 'cycle':p=myLast?NEXT[myLast]:rnd(R);break;
-    case 'larva':p=me.hand==='paper'?wpick({paper:3,rock:1,scissors:1}):wpick({scissors:3,rock:2});break;
+    case 'larva':p=wpick({scissors:3,rock:2});break;
     case 'dash':p=myLast==='paper'&&iWon?'paper':wpick({paper:5.5,rock:2.25,scissors:2.25});break;
     case 'fickle':p=rnd(R.filter(x=>x!==myLast));break;
     case 'mimic':p=yourLast&&Math.random()<.65?yourLast:rnd(R);break;
@@ -2596,8 +2584,7 @@ function aiPick(){
     default:p=rnd(R);
   }
   if(type!=='random'&&Math.random()>([0,.85,.8,.75][me.ins.rarity]||.8))p=rnd(R);
-  if(type==='larva'&&me.hand!=='paper'&&p==='paper')p=rnd(['rock','scissors']);
-  if(me.st.noPaper&&p==='paper')p=rnd(['rock','scissors']);
+  if(type==='larva'&&p==='paper')p=rnd(['rock','scissors']);
   return p;
 }
 function viewOver(){
@@ -2672,161 +2659,58 @@ function handIcon(key,size,color='currentColor',x=0,y=0,cut='var(--cut,white)'){
  return `<svg aria-hidden="true" x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 100 100" fill="${color}"><path d="${body}"/><path d="${folds}" fill="none" stroke="${cut}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`
 }
 
-// A 標雙人紙本裁判。每次結算建立一份新記錄，方便上一步、重播和測試。
+// 紙本與線上共用規則。每次結算都建立新記錄，方便重播或回到上一步。
 function startMatch(a,b){
-  const players=[a,b].map(c=>({
-    no:c.no,hp:5,hand:c.hand,used:false,shell:0,speed:0,hide:false,poison:false
-  }));
+  const players=[a,b].map(c=>({no:c.no,hp:5,hand:c.hand,used:false}));
   return {round:1,players,result:null,log:[]};
 }
 
-function playRound(match,picks,skills){
-  return resolveDuelRound(match,picks,skills,false);
+// 預覽只標記這場的使用次數。直到雙方出拳，愛心與拿手拳都不會變。
+function announcedSkills(match,skills){
+  if(match.result!==null)throw Error('這場已經結束了。');
+  const players=match.players.map((p,i)=>{
+    if(p.used&&skills[i])throw Error('玩家 '+(i+1)+'已用過加油拳。');
+    return {...p,used:p.used||!!skills[i]};
+  });
+  return {players,log:[],skip:false,result:null,tieWinner:null};
 }
 
 function canSkipPicks(match,skills){
-  return resolveDuelRound(match,null,skills,true);
+  return announcedSkills(match,skills).skip;
 }
 
-// Preview both declarations together without consuming either choice twice.
-function announcedSkills(match,skills){
-  return resolveDuelRound(match,null,skills,'preview');
+// 加油拳只看這拳的宣告，不能沿用上一拳的效果，也不和拿手拳疊加。
+function winningPower(player,hand,boost){
+  return boost||hand===player.hand?2:1;
 }
 
-function breakTie(players,activated){
-  const fast=players.map(p=>p.speed>0);
-  const hug=activated.map(k=>k==='hug');
-  if(fast[0]!==fast[1])return {winner:fast.indexOf(true),why:'高速飛行破平手'};
-  if(hug[0]!==hug[1])return {winner:hug.indexOf(true),why:'長臂抱擊破平手'};
-  return {winner:null,why:''};
-}
-
-// Try the weaker hand, never the opponent's secret choice. A tie can win only through a skill.
+// 只預測這個手勢猜贏時的攻擊力，無須知道對手準備出什麼。
 function handForecast(match,skills,preview,i,h){
-  const other=1-i,p=preview.players[other];
-  const clamped=j=>skills[1-j]&&CARDS.find(c=>c.no===preview.players[1-j].no).ability.key==='pinch';
-  if(h==='paper'&&clamped(i))return {blocked:true};
-  const prey={rock:'scissors',scissors:'paper',paper:'rock'}[h];
-  const tieOnly=prey==='paper'&&clamped(other);
-  if(tieOnly&&preview.tieWinner!==i)return {noTarget:true};
-  const reply=tieOnly?h:prey;
-  const after=playRound(match,i?[reply,h]:[h,reply],skills);
-  return {damage:p.hp-after.players[other].hp,power:after.power,result:after.result,hidden:p.hide};
+  const power=winningPower(match.players[i],h,skills[i]);
+  const hp=preview.players[1-i].hp;
+  return {power,damage:Math.min(hp,power),result:hp<=power?i:null};
 }
 
-function resolveDuelRound(match,picks,skills,checkOnly){
-  if(match.result!==null)throw Error('這場已經結束了。');
-  const players=match.players.map(p=>({...p}));
-  const cards=players.map(p=>CARDS.find(c=>c.no===p.no));
-  const log=[];
+function playRound(match,picks,skills){
+  const {players,log}=announcedSkills(match,skills);
   const handNames={rock:'石頭',scissors:'剪刀',paper:'布'};
   const beats={rock:'scissors',scissors:'paper',paper:'rock'};
-  const label=i=>cards[0].no===cards[1].no?'玩家 '+(i+1):cards[i].name;
-  const activated=cards.map((card,i)=>{
-    if(!skills[i])return null;
-    if(players[i].used)throw Error(label(i)+'已用過能力。');
-    players[i].used=true;
-    return card.ability.key==='fake'?card.art:card.ability.key;
-  });
-  const skip=activated.some(key=>key==='pupa'||key==='pillbug');
-  function heal(i,n){
-    const gain=Math.min(n,5-players[i].hp);
-    players[i].hp+=gain;
-    log.push(label(i)+(gain?'回復 '+gain+' 血。':'已經滿血。'));
+  for(let i=0;i<2;i++){
+    if(!Object.hasOwn(handNames,picks?.[i]))throw Error('請選擇玩家 '+(i+1)+' 的出拳。');
   }
-  function hurt(i,n){
-    const loss=Math.min(players[i].hp,n);
-    players[i].hp-=loss;
-    return loss;
-  }
-  function finished(){
-    return players[0].hp===0?(players[1].hp===0?'draw':1):players[1].hp===0?0:null;
-  }
-  // Power describes the winning hand after defenses, even when only one star remains.
-  // Direct skill hits, poison and healing are separate effects.
-  let power=0;
-  const snapshot=()=>({round:match.round+1,players,result:finished(),log,power});
-
-  // 先回復，蜜蜂自扣至少留一血。雙方的直接攻擊同時計入，不觸發猜拳防禦。
-  activated.forEach((key,i)=>{
-    const p=players[i];
-    switch(key){
-      case 'heal2': case 'pillbug': heal(i,2);break;
-      case 'heal3': heal(i,3);break;
-      case 'shell': p.shell=3;break;
-      case 'speed': p.speed=2;break;
-      case 'hide': p.hide=true;break;
-      case 'poison': p.poison=true;break;
-      case 'sting':{
-        const cost=hurt(i,Math.min(2,p.hp-1));
-        log.push(label(i)+(cost?'自扣 '+cost+' 血。':'保留最後 1 血。'));
-        break;
-      }
-    }
-  });
-  activated.forEach((key,i)=>{
-    const damage=key==='sting'?3:key==='spider'?4:0;
-    if(damage)log.push(cards[i].ability.name+'讓'+label(1-i)+'扣 '+hurt(1-i,damage)+' 血。');
-  });
-  if(checkOnly==='preview')return {players,log,skip:skip||finished()!==null,result:finished(),tieWinner:breakTie(players,activated).winner};
-  if(checkOnly)return skip||finished()!==null;
-  if(finished()!==null)return snapshot();
-
-  if(skip){
-    log.push('這一拳跳過猜拳。');
-    activated.forEach((key,i)=>{
-      if(key==='pupa'){
-        players[i].hand='paper';
-        log.push(label(i)+'羽化，拿手拳改成布。');
-        heal(i,3);
-      }
-    });
+  let power=0,result=null;
+  if(picks[0]===picks[1]){
+    log.push('平手，這拳不攻擊。');
   }else{
-    for(let i=0;i<2;i++){
-      const pick=picks[i];
-      if(!Object.hasOwn(handNames,pick))throw Error('請選擇'+label(i)+'的出拳。');
-      if(activated[1-i]==='pinch'&&pick==='paper')throw Error(label(i)+'被夾住，這一拳不能出布。');
-    }
-    let winner=null,why='';
-    if(picks[0]!==picks[1]){
-      winner=beats[picks[0]]===picks[1]?0:1;
-      why=handNames[picks[winner]]+'贏'+handNames[picks[1-winner]];
-    }else{
-      ({winner,why}=breakTie(players,activated));
-    }
-    if(winner===null){
-      log.push('平手，雙方不扣血。');
-    }else{
-      const loser=1-winner,attacker=players[winner],defender=players[loser];
-      const move=activated[winner],fav=picks[winner]===attacker.hand;
-      let damage=fav?2:1;
-      if(move==='hug')damage=3;
-      if(move==='ambush')damage+=2;
-      if(move==='dung')damage++;
-      if(fav&&move!=='hug')why+='，拿手拳';
-      if(move==='ambush'||move==='dung'||(move==='hug'&&picks[0]!==picks[1]))why+='＋'+cards[winner].ability.name;
-      if(defender.hide){
-        defender.hide=false;
-        log.push(why+'，'+label(loser)+'擬態躲過了。');
-      }else{
-        if(damage>1&&(defender.shell||activated[loser]==='dung')){
-          damage=1;
-          why+='，'+(defender.shell?'硬殼':'糞球')+'減傷';
-        }
-        power=damage;
-        log.push(why+'，'+label(loser)+'扣 '+hurt(loser,damage)+' 血。');
-        if(defender.poison){
-          defender.poison=false;
-          log.push('警戒毒讓'+label(winner)+'也扣 '+hurt(winner,2)+' 血。');
-        }
-      }
-    }
+    const winner=beats[picks[0]]===picks[1]?0:1,loser=1-winner;
+    const hand=picks[winner],attacker=players[winner],defender=players[loser];
+    power=winningPower(attacker,hand,skills[winner]);
+    defender.hp=Math.max(0,defender.hp-power);
+    if(!defender.hp)result=winner;
+    const move=skills[winner]?'，加油拳':hand===attacker.hand?'，拿手拳':'';
+    log.push(handNames[hand]+'贏'+handNames[picks[loser]]+move+'，攻擊力 '+power+'。');
   }
-  for(const p of players){
-    if(p.speed)p.speed--;
-    if(p.shell)p.shell--;
-  }
-  return snapshot();
+  return {round:match.round+1,players,result,log,power};
 }
 
 // Shared classroom rules. A round always uses its initial state until the reveal.
@@ -2834,7 +2718,7 @@ const CARDS=INSECTS;
 let B=null;
 const fist=(key,size=32)=>handIcon(key,size);
 const modeName=r=>r==='standard'?'標準':'入門';
-function artKey(f){return f.evolved?'xuthus':f.ins.art}
+function artKey(f){return f.ins.art}
 function clearMatch(){
  if(B)clearTimeout(B.timer);
  B=null;
@@ -2849,17 +2733,15 @@ function startDuel(a,b,na,nb){
 }
 function startGame(kind,codes,labels){
  clearMatch();
- const sides=codes.map((code,i)=>({code,ins:BY[code],name:BY[code].name,label:labels[i],hand:BY[code].hand,st:{}}));
+ const sides=codes.map((code,i)=>({code,ins:BY[code],name:BY[code].name,label:labels[i],hand:BY[code].hand}));
  B={mode:kind,setup:[...codes,...labels],sides,rule:S.rule,hist:[],match:startMatch(...sides.map(s=>s.ins))};
  beginRound();
  if(location.hash!=='#battle')location.hash='#battle';
  else render();
 }
 function computerSkill(){
- const p=B.match.players[1],k=B.sides[1].ins.ability.key;
+ const p=B.match.players[1];
  if(p.used||B.rule==='intro')return false;
- if(k==='heal2'||k==='heal3'||k==='pupa')return p.hp<=3;
- if(k==='sting')return B.match.players[0].hp<=3||p.hp<=2;
  return p.hp<=2||Math.random()<(B.round===1?.22:.46);
 }
 function beginRound(){
@@ -2887,32 +2769,22 @@ function decideSkill(use){
 }
 function publishCalls(){
  B.preview=announcedSkills(B.match,B.calls);
- if(B.preview.skip&&Arcade.media.matches){settleRound();return}
  B.phase='announce';
- if(B.preview.skip){
-  const game=B;
-  B.timer=setTimeout(()=>{
-   if(B===game&&B.phase==='announce'&&B.preview?.skip&&VIEW==='battle'){settleRound();render()}
-  },Moves.castDuration(B)*1000+110);
- }
 }
-function forbidPaper(i){return B.calls[1-i]&&B.sides[1-i].ins.ability.key==='pinch'}
 function prepareThrows(){
  if(!B.preview)B.preview=announcedSkills(B.match,B.calls);
  if(B.mode==='wild'){
-  B.sides[1].st.noPaper=forbidPaper(1);
   // Commit the computer hand before the control for the player's hand appears.
   B.picks[1]=aiPick();
  }
  passTo(0,'pick');
 }
 function choose(h){
- if(!B||B.phase!=='pick'||!Object.hasOwn(HAND,h)||(h==='paper'&&forbidPaper(B.turn)))return;
+ if(!B||B.phase!=='pick'||!Object.hasOwn(HAND,h))return;
  B.picks[B.turn]=h;
  if(B.mode==='duel'&&B.turn===0){passTo(1,'pick');render();return}
  const [left,right]=B.picks;
- B.striker=left===right?(B.preview.tieWinner??-1):BEATS[left]===right?0:1;
- B.evaded=B.striker!==-1&&B.preview.players[1-B.striker].hide;
+ B.striker=left===right?-1:BEATS[left]===right?0:1;
  B.phase='reveal';render();
  const round=B;
  B.timer=setTimeout(()=>{
@@ -2922,77 +2794,52 @@ function choose(h){
 }
 function settleRound(){
  const prev=B.match,m=playRound(prev,B.picks,B.calls);
- const hp=(B.preview||prev).players;
- const hit=m.players.map((p,i)=>p.hp<hp[i].hp);
- const w=hit[0]===hit[1]?-1:hit[0]?1:0;
- if(B.picks.every(Boolean))B.hist.push({h:B.picks.slice(),w,hit});
- B.summary={diff:m.players.map((p,i)=>p.hp-prev.players[i].hp),log:m.log};
+ const diff=m.players.map((p,i)=>p.hp-prev.players[i].hp);
+ B.hist.push({h:B.picks.slice(),w:B.striker,hit:diff.map(d=>d<0)});
+ B.summary={diff,log:m.log};
  B.preview=null;B.match=m;
- m.players.forEach((p,i)=>{
-   const f=B.sides[i];f.hand=p.hand;
-   if(f.ins.art==='larva'&&p.hand==='paper'){f.evolved=true;f.name='柑橘鳳蝶'}
- });
  B.phase=m.result===null?'result':'over';
- if(B.phase==='over'){
-  B.winner=m.result==='draw'?-1:m.result;
- }
+ if(B.phase==='over')B.winner=m.result;
 }
 function nextStep(){
  if(!B)return;
  if(B.phase==='cover')B.phase=B.afterCover;
- else if(B.phase==='announce'){
-   if(B.preview.skip){clearTimeout(B.timer);settleRound()}
-   else prepareThrows();
- }
+ else if(B.phase==='announce')prepareThrows();
  else if(B.phase==='result')beginRound();
  else return;
  render();
 }
 function lifeStar(lost=false,extra=''){
- return `<svg viewBox="0 0 40 40" aria-hidden="true" class="life-star${lost?' lost':''}${extra?' '+extra:''}"><path d="M20 2 25.8 13.6 38.5 15.5 29.2 24.6 31.4 37.4 20 31.4 8.6 37.4 10.8 24.6 1.5 15.5 14.2 13.6Z"/><path class="star-glint" d="M9 17.5 16.5 16.3 20 9" fill="none" stroke="#fff8d4" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+ return `<svg viewBox="0 0 40 40" aria-hidden="true" class="life-star${lost?' lost':''}${extra?' '+extra:''}"><path d="M20 36C17 33 2 23 2 13C2 3 14 0 20 9C26 0 38 3 38 13C38 23 23 33 20 36Z"/><path class="star-glint" d="M8 14Q8 9 13 9" fill="none" stroke="#fff8d4" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 }
 function life(n,previous=n){
- return `<div class="life" role="img" aria-label="還有 ${n} 顆星">${Array.from({length:5},(_,i)=>lifeStar(i>=n,i>=n&&i<previous?'just-lost':i<n&&i>=previous?'just-gained':'')).join('')}<b>${n}</b></div>`;
+ return `<div class="life" role="img" aria-label="還有 ${n} 顆愛心">${Array.from({length:5},(_,i)=>lifeStar(i>=n,i>=n&&i<previous?'just-lost':i<n&&i>=previous?'just-gained':'')).join('')}<b>${n}</b></div>`;
 }
 function powerText(n){return '攻擊力 '+n}
 function effectLabels(p,i){
- const tags=[];
- if(p.shell)tags.push('硬殼剩 '+p.shell+' 拳');
- if(p.speed)tags.push('高速剩 '+p.speed+' 拳');
- if(p.hide)tags.push('擬態中');
- if(p.poison)tags.push('警戒毒待命');
- if(B.preview&&forbidPaper(i))tags.push('不能出布');
- if(B.preview&&B.calls[i]&&!tags.length)tags.push('本拳發動');
- return tags.join(' · ')||(p.used?'已用過':'可使用');
+ return B.preview&&B.calls[i]?'發動中':p.used?'已用過':'可使用';
 }
 function displayLabel(i){
  if(B.mode==='wild')return i?'野生的'+B.sides[i].name:'你';
  return esc(B.sides[i].label)+(B.sides[0].label===B.sides[1].label?'（玩家 '+(i+1)+'）':'');
 }
 function lockedDecisions(){
- return B.calls.map((v,i)=>!v?'':`<div><b>${displayLabel(i)}使出「${B.sides[i].ins.ability.name}」</b>　${SkillCoach.description(B.sides[i].ins.ability)}</div>`).join('');
+ if(B.calls.every(Boolean))return '兩人都用加油拳！';
+ const i=B.calls[0]?0:1;
+ return displayLabel(i)+'使出「'+B.sides[i].ins.ability.name+'」';
 }
 function outcome(){
- return `<div class="report" role="status">${B.calls.some(Boolean)?`<small>${B.calls.map((v,i)=>v?displayLabel(i)+'使出'+B.sides[i].ins.ability.name:'').filter(Boolean).join('　·　')}</small>`:''}
- ${B.summary.log.map(line=>`<div>${esc(SkillCoach.logText(line,B.match.power))}</div>`).join('')}</div>`;
+ return `<div class="report" role="status">${B.calls.some(Boolean)?`<small>${lockedDecisions()}</small>`:''}
+ ${B.summary.log.map(line=>`<div>${esc(line)}</div>`).join('')}</div>`;
 }
 // Only simulate publicly possible responses. Neither the AI hand nor a locked player hand is inspected.
 function handHint(i,h){
- const f=handForecast(B.match,B.calls,B.preview,i,h);
- if(f.blocked)return '不能出';
- if(f.noTarget)return '對手不能出布';
- if(f.hidden)return '擬態擋下';
- return powerText(f.power);
+ return powerText(handForecast(B.match,B.calls,B.preview,i,h).power);
 }
 function pickHint(i){
- const other=B.preview.players[1-i];
- if(B.rule==='intro'&&!B.hist.length)return '每人 5 顆星，猜拳贏了才能攻擊。';
- const notes=[];
- if(B.preview.tieWinner!==null)notes.push(B.preview.tieWinner===i?'你平手也贏':'平手算對手贏');
- if(other.shell)notes.push('硬殼把攻擊力變成 1');
- if(other.poison)notes.push('打中對手會被反擊，威力 2');
- if(other.hide)notes.push('先打中一次，才能解除擬態');
- return notes.length?notes.join('。')+'。':'猜拳贏了才能攻擊。平手再猜。';
+ if(B.calls[i])return SkillCoach.description(B.sides[i].ins.ability);
+ if(B.rule==='intro'&&!B.hist.length)return '每人 5 顆愛心，猜拳贏了才能攻擊。';
+ return '猜拳贏了才能攻擊。平手再猜。';
 }
 function pastHands(i){
  if(!B.hist.length)return '';
@@ -3002,16 +2849,15 @@ function pastHands(i){
 function controls(){
  const i=B.turn,f=B.sides[i],a=f.ins.ability,who=B.mode==='duel'?displayLabel(i)+'，':'';
  switch(B.phase){
- case 'cover':return `<div class="turn-screen"><b>請交給 ${displayLabel(i)}</b><span>${displayLabel(1-i)} 先轉身，等一下再一起揭曉。</span><button class="btn primary" data-act="next">我準備好了，${B.afterCover==='skills'?'選技能':'選拳'}</button></div>`;
+ case 'cover':return `<div class="turn-screen"><b>請交給 ${displayLabel(i)}</b><span>${displayLabel(1-i)} 先轉身，等一下再一起揭曉。</span><button class="btn primary" data-act="next">我準備好了，${B.afterCover==='skills'?'選用或留':'選拳'}</button></div>`;
  case 'skills':return `<div class="choice"><h2>${who}這拳要用「${a.name}」嗎？</h2><p>${SkillCoach.description(a)}</p>
- <div class="actions"><button class="btn" data-act="hold">先留著</button><button class="btn primary" data-act="use-skill">這拳用${a.name}</button></div>
+ <div class="actions"><button class="btn" data-act="hold">先留著</button><button class="btn primary" data-act="use-skill">用${a.name}</button></div>
  <small>每場只能用一次，猜輸或平手也會用掉。</small></div>`;
- case 'announce':return `<div class="choice"><h2>一起看技能</h2>${lockedDecisions()}${B.preview.log.map(x=>`<div>${esc(SkillCoach.logText(x))}</div>`).join('')}<div class="actions"><button class="btn primary" data-act="next">${B.preview.skip?'看結果':'開始出拳'}</button></div></div>`;
+ case 'announce':return `<div class="choice"><h2>${lockedDecisions()}</h2><p>${SkillCoach.announce(B)}</p><div class="actions"><button class="btn primary" data-act="next">開始出拳</button></div></div>`;
  case 'pick':return `<div class="choice"><h2>${who}你要出哪一拳？</h2>
- ${forbidPaper(i)?'<span class="stop">被鍬形蟲夾住了，這拳不能出布。</span>':''}
  <div class="throws-new">${Object.keys(HAND).map(k=>{
- const best=k===f.hand,off=forbidPaper(i)&&k==='paper';
- return `<button class="btn h-${k} ${best?'boost':''}" data-act="hand" data-h="${k}" ${off?'disabled':''}>${fist(k,50)}<b>${HAND[k].n}</b><small>${off?'不能出':handHint(i,k)}</small></button>`;
+ const best=k===f.hand;
+ return `<button class="btn h-${k} ${best?'boost':''}" data-act="hand" data-h="${k}">${fist(k,50)}<b>${HAND[k].n}</b><small>${handHint(i,k)}</small></button>`;
  }).join('')}</div>
  <small>${pickHint(i)}</small>${pastHands(i)}</div>`;
  case 'reveal':return `<div class="turn-screen"><b>${B.striker<0?'兩人出了一樣的拳！':displayLabel(B.striker)+'使出「'+Moves.roster[artKey(B.sides[B.striker])][0]+'」'}</b><button data-act="fast" class="fast">略過動畫  »</button></div>`;
@@ -3053,7 +2899,7 @@ function levelPicker(){
  return `<div class="rule-pick" role="group" aria-label="選擇玩法">
  ${['intro','standard'].map((k,i)=>`<button data-act="switchRule" data-mode="${k}" aria-pressed="${S.rule===k}">
   <i aria-hidden="true">${i?'⚡':fist('rock',31)}</i>
-  <span><b>${modeName(k)}版</b><small>${i?'加技能':'學猜拳'}</small></span>
+  <span><b>${modeName(k)}版</b><small>${i?'加油拳':'學猜拳'}</small></span>
   <em aria-hidden="true">${S.rule===k?'✓':''}</em></button>`).join('')}</div>`;
 }
 function lessonButton(mode=S.rule){
@@ -3090,24 +2936,21 @@ function winningHands(){
  return `<div class="win-row">${wins.map(([a,b])=>`<div><span class="h-${a}">${fist(a,32)}</span>贏<span class="h-${b}">${fist(b,28)}</span><small>${HAND[a].n}贏${HAND[b].n}</small></div>`).join('')}</div>
  `;
 }
-function baseRules(rule='intro'){
- return `${winningHands()}<ol><li>每人有 5 顆星。兩邊都選好拳，才一起亮拳。猜贏的人可以攻擊。</li>
+function baseRules(){
+ return `${winningHands()}<ol><li>每人有 5 顆愛心。兩邊都選好拳，才一起亮拳。猜贏的人可以攻擊。</li>
  <li>一般拳攻擊力 1。每隻昆蟲都有最擅長的<b>拿手拳</b>，攻擊力 2。看卡片正面或畫面上的金框。</li>
- <li>攻擊力 1 會讓對手一顆星變暗，攻擊力 2 會讓兩顆星變暗。</li>
- <li>${rule==='intro'?'平手時雙方都不攻擊。':'平手先看技能效果。'}星星先用完就輸了，同時用完就是平手。</li></ol>`;
+ <li>攻擊力 1，對手有 1 顆愛心變暗。攻擊力 2，就有 2 顆愛心變暗。</li>
+ <li>平手就再猜，雙方都不攻擊。對手的愛心用完，你就贏！</li></ol>`;
 }
 function skillRules(){
- return `<ol><li><b>先選技能，再出拳。</b>從第一拳就能用，每人每場限一次。猜輸或平手也會用掉。想保留就選「先留著」。</li>
- <li>兩人分別決定，一起揭曉。先補星星，最多 5 顆，再一起算立即攻擊。有人歸零就結束，否則依技能效果猜拳。</li>
- <li>最後一起看結果。螳螂用「埋伏」出剪刀贏了，攻擊力從 2 變成 4。碰上「硬殼」，這拳的攻擊力就只有 1。</li></ol>
- <details><summary>兩個技能遇上了，怎麼算？</summary>
- <p>蜜蜂螫刺的自扣至少留 1 顆星，仍會受到另一方的攻擊。化蛹或捲成球跳過本拳，化蛹到拳末才回復。跳過和平手也消耗一拳。</p>
- <p>平手先看高速飛行，再看長臂抱擊。只有一方有效才破平手。長臂抱擊命中攻擊力為 3。先算加成，再看擬態、減傷、警戒毒。防禦只擋猜拳傷害。</p></details>`;
+ return `<ol><li>每隻昆蟲都能用<b>加油拳</b>，每人每局一次。出拳前選「用加油拳」或「先留著」。</li>
+ <li>用了加油拳，這拳猜贏就是攻擊力 2。拿手拳贏也只算 2。</li>
+ <li>猜輸或平手也會用掉。下一拳回到原來的攻擊力。</li></ol>`;
 }
 function ruleBook(){
  return `<article class="rules book"><h1>遊戲規則</h1>
  <section><h2>入門版　學會拿手拳</h2>${baseRules()}<div class="no-print">${lessonButton('intro')}</div></section>
- <section><h2>標準版　每人每場一次技能</h2>${skillRules()}<div class="no-print">${lessonButton('standard')}</div></section>
+ <section><h2>標準版　加油拳</h2>${skillRules()}<div class="no-print">${lessonButton('standard')}</div></section>
  <section><h2>線上挑戰</h2>
  <p>打完野外對戰，可以玩「觀察挑戰」。也能在百科點一隻，看卡上的問題、猜一猜。</p>
  <a class="btn no-print" href="#dex">昆蟲百科</a></section>
@@ -3127,12 +2970,11 @@ const BugLesson=(()=>{
   }
   function startTurn(){
     const standard=mode==='standard';
-    turn={n:game.round,shield:standard&&!game.players[1].used&&Math.random()<.25};
+    turn={n:game.round,rivalBoost:standard&&!game.players[1].used&&Math.random()<.25};
     if(!standard||game.players[0].used)prepare(false);
   }
-  function prepare(ambush){
-    turn.calls=[ambush,turn.shield];
-    turn.shell=announcedSkills(game,turn.calls).players[1].shell;
+  function prepare(boost){
+    turn.calls=[boost,turn.rivalBoost];
     // Draw exactly once before enabling the player's three buttons. Never redraw on render.
     turn.hidden=rnd(hands);
   }
@@ -3156,17 +2998,17 @@ const BugLesson=(()=>{
     render();
   }
   function feedback(){
-    if(!turn.calls)return ['要用埋伏嗎？','猜贏，攻擊力再加 2。每場只能用一次。'];
+    if(!turn.calls)return ['要用加油拳嗎？','每人每局一次。這拳猜贏，攻擊力 2。'];
     if(!turn.result){
-      if(turn.shell)return ['硬殼保護牠！','有硬殼，攻擊力最多 1。'];
-      if(turn.calls[0])return ['埋伏發動！','選一拳，一起亮拳。'];
+      if(turn.calls[0])return [turn.calls[1]?'雙方都用了加油拳！':'加油拳發動！','這拳猜贏，攻擊力 2。'];
+      if(turn.calls[1])return ['對手用了加油拳！','對手這拳猜贏，攻擊力 2。'];
       return [turn.n===1?'點一種拳！':'再猜一次！','兩邊選好才亮拳。'];
     }
-    const {picks,loss}=turn.result;
-    if(!loss[0]&&!loss[1])return ['你們平手了！',turn.calls[0]?'埋伏已用掉。':'兩邊的星星都不變。'];
+    const {loss}=turn.result;
+    if(!loss[0]&&!loss[1])return ['你們平手了！',turn.calls[0]?'加油拳用掉了。':'兩邊的愛心都不變。'];
     const i=loss[1]>0?0:1,win=i===0;
     const power=game.power??loss[1-i];
-    return [win?'你贏了這一拳！':'對手贏了這一拳！',(win?'你':'對手')+'的攻擊力是 '+power+'。'+(win?'對手':'你')+'還有 '+game.players[1-i].hp+' 顆星。'];
+    return [win?'你贏了這一拳！':'對手贏了這一拳！',(win?'你':'對手')+'的攻擊力是 '+power+'。'+(win?'對手':'你')+'還有 '+game.players[1-i].hp+' 顆愛心。'];
   }
   function snapshot(){return {mode,game,turn,origin:lessonOrigin}}
   function resume(s){
@@ -3178,15 +3020,18 @@ const BugLesson=(()=>{
     return `<button type="button" class="lr-action ${cls}" data-lesson="${key}">${text}</button>`;
   }
   function actions(){
-    if(done())return button('play',mode==='standard'?'去玩標準版':'去玩入門版','lr-go')+(mode==='standard'?'':button('standard','學用技能'));
+    if(done())return button('play',mode==='standard'?'去玩標準版':'去玩入門版','lr-go')+(mode==='standard'?'':button('standard','學用加油拳'));
     if(turn.result)return button('next','下一拳','lr-go');
-    if(!turn.calls)return button('use','用埋伏','lr-skill')+button('save',turn.n===1?'先留著':'這拳不用');
-    return BugDrill.picks('lesson','',turn.calls[0]?2:0,turn.shell);
+    if(!turn.calls)return button('use','用加油拳','lr-skill')+button('save',turn.n===1?'先留著':'這拳不用');
+    return BugDrill.picks('lesson','',turn.calls[0]);
   }
   function view(){
     const standard=mode==='standard',picks=turn.result?.picks;
     const [title,hint]=feedback();
-    const tip=done()?'對手先沒星星，你就贏！':!turn.calls?'不用就先留著。':turn.calls[0]?'猜輸或平手，技能也會用掉。':turn.shell?'有硬殼，攻擊力最多 1。':turn.n===1?'每人有 5 顆星。':'一般拳攻擊力 1，拿手拳攻擊力 2。';
+    const tip=done()?'對手的愛心用完，你就贏！'
+     :!turn.calls?'猜輸或平手也會用掉。'
+     :turn.calls[0]?(turn.result?'下一拳回到原來的攻擊力。':'拿手拳猜贏也只算 2。')
+     :turn.n===1&&!turn.result?'每人有 5 顆愛心。':'一般拳攻擊力 1，拿手拳攻擊力 2。';
     const hp=game.players.map(p=>p.hp),loss=turn.result?.loss;
     const board=BugDrill.arena({right:foe.code,hp,before:loss&&hp.map((v,i)=>v+loss[i]),picks,waiting:turn.calls?'已選好':'準備中',power:picks?(game.power??Math.max(...loss)):0,hitter:!picks?null:loss[0]?1:loss[1]?0:-1});
     return `<section class="learn" data-lesson-mode="${mode}" aria-label="跟小瓢練習">
@@ -6269,16 +6114,6 @@ function makeGuest(T,key){
    buf.needsUpdate=true;shell.computeVertexNormals();
   }
   bend(0);
-  // Two little facets of health rise from the shell.
-  const shape=new T.Shape();
-  shape.moveTo(0,-.86);shape.bezierCurveTo(-.16,-.63,-1,-.19,-.88,.37);
-  shape.bezierCurveTo(-.81,.84,-.198,.96,0,.47);shape.bezierCurveTo(.198,.96,.81,.84,.88,.37);
-  shape.bezierCurveTo(1,-.19,.16,-.63,0,-.86);shape.closePath();
-  const heartGeo=new T.ExtrudeGeometry(shape,{depth:.24,bevelThickness:.08,bevelSize:.068,bevelSegments:2,curveSegments:7});
-  const hearts=sides.map(s=>{
-   const heart=attach(root,new T.Mesh(heartGeo,new T.MeshPhongMaterial({color:0xff2972,emissive:0xa40c3c,specular:0xffc8e6,shininess:30})));
-   sparkle(heart,-.49,.39,.33,0xffffff,1.75);return {heart,s}
-  });
   const motes=Array.from({length:14},(_,i)=>sparkle(root,0,0,0,i%2?0x96ffff:0xffec69,1));
   const waves=Array.from({length:3},(_,i)=>{
    const ring=attach(root,new T.Mesh(new T.TorusGeometry(1,.022,6,50),bright(i===1?0xffc932:0x82ffe5,true)));
@@ -6346,12 +6181,12 @@ function makeGuest(T,key){
    sprout.o.rotation.z=.89*shy+.17*rise*Math.sin(11*loss);
    bloom.o.rotation.set(.36*shy,-.12,.64*rise-1.03*shy);
    bloom.o.scale.set(.323+.677*flower,.61+.39*flower,.66+.34*flower);
-   const roll=pulse(a,.43,.81,1.64,2.17),heal=pulse(c,.034,.487,1.219,1.74),k=Math.max(roll,heal,ball),out=1-k;
+   const roll=pulse(a,.43,.81,1.64,2.17),curl=pulse(c,.034,.487,1.219,1.74),k=Math.max(roll,curl,ball),out=1-k;
    bend(k);core.o.visible=k>.011;core.o.scale.setScalar(k);
    torso.o.scale.set(out**.51,out**.7,out**.5);torso.o.position.y=.58*k;
    torso.o.visible=out>.02;
-   coil.position.y=.008*Math.sin(t*3)*out+.037*Math.sin(c*16)*heal+.052*greet;
-   coil.rotation.set(0,0,.006*Math.sin(t*2)*out+.071*Math.sin(c*13)*heal+.056*wave);
+   coil.position.y=.008*Math.sin(t*3)*out+.037*Math.sin(c*16)*curl+.052*greet;
+   coil.rotation.set(0,0,.006*Math.sin(t*2)*out+.071*Math.sin(c*13)*curl+.056*wave);
    head.o.rotation.x=.068*Math.sin(t*2.1)+k*.89+.13*h-.22*greet-.05*wave;
    head.o.rotation.y=.13*Math.sin(t*1.6)*out+.184*wave;
    head.o.rotation.z=-.146*wave;
@@ -6383,12 +6218,6 @@ function makeGuest(T,key){
     leaf.rotation.set(.36*Math.sin(7*v+j),s*(v*5+j),s*(3.68*v+.64*j));
     leaf.scale.setScalar((.95+.15*Math.cos(j))*Math.sqrt(flight));
    });
-   for(const {heart,s} of hearts){
-    const u=clamp((c-(s<0?.337:.49))/1.22),swell=pulse(u,0,.33,.74,1);
-    heart.visible=swell>0;
-    heart.scale.setScalar(.312*swell);heart.position.set(s*(.49+.35*Math.sin(pi*u)),.82+1.78*u,.28+Math.sin(3*u)*.26);
-    heart.rotation.set(.21*Math.sin(c*4+s),.53*Math.sin(5*u+s),-s*.13);
-   }
    motes.forEach((star,i)=>{
     const u=clamp((c-.25-.327*(i%4)/4)/1.23),amp=Math.sin(pi*u),ang=tau*i/14+c*2;
     star.visible=c>.25&&u>0&&u<1;star.scale.setScalar((.52+.43*Math.sin(c*16+i))*amp);
@@ -6746,6 +6575,7 @@ const Moves=(()=>{
      case 'danaus':p.y=.16*a;p.rz=.14*Math.sin(u*5)*a;break;
      case 'maraho':p.y=.27*a;p.ry=2*pi*step((u-.25)/1.28);break;
      case 'stick':p.ry=-.4*a;break;
+     case 'larva':p.y=.28*pulse(u,.46,.94,1.04,1.46);p.rx=.17*b-.23*a;break;
      case 'longarm':p.rx=-.23*b;break;
      case 'spider':p.z=.19*Math.sin(u*18)*a;break;
     }
@@ -6813,8 +6643,6 @@ const Moves=(()=>{
        p.y=.78*arc((t-1.08)/.78);break;
     }
   }else{
-    if(s.evaded){p.x=-1.65*thrust;p.y=.48*thrust;p.rz=-.47*thrust;return p}
-    const damp=s.shell?.6:1;
     p.hit=kick;p.z=-.63*kick;p.y=.25*bounce;p.rx=-.28*kick;
     switch(key){
       case 'rhino':{
@@ -6840,7 +6668,6 @@ const Moves=(()=>{
       case 'ladybug':p.z=-.74*kick;p.ry=-.54*kick;break;
       case 'bee':p.z=-.78*kick;p.rx=-.33*kick;break;
     }
-    if(s.shell&&key!=='longarm'){p.y*=damp;p.rx*=damp;p.z*=damp}
   }
   return p;
  }
@@ -6907,21 +6734,27 @@ const Summon=(()=>{
   function text(s,x,y,h,w,col){
    c.fillStyle=col;c.font='900 '+h+'px "Noto Sans TC","Microsoft JhengHei",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(Display.text(s),x,y,w);
   }
-  // Mirror the print title strip in face.js, using the card identity even after evolution.
+  // Keep the identity and starting life visible before the model appears.
   function heading(x){
    const [dark,base,accent]=palette[x.hand],cream='#fff9e9';
    box(21,20,588,102,20,dark);
    box(29,30,158,68,14,accent);box(31,32,154,64,12,base);
-   c.save();c.translate(36,34);c.scale(.61,.61);c.fillStyle=cream;
-   c.fill(new Path2D(handD[x.hand][0]));c.strokeStyle=base;c.lineWidth=5;
-   c.lineJoin=c.lineCap='round';c.stroke(new Path2D(handD[x.hand][1]));c.restore();
-   text(HAND[x.hand].n,138,64,36,79,cream);
+   if(x.fake)text(x.ability.name,108,64,35,139,cream);
+   else{
+    c.save();c.translate(36,34);c.scale(.61,.61);c.fillStyle=cream;
+    c.fill(new Path2D(handD[x.hand][0]));c.strokeStyle=base;c.lineWidth=5;
+    c.lineJoin=c.lineCap='round';c.stroke(new Path2D(handD[x.hand][1]));c.restore();
+    text(HAND[x.hand].n,138,64,36,79,cream);
+   }
    c.save();c.fillStyle=cream;c.font='900 '+(x.name.length>=6?43:51)+'px "Noto Sans TC","Microsoft JhengHei",sans-serif';
    c.textBaseline='middle';c.textAlign='left';c.fillText(Display.text(x.name),208,65,286);c.restore();
-   c.save();c.translate(505,25);c.fillStyle='#ff6e69';c.strokeStyle=cream;c.lineWidth=2.5;
-   const heart=new Path2D('M20 36C17 33 2 23 2 13A9.5 9.5 0 0 1 20 9A9.5 9.5 0 0 1 38 13C38 23 23 33 20 36Z');
-   c.fill(heart);c.stroke(heart);c.restore();
-   text('5',565,46,44,39,cream);text('★'.repeat(x.rarity),546,86,31,107,'#ffda82');
+   if(x.fake)return;
+   const heart=new Path2D('M20 36C17 33 2 23 2 13C2 3 14 0 20 9C26 0 38 3 38 13C38 23 23 33 20 36Z');
+   for(let i=0;i<5;i++){
+    c.save();c.translate(495+(i<3?i:i-2.5)*36,i<3?25:61);c.scale(.88,.88);
+    c.fillStyle='#f44257';c.strokeStyle=cream;c.lineWidth=2.5;
+    c.fill(heart);c.stroke(heart);c.restore();
+   }
   }
   function draw(x,pic){
    const tone=Moves.roster[x.art][1],night=palette[x.hand][0];
@@ -6943,7 +6776,7 @@ const Summon=(()=>{
    }
    heading(x);
    box(40,629,550,107,15,palette[x.hand][1]);
-   text(x.ability.name,315,685,61,490,'#fff9e9');
+   text(x.fake?x.ability.text:x.ability.name,315,685,x.fake?44:61,490,'#fff9e9');
    box(48,757,534,3,1,amber);text('圖鑑  '+x.no,155,805,42,209,'#fff5c8');
    text(x.fake?'冒牌卡':'國王才藝',394,805,37,186,'white');
    box(522,778,53,53,10,'#ffe084');text(x.mark,548,806,39,48,night);
@@ -6954,7 +6787,7 @@ const Summon=(()=>{
    if(k===key&&show===printed)return;
    printed=show;
    if(k!==key){
-    key=k;card=INSECTS.find(x=>x.art===(key==='xuthus'?'larva':key));
+    key=k;card=INSECTS.find(x=>x.art===key);
     if(image)image.onload=null;
     image=new Image();image.onload=()=>{if(k===key&&printed)draw(card,image)};
     image.src=getComputedStyle(document.documentElement).getPropertyValue('--face-'+card.art).trim().slice(5,-2);
@@ -7258,7 +7091,6 @@ function makeArena(T,host,forest){
  });
  const platforms=[0,1].map(i=>ring(world,i?0xff7045:0x41faff,1.57));
  const dustShock=ring(world,0xffedaf,1.32);
- const antivenom=mk(world,new T.TorusGeometry(.97,.06,6,40),flat({color:0xdf68ff,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
  const resources=(root,disposeMaps=true)=>{
   const maps=new Set();root.traverse(o=>{
    if(o.isInstancedMesh)o.dispose();
@@ -7307,6 +7139,44 @@ function makeArena(T,host,forest){
  const bits=Array.from({length:66},(_,i)=>{streaks.setColorAt(i,new T.Color([0xfffcab,0xffae31,0xfff7dd,0xffd244][i%4]));return {dir:V(rand()-.5,rand()-.36,rand()-.5).normalize(),spd:2+rand()*5,w:.6+rand()*2}});
  world.add(streaks);streaks.frustumCulled=false;
  const dummy=new T.Object3D(),yAxis=V(0,1,0);
+ // One reusable effect for all playable cards. Both calls in a round share
+ // the rig and its local clock, so a replay or a skip can't leave a buff behind.
+ const charge=new T.Group();charge.name='power-up';charge.visible=false;world.add(charge);
+ const pulseRing=ring(charge,0xffdb60,1.57);
+ const trails=[0,1,2].map(i=>{
+  const arc=mk(charge,new T.TorusGeometry(1,.021,6,40,pi*1.28),
+   flat({color:i?0xffcb48:0xffffcd,transparent:true,depthWrite:false}));
+  arc.rotation.order='YXZ';arc.rotation.x=pi/2+(i-1)*.17;
+  return arc;
+ });
+ const glints=new T.InstancedMesh(new T.OctahedronGeometry(1),
+  flat({transparent:true,depthWrite:false,blending:T.AdditiveBlending}),30);
+ glints.frustumCulled=false;charge.add(glints);
+ function powerUp(at,key,t){
+  charge.visible=true;charge.position.set(at.x,0,at.z);
+  const hue=Moves.roster[key][1],build=smooth(t/1.06),release=ease((t-1.06)/.69);
+  const alpha=smooth(t/.23)*(1-smooth((t-1.16)/.61));
+  const radius=1.86-.64*build+.84*release;
+  pulseRing.material.color.set(hue);pulseRing.material.opacity=alpha;
+  pulseRing.scale.setScalar(radius/1.57+.16);
+  trails[1].material.color.set(hue);
+  trails.forEach((arc,i)=>{
+   arc.scale.setScalar(radius+.14*i);
+   arc.position.y=.11+.12*i+(.25+.23*i)*build+(.17+.64*i)*release;
+   arc.rotation.y=i*tau/3+4.6*t+2.9*build;
+   arc.material.opacity=.92*alpha;
+  });
+  glints.material.opacity=alpha;glints.material.color.set(hue);
+  for(let i=0;i<glints.count;i++){
+   const u=(i*.618+t*.79)%1,angle=i*2.4+2.74*t;
+   const r=radius+.17*Math.sin(i*3.65)+.13;
+   const size=Math.sin(pi*u)*(.028+.012*(i%3));
+   dummy.position.set(r*Math.cos(angle),.06+(1.34+build+.67*release)*u,r*Math.sin(angle));
+   dummy.rotation.set(.29*Math.sin(angle),angle,.29*Math.cos(angle));
+   dummy.scale.set(size,size*(2.2+2.7*build),size);dummy.updateMatrix();glints.setMatrixAt(i,dummy.matrix);
+  }
+  glints.instanceMatrix.needsUpdate=true;
+ }
  function impact(at,u){
   const live=u>0&&u<1;
   hitMark.visible=glow.visible=streaks.visible=live;flare.intensity=0;
@@ -7331,7 +7201,7 @@ function makeArena(T,host,forest){
  // Rush in along two converging lanes. Keep the impact in the upper half of
  // the screen and leave the foreground clear for the title.
  function openingFrame(t,a){
-  antivenom.visible=false;impact(V(),-1);const aspect=W/H,run=smooth(a/1.04),leap=sat((a-.58)/.59);
+  impact(V(),-1);const aspect=W/H,run=smooth(a/1.04),leap=sat((a-.58)/.59);
   const rebound=smooth((a-1.04)/.56),land=sat((a-1.06)/.49);
   const shock=Math.sin(pi*land),strike=Math.sin(pi*leap);
   const gap=3.74-2.43*run+.36*rebound;
@@ -7362,11 +7232,12 @@ function makeArena(T,host,forest){
   if(presenter)presenter.drawImage(r.domElement,0,0);
  }
  function frame(s,t,age){
+  charge.visible=false;
   if(s.phase==='dawn'){openingFrame(t,age);return}
   const {focus:i,phase,attacker,mode,reduced}=s,enemy=1-i,z=i?-1:1;
   const first=mode===0,portrait=mode===3,result=phase==='finish',end=phase==='win',intro=phase==='enter',action=phase==='strike',magic=phase==='cast';
   const j=attacker===-1?0:attacker,miss=attacker===-1;
-  const a=age,move=s.keys[j],spark=action&&!miss&&!s.evaded;
+  const a=age,move=s.keys[j],spark=action&&!miss&&!s.guest;
   const mini=!!s.mini;
   const summoning=phase==='summon',hero=s.keys[1];
   const curtain=Finale.shot(s,a);
@@ -7379,17 +7250,13 @@ function makeArena(T,host,forest){
   const shake=spark&&!reduced?Math.max(fadeAt(1.06,.24),move==='mantis'?fadeAt(1.34,.21):0,lift?fadeAt(land,.23)*.8:0):0;
   const pos=[];
   const casting=magic?s.calls.findIndex((v,k)=>Moves.castAt(s,a,k)>=0):-1;
-  if(magic&&s.keys.includes('larva')){
-   const keys=s.keys.map((key,k)=>key==='larva'&&s.calls[k]&&!s.interrupt?.[k]&&
-      (s.calls.every(Boolean)?a*1.225-k*1.8:a)>=1.05?'xuthus':key);
-   if(keys.some((key,k)=>chars[k].key!==key))cast(keys);
-  }
   for(let k=0;k<2;k++){
    const forward=k?1:-1,p=chars[k].pivot;
    const showing=summoning&&k===1;
    const m=showing?Summon.pose(hero,a):end?Finale.pose(s,k,curtain):Moves.pose(s,a,k),attack=action&&j===k&&!miss;
    // Stage the two travelling attacks in depth. A pass through the opposite
    // starting circle would momentarily put each bug under the wrong name.
+   if(attack&&s.guest)m.z*=.1;
    if(attack&&move==='dragonfly'&&m.z>0)m.z*=.69;
    if(spark&&move==='longarm'){
     const turn=smooth((a-1.11)/.49)*(1-smooth((a-1.92)/.48));
@@ -7410,13 +7277,16 @@ function makeArena(T,host,forest){
    pos.push(V(m.x,m.y+1.06,forward*(-1.88+m.z)));p.visible=scale>.001;
    chars[k].tick(t,{move:m.step,attack:m.attack,hit:m.hit,power:m.power,flash:spark&&k!==j?shake*.73:0,
      summon:showing?a:-1,victory:m.victory??-1,defeat:m.defeat??-1,
-     cast:m.cast,strike:m.strike,boost:attack&&s.calls[k],blocked:attack&&!!(s.evaded||s.shell)});
+     // Only guests have a solo trick. Playable cards use the same charge
+     // instead of dispatching old per-species skill animations.
+     cast:s.guest?m.cast:-1,strike:m.strike,boost:attack&&s.calls[k]});
    shadows[k].position.set(m.x,.012,pos[k].z);
    const spread=1+.19*m.y;
    shadows[k].scale.setScalar(spread);
    shadows[k].material.opacity=scale*.82/(1+.95*Math.max(0,m.y));
    platforms[k].position.z=-1.88*forward;platforms[k].material.opacity=.47+.14*Math.sin(t*3+k);
   }
+  if(casting>=0&&!s.guest)powerUp(pos[casting],s.keys[casting],Moves.castAt(s,a,casting));
   const eye=V(),target=V(),aspect=W/H;
   const own=i,look=enemy,dir=z;
   const frameHeight=Math.max(5.12,4.66/aspect);
@@ -7466,7 +7336,7 @@ function makeArena(T,host,forest){
     if(key==='larva'){target.y+=.12;eye.y+=.26*v}
     if(key==='rhino')eye.y-=.42*v;
   }
-  if(action&&!mini){
+  if(action&&!mini&&!s.guest){
    if(a<.42&&!s.demo){wide(.08+.31*a,2.15);lens+=8*(1-ease(a/.42))}
    else if(!miss&&a<.735){
     const u=smooth((a-.38)/.37);
@@ -7528,7 +7398,7 @@ function makeArena(T,host,forest){
   else if(arms)arms.visible=false;
   eye.add(V(.086*Math.sin(97*a),.13*Math.cos(89*a),.04).multiplyScalar(shake*(mini?.32:1)));
   cam.position.copy(eye);cam.fov=Math.min(lens,108);cam.updateProjectionMatrix();cam.lookAt(target);
-  if(!mini)cam.rotateZ(shake*.093*Math.sin(63*a)+(action&&!reduced&&a>.47&&a<.87?-.084:0));
+  if(!mini&&!s.guest)cam.rotateZ(shake*.093*Math.sin(63*a)+(action&&!reduced&&a>.47&&a<.87?-.084:0));
   if(hands){
    const tan=Math.tan(cam.fov*pi/360),scale=Math.min(1.35,tan*1.52,tan*aspect*1.6);
    arms.children.forEach((arm,k)=>{
@@ -7550,12 +7420,6 @@ function makeArena(T,host,forest){
   if(dustShock.visible){
     dustShock.position.set(pos[1-j].x,.052,pos[1-j].z);
     dustShock.scale.setScalar(.21+1.54*ease(thud));dustShock.material.opacity=1-thud;
-  }
-  antivenom.visible=!!(spark&&s.poison&&a>1.4&&a<2.12);
-  if(antivenom.visible){
-    const u=(a-1.4)/.72;
-    antivenom.position.lerpVectors(pos[1-j],pos[j],ease(u));antivenom.rotation.x=pi*u;
-    antivenom.scale.setScalar(.25+.93*ease(u));antivenom.material.opacity=Math.sin(pi*u);
   }
   r.render(scene,cam);
   if(presenter)presenter.drawImage(r.domElement,0,0);
@@ -8028,7 +7892,7 @@ const Display=(()=>{
   '國王才藝':'Kings','國王才藝的昆蟲鬥技場':'Kings Bug Arena','昆蟲探險課':'Bug Explorers',
   '昆蟲':'Bug','鬥技場':'Arena','昆蟲鬥技場':'Bug Arena','森　林　競　技　場':'Forest League','森 林 競 技 場':'Forest League','國王才藝　·　昆蟲鬥技場　·　A 標':'Kings · Bug Arena · Series A',
   '快速開戰':'Quick battle','螳螂 vs 獨角仙':'Mantis vs Rhino','跟小瓢逛大廳':'Meet Dot','新手導覽':'Show me how','遊戲規則':'How to play',
-  '入門版':'Easy','學猜拳':'Play with hands','標準版':'Standard','加技能':'Add a skill','選擇玩法':'Game mode',
+  '入門版':'Easy','學猜拳':'Play with hands','標準版':'Standard','選擇玩法':'Game mode',
   '野外對戰':'Wild battle','野外挑戰':'Wild battle','雙人對戰':'Two players','找卡':'Find','圖鑑':'No.','練習':'Practice','設定':'Settings','其他功能':'More','主要':'Main menu',
   '規則':'Rules','開啟音樂':'Music','音樂播放中':'Music on','音樂已關閉':'Music off','再試一次':'Try again','開啟背景音樂':'Turn music on','關閉背景音樂':'Turn music off','關閉音效':'Mute sounds','開啟音效':'Enable sounds',
   '嗨，我是小瓢！':"Hi, I'm Dot!",'點入門版，學猜拳。':'Tap Easy to learn.','哪一拳會贏？':'Which hand wins?','點遊戲規則猜猜看。':'Tap How to play.','換你出拳！':'Your turn!','點練習，試兩拳。':'Tap Practice to try two rounds.',
@@ -8049,7 +7913,7 @@ const Display=(()=>{
   '再玩一場，或試試觀察挑戰。':'Play again or try Spot the Detail.','出拳提示':'Battle tip','還能做什麼？':'What else?',
   '拖動音量':'Try the volume slider','往左拉，音樂變小聲。':'Slide left for quieter music.','不想看動畫？':'Prefer less motion?','關掉大廳動畫。':'Turn off lobby animation.',
   '知道了':'Got it','對戰與召喚音效':'Sound effects','按鈕與遊戲音效':'Button and game sounds','召喚':'Summon','略過':'Skip',
-  '要跳過導覽嗎？':'Leave the tour?','繼續學':'Keep going','確定跳過':'Skip tour','選一種玩法吧！':'Choose a mode!','學猜拳，或試試技能。':'Play with hands or try a skill.',
+  '要跳過導覽嗎？':'Leave the tour?','繼續學':'Keep going','確定跳過':'Skip tour','選一種玩法吧！':'Choose a mode!',
   '完成練習':'Finish practice','選夥伴':'Choose a bug','你的昆蟲夥伴':'Your bug','點一種玩法。':'Choose a mode.'
  };
  function english(s){
@@ -8210,9 +8074,6 @@ const PageEnglish=(()=>{
   '水邊':'Near water','落葉堆':'Leaf litter',
   '拿手拳':'Special move','💡 小知識':'💡 Fun fact','🔎 野外任務':'🔎 Find it outside',
   '🔍 觀察筆記':'🔍 Field notes',
-  '石頭（硬殼・衝撞）贏了扣 2 血。':'Win with Rock to take 2 hearts. Think of a hard shell charging in!',
-  '剪刀（大顎・鐮刀・螫針）贏了扣 2 血。':'Win with Scissors to take 2 hearts. Think of jaws, blades or a sting!',
-  '布（翅膀・閃躲）贏了扣 2 血。':'Win with Paper to take 2 hearts. Spread your wings and dodge!',
   '第一次玩嗎？':'New here?','🌿 帶牠去野外對戰':'🌿 Battle in the wild',
   '跟小瓢練入門版':'Easy practice with Dot','跟小瓢練標準版':'Standard practice with Dot',
   '看卡片右下角。獨角仙是 002，輸入 2 就可以了。':'Find the number at the bottom right. For Rhino Beetle (002), enter 2.',
@@ -8226,21 +8087,7 @@ const PageEnglish=(()=>{
   '聲音與動畫':'Sound and motion','大廳背景音樂':'Lobby music','音量':'Volume',
   '佩措爾德《G 大調小步舞曲》 ·':'Petzold, Minuet in G ·','公版樂譜':'Public domain score',
   '對戰與召喚音效':'Battle and summon sounds','大廳動畫（跟隨裝置的減少動態設定）':'Lobby animations (follows your device’s reduced motion setting)',
-  '各選一張卡，每人有':'Each player picks a card and starts with ', '5 血':'5 hearts',
-  '。線上野生對手也有 5 血。':'. Wild bugs start with 5 hearts too.',
-  '三種拳都能出。猜贏讓對手扣 1 血，用卡片左上角的':'Choose any move. If you win, your rival loses 1 heart. Win with the ',
-  '贏，對手共扣 2 血。':' at the top left of your card and they lose 2.',
-  '平手重猜。先歸零就輸，同時歸零算平局。':'Tied? Try again. Reach zero hearts first and you lose. Both at zero? It’s a draw.',
-  '平手通常重猜，有技能時先看效果。先歸零就輸，同時歸零算平局。':'Tie? Check skills before playing again. Reach zero hearts first and you lose. Both at zero? It’s a draw.',
   '贏':'beats','石頭贏剪刀':'Rock beats Scissors','剪刀贏布':'Scissors beats Paper','布贏石頭':'Paper beats Rock',
-  '先選技能，再出拳。':'Skills first, then moves. ',
-  '從第一拳就能用，每人每場限一次。猜輸或平手也會用掉。想保留就選「先留著」。':'Use your skill once per match, even in round one. A loss or a tie still uses it up. Tap Save to wait.',
-  '兩人分別決定，一起揭曉。先算回血，最多回到 5 血，再一起算立刻扣血。有人歸零就結束，否則依技能效果猜拳。':'Pick skills in secret and reveal together. Heal up to 5 hearts first. Then both instant hits land. At zero, the match ends. Otherwise, follow the skills and choose moves.',
-  '最後一起看結果。螳螂用「埋伏」出剪刀贏了，拿手拳扣 2 血，再多扣 2 血。碰上「硬殼」，這拳就只能扣 1 血。':'Reveal both moves. If Mantis wins with Scissors and Ambush, its special move takes 2 hearts and Ambush takes 2 more. Hard Shell cuts that total to 1.',
-  '兩個技能遇上了，怎麼算？':'What if both bugs use a skill?',
-  '蜜蜂螫刺的自扣至少留 1 血，仍會受到另一方的攻擊。化蛹或捲成球跳過本拳，化蛹到拳末才回復。跳過和平手也消耗一拳。':'Sting leaves Honeybee at least 1 heart before enemy hits. Transform and Curl Up skip the moves. Transform heals at the end. Skips and ties still count as rounds.',
-  '平手先看高速飛行，再看長臂抱擊。只有一方有效才破平手。長臂抱擊命中共扣 3 血。先算加成，再看擬態、減傷、警戒毒。防禦只擋猜拳傷害。':'In a tie, check Speed Flight first, then Bear Hug. Only one side can break the tie. Bear Hug takes 3 hearts in all. Apply bonuses before Camouflage, shields and Poison. Shields only block damage from moves.',
-  '入門版　學會拿手拳':'Easy · Your special move','標準版　每人每場一次技能':'Standard · One skill per match',
   '去野外':'Play solo','雙人對戰':'Two players','列印規則':'Print rules'
  }));
  const tasks={
@@ -8258,7 +8105,7 @@ const PageEnglish=(()=>{
   AX4R:'Observe this protected butterfly without catching it. You can visit a museum to learn more.'
  };
  const types={
-  shy:'Plays dead',brute:'Power player',stubborn:'Stubborn',random:'Mystery bug',ambush:'Sneaky',
+  shy:'Plays dead',brute:'Power player',stubborn:'Stubborn',random:'Mystery bug',dodge:'Dodger',
   fighter:'Fighter',cycle:'Pattern player',larva:'Caterpillar',dash:'Sprinter',fickle:'Tricky',
   mimic:'Copycat',grace:'Graceful'
  };
@@ -8315,9 +8162,7 @@ const PlayEnglish=(()=>{
   螳螂:'Mantis',鍬形蟲:'Stag Beetle',蜜蜂:'Honeybee',柑橘鳳蝶幼蟲:'Caterpillar',柑橘鳳蝶:'Swallowtail',
   薄翅蜻蜓:'Dragonfly',樺斑蝶:'Plain Tiger',竹節蟲:'Stick Insect',寬尾鳳蝶:'Broadtail',蜘蛛:'Spider',鼠婦:'Pill Bug',
   石頭:'Rock',剪刀:'Scissors',布:'Paper',
-  吃蚜蟲:'Aphid Snack',硬殼:'Hard Shell',推糞球:'Dung Ball',長臂抱擊:'Bear Hug',埋伏:'Ambush',
-  夾住不放:'Pincer Lock',螫刺:'Sting',化蛹羽化:'Transform',高速飛行:'Speed Flight',警戒毒:'Poison',
-  擬態:'Camouflage',優雅飛舞:'Wing Dance',八腳連擊:'Eight Kicks',捲成球:'Curl Up',
+  加油拳:'Power Up',觀察卡:'Observation card',吃蚜蟲:'Eats aphids',
   雙鐮交叉斬:'Cross Slash',獨角挑飛:'Horn Toss',七星旋撞:'Star Spin',巨顎剪夾:'Mega Pinch',
   滾球重砲:'Boulder Roll',長臂背摔:'Arm Toss',蜂針突刺:'Stinger Jab',閃電穿梭:'Sky Dash',
   彈跳頭槌:'Spring Hop',月牙翼刃:'Moon Slash',橙翼鱗粉:'Orange Dust',花瓣旋風:'Petal Twirl',
@@ -8325,121 +8170,53 @@ const PlayEnglish=(()=>{
  };
  const name=t=>Object.hasOwn(names,t)?names[t]:undefined;
  const words={
-  '保護 3 拳，對手的拳只有攻擊力 1。':'For 3 rounds, your rival’s move has power 1.',
-  '出拳時攻擊力加 1，對手的拳只有攻擊力 1。':'Gain 1 power. Limit your rival’s move to power 1.',
-  '這拳攻擊力 3，平手也能攻擊。':'Power 3. You can even hit on a tie.',
-  '這拳猜贏，攻擊力加 2！':'Win this round for 2 extra power!',
-  '這拳不猜，變蝴蝶補 3 顆星，拿手拳變成布。':'Skip, grow wings and heal 3 stars. Paper becomes your special move.',
-  '下次被打中時，反擊一次，威力 2。':'Hit back with power 2 the next time you get hit.',
-  '立刻攻擊，威力 3。會用掉 2 顆星，至少留 1 顆。':'Strike now with power 3. Spend 2 stars but keep your last star.',
-  '補回 2 顆星。':'Recover 2 stars.',
-  '補回 3 顆星。':'Recover 3 stars.',
-  '立刻攻擊，威力 4。':'Strike now with power 4.',
-  '這拳不猜，補回 2 顆星。':'Skip a round and recover 2 stars.',
-  '立刻攻擊，威力 3。保留最後 1 顆星。':'Strike now with power 3. Keep your last star.',
-  '星星歸零了，這拳不用猜！':'No stars left. Match over!',
-  '螫刺命中，接著猜拳！':'Sting hit! Pick a move.',
-  '兩邊一樣快，平手再猜。':'Same speed. Try again if you tie.',
-  '雙方的攻擊力都加 2！':'Both get 2 extra power!',
-  '雙方的攻擊力都是 1。':'Both have power 1.',
+  '這拳猜贏，攻擊力就是 2。拿手拳也一樣。':'Win with any move for power 2. Even a special move stays at 2.',
+  '出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。':'Use it before your move. Win for power 2. A tie or loss uses it up too.',
+  '看牠動一動':'Watch it move','吐絲結網':'Weave a web','八腳舞':'Eight-leg dance','滾一圈':'Roll around','縮成球':'Curl up','好開心':'Happy','害羞了':'Shy',
+  '只觀察，不對戰。':'For observation only.','選一拳，一起亮拳。':'Choose a move for the reveal.','兩邊都不扣心。':'No hearts lost.','每人有 5 顆愛心。':'Start with 5 hearts each.',
+  '不計戰績':'Practice','同時歸零':'Draw','贏就獲勝':'Win it!',
   '平手再猜。':'Tie? Try again.',
   '平手，這拳不攻擊。':'Tie. Neither side attacks.',
   '猜拳贏了才能攻擊。平手再猜。':'Win to attack. Try again on a tie.',
   '小瓢':'Dot','你':'You','對手':'Rival','野生':'Wild','入門版':'Easy','標準版':'Standard','野外觀察':'Explore',
   '本場規則':'Battle rules','規則':'Rules','小瓢教我':'Ask Dot','第一人稱':'POV','肩後':'Back','環繞':'Orbit','切換視角':'Change view',
   '離開對戰':'Leave battle','開啟音效':'Turn sound on','關閉音效':'Turn sound off','略過':'Skip','重播':'Replay','略過動畫  »':'Skip »',
-  '跳過':'Skip','跳過導覽':'Skip tour','每場一次':'Once per battle','用技能':'Use skill','換玩法':'Change mode',
+  '跳過':'Skip','跳過導覽':'Skip tour','每場一次':'Once per battle','換玩法':'Change mode',
   '小瓢的引導':'Dot’s guide','小瓢的對戰提示':'Dot’s battle tips','歡迎來到':'Welcome to ', '昆蟲鬥技場！':'Bug Arena!',
   '選一種玩法吧！':'Pick a mode!','先從入門版開始。':'Try Easy first.','換你上場了！':'Your turn!',
-  '試放一次技能吧！':'Try your skill!','試試牠的攻擊！':'Try an attack!','上場還能用一次。':'Use it once in battle, too.',
-  '點黃色按鈕，開始猜拳。':'Tap the yellow button to play.','試放不會用掉技能。':'You’ll still have it for battle.',
+  '試試牠的攻擊！':'Try an attack!','上場還能用一次。':'Use it once in battle, too.',
+  '點黃色按鈕，開始猜拳。':'Tap the yellow button to play.',
   '換螳螂陪你玩吧。':'Let’s play with Mantis.','找螳螂':'Find Mantis',
   '昆蟲有 6 隻腳。':'Insects have 6 legs.','數一數牠的腳':'Count the legs',
   '小瓢陪我觀察':'Explore with Dot','小瓢帶我打第一戰':'Play with Dot',
   '召喚':'Summon','再召喚':'Summon again','冒牌卡 · 只供觀察':'Guest · Observe only',
-  '試放攻擊':'Try attack','試放技能':'Try skill','勝利動作':'Win pose','落敗動作':'Try again pose',
-  '試試「化蛹羽化」，看看牠的新攻擊！':'Try Transform to see a new attack!',
-  '答對了！試試牠的隱藏招式。':'Right! Try the secret move.',
-  '〈 回到幼蟲':'‹ Caterpillar','羽化成功！試試「月牙翼刃」，拿手拳也變成布了。':'New wings! Try Moon Slash. Paper is your new special move.',
-  '冒牌卡的隱藏招式，不能帶進對戰。':'This secret move is just for fun.',
+  '試放攻擊':'Try attack','勝利動作':'Win pose','落敗動作':'Try again pose',
   '另一個人先轉身。':'The other player looks away.',
-  '偷偷選一拳！':'Pick in secret!','選一種拳吧！':'Pick a move!','被夾住了，不能出布。':'Pinned! No Paper this round.',
-  '你平手也贏！':'You win ties!','這拳打平算對手贏。':'Your rival wins a tie.',
-  '技能留到下一拳。':'Skill saved for later.','兩邊選好才亮拳。':'Reveal after both pick.',
-  '有 ★ 的是拿手拳。':'★ marks your special move.','對手的心歸零就贏！':'Win by taking their last heart.',
+  '偷偷選一拳！':'Pick in secret!','選一種拳吧！':'Pick a move!',
+  '兩邊選好才亮拳。':'Reveal after both pick.',
+  '對手的心歸零就贏！':'Win by taking their last heart.',
   '這次想出哪一拳？':'Which one will you try?','這拳不用猜！':'No need to pick!',
   '平手！':'A tie!','出了一樣的拳！':'Same move!','要再玩一場嗎？':'Play again?','要再來一場嗎？':'One more battle?',
   '你贏了！':'You won!',
   '差一點！':'So close!','再挑戰一次吧！':'Let’s try again!',
-  '要再試一次嗎？':'Try again?','猜拳':'Pick moves','加技能':'With skills',
-  '上場挑戰':'Start battle','我來選技能':'Pick my skill','我來出拳':'Pick my move','贏':'Beats',
-  '一起看技能':'Skill reveal','看結果':'See results','開始出拳':'Pick a move','下一拳 →':'Next round →',
-  '這拳不用':'Pass','先留著':'Save it','換你出':'Your turn','選技能':'Pick a skill','一起亮拳':'Reveal',
+  '要再試一次嗎？':'Try again?','猜拳':'Pick moves',
+  '上場挑戰':'Start battle','我來出拳':'Pick my move','贏':'Beats',
+  '看結果':'See results','開始出拳':'Pick a move','下一拳 →':'Next round →',
+  '這拳不用':'Pass','先留著':'Save it','換你出':'Your turn','一起亮拳':'Reveal',
   '已選好':'Ready','準備中':'Waiting','練習完成！':'Nice work!','共練兩拳':'2 rounds','完成！':'Done!',
   '拿手拳':'Special move','一般拳':'Normal','重新練習':'Try again','回到遊戲':'Back to game','跳過練習':'Skip practice',
   '每場只能用一次，猜輸或平手也會用掉。':'Just once per battle, even if you tie or lose.',
-  '我準備好了，選技能':'Pick my skill','我準備好了，選拳':'Pick my move',
-  '被鍬形蟲夾住了，這拳不能出布。':'Stag Beetle has you pinned. No Paper!',
+  '我準備好了，選拳':'Pick my move',
   '兩人出了一樣的拳！':'Same move!','對手最近出過':'Last moves',
-  '猜贏才扣對手的血。平手不扣血。':'Win to take a heart. A tie costs nothing.',
-  '不能出':'Locked','對手不能出布':'No Paper','擬態擋下':'Dodged','無法扣血':'No hit',
-  '同時歸零':'Draw','贏就獲勝':'Win it!','擬態中':'Hidden','警戒毒待命':'Armed','不能出布':'No Paper',
-  '本拳發動':'On','已用過':'Used','可使用':'Ready','擬態閃避！':'Dodged!','對戰開始！':'Let’s go!',
-  '要用埋伏嗎？':'Use Ambush?','猜贏多扣 2 顆心。每場一次。':'Win to take 2 extra hearts. Once per battle!',
-  '硬殼保護牠！':'Hard Shell is on!','這拳贏了只扣 1 顆心。':'A win only takes 1 heart.',
-  '埋伏發動！':'Ambush is on!','選一拳，一起亮拳。':'Pick a move to reveal both.',
+  '發動中':'On','用加油拳嗎？':'Use Power Up?','已用過':'Used','可使用':'Ready','對戰開始！':'Let’s go!',
   '點一種拳！':'Tap a move!','再猜一次！':'Try one more!','選好才一起亮拳。':'We’ll reveal both when you pick.',
-  '埋伏已用掉。':'Ambush is used up.','兩邊都不扣心。':'No hearts lost.',
-  '去玩標準版':'Play Standard','去玩入門版':'Play Easy','學用技能':'Try skills','下一拳':'Next round',
-  '用埋伏':'Use Ambush','埋伏發動':'Ambush on','埋伏已用':'Used','埋伏保留':'Saved','埋伏可用':'Ready','不計戰績':'Practice',
+  '去玩標準版':'Play Standard','去玩入門版':'Play Easy','下一拳':'Next round',
   '對手的心先歸零，你就贏！':'Take their last heart to win!','不用就先留著。':'You can save it for later.',
-  '這場不能再用埋伏。':'No more Ambush this battle.','每人有 5 顆心。':'Start with 5 hearts each.',
   '拿手拳贏了扣 2 顆心。':'A special move takes 2 hearts.','跟小瓢練習':'Practice with Dot',
-  '保護 3 拳，猜輸只扣 1 顆心。':'Lose at most 1 heart per hit for 3 rounds.',
-  '贏了多扣 1 顆，輸了只扣 1 顆。':'Take 1 extra heart or lose just 1.',
-  '贏或平手，對手扣 3 顆心。':'Win or tie to take 3 hearts.',
-  '猜贏就多扣對手 2 顆心。':'Win to take 2 extra hearts.',
-  '這拳對手不能出布。':'Stop your rival picking Paper.',
-  '這拳不猜，變蝴蝶補 3 顆心。':'Skip, grow wings and heal 3 hearts.',
-  '接下來 2 拳，平手也能贏。':'Win ties for 2 rounds.',
-  '下次被打中，對手也扣 2 顆心。':'Next hit, your rival loses 2 hearts too.',
-  '能躲過下次的猜拳攻擊。':'Dodge the next hit.',
-  '技能用過了，來猜拳！':'Skill used. Pick a move!',
-  '心是滿的，先留著吧！':'Full hearts! Save it for later.',
-  '對手還在高速飛行，先留著吧！':'Speed Flight is on. Save it!',
-  '對手能躲過，先留著吧！':'They can dodge. Save it!',
-  '對手有硬殼，先留著吧！':'Hard Shell is on. Save it!',
   '也可以留到下一拳。':'You can wait a round.',
-  '一起看技能！':'Reveal the skills!',
-  '心歸零了，這拳不用猜！':'No hearts left. Battle over!',
-  '這拳不用猜，幼蟲要變蝴蝶了！':'Skip this round. Watch the wings grow!',
-  '兩人都不能出布。':'No Paper for either player.',
-  '螫刺已扣心，接著猜拳！':'Sting hit! Pick a move.',
-  '兩邊一樣快，平手不扣心。':'Same speed! Ties cost nothing.',
-  '這拳猜輸要多扣 2 顆心。':'A loss costs 2 extra hearts.',
-  '這拳猜輸只扣 1 顆心。':'A loss costs only 1 heart.',
   '打平不扣心。':'A tie costs no hearts.',
-  '兩人都用技能了，來猜拳！':'Both skills are on. Pick a move!',
   '接著猜拳吧！':'Pick a move!',
-  '變成蝴蝶，拿手拳換成布！':'New wings! Paper is the special move!',
-  '沒扣心，技能也用掉了。':'No hearts lost. Skill used up.',
   '兩邊都沒扣心，再猜一次！':'No hearts lost. Try again!',
-  '這一拳跳過猜拳。':'Skip this round.',
-  '平手，雙方不扣血。':'A tie! No hearts lost.',
-  '回復 2 血':'Get back 2 hearts',
-  '接下來 3 拳，每次最多只扣 1 血':'For 3 rounds, lose at most 1 heart per hit',
-  '這一拳贏了多扣 1 血；輸了最多只扣 1 血':'Win to take 1 extra heart. Lose at most 1 heart',
-  '這一拳只要沒輸，對手就扣 3 血':'Win or tie to take 3 hearts',
-  '這一拳如果贏，多扣 2 血':'Win this round to take 2 extra hearts',
-  '這一拳，對手不能出布':'Your rival can’t pick Paper this round',
-  '對手立刻扣 3 血，自己扣 2 血，至少留 1 血':'Take 3 hearts now. Lose up to 2, keeping your last heart',
-  '這拳跳過猜拳。變成蝴蝶後，回復 3 血，拿手拳改成布':'Skip a round. Grow wings, heal 3 hearts and make Paper your special move',
-  '接下來 2 拳，平手算你贏':'Win ties for 2 rounds',
-  '下次被打中時，打你的人也扣 2 血':'Next time you get hit, your rival loses 2 hearts too',
-  '下次被打中時，完全不扣血':'Dodge the next hit',
-  '回復 3 血':'Get back 3 hearts',
-  '對手立刻扣 4 血':'Take 4 hearts now',
-  '這拳雙方不出拳，自己回復 2 血':'Both skip this round. Get back 2 hearts',
   '最後一拳':'Last round','觀察筆記':'Field note','再挑戰一次':'Try again','再來一場':'Play again',
   '換一隻':'Swap bug','換昆蟲':'Swap bugs','回大廳':'Lobby',
   '謝謝你陪我玩！':'Thanks for playing!','哎呀，差一點！':'So close!'
@@ -8497,7 +8274,7 @@ const PlayEnglish=(()=>{
   '常常先出布閃開。連出兩次布後，很可能改出剪刀！':'It often opens with Paper. After two Papers, watch for Scissors!',
   '最愛出剪刀，贏了常常再出同一拳。':'It loves Scissors and often repeats a winning move.',
   '常常照著石頭、剪刀、布的順序出拳，偶爾會換招。':'It often goes Rock, Scissors, Paper. Sometimes it switches!',
-  '沒有翅膀，所以從來不出布！（變成蝴蝶以後就不一樣了）':'No Paper until it grows wings!',
+  '只出剪刀和石頭，從來不出布！':'Only Scissors and Rock. Never Paper!',
   '很愛出布，用布贏了常常再衝一次。':'It loves Paper and often plays it again after a win.',
   '飛得飄忽不定，很少連續出同一拳。':'It rarely picks the same move twice in a row.',
   '很會模仿，常常學你上一拳出的拳。':'A great copycat! It often copies your last move.',
@@ -8517,13 +8294,6 @@ const PlayEnglish=(()=>{
   '蜘蛛有 8 隻腳，身體分成頭胸部和腹部，也沒有觸角和翅膀，所以牠不是昆蟲！牠是蠍子的親戚。':'Spiders have 8 legs, 2 main body regions and no antennae or wings. They are relatives of scorpions, outside the insect family.',
   '鼠婦（有人叫牠西瓜蟲）長大後有 14 隻腳，是蝦子和螃蟹的親戚，需要潮濕的環境才能呼吸。牠不是昆蟲！':'Adult pill bugs have 14 legs and need damp places to breathe. They belong to the crustacean family with shrimp and crabs.'
  };
- const notes={
-  '你平手也贏':'You win ties',
-  '平手算對手贏':'Your rival wins ties',
-  '硬殼把攻擊力變成 1':'Hard Shell limits power to 1',
-  '打中對手會被反擊，威力 2':'Hit them and they hit back with power 2',
-  '先打中一次，才能解除擬態':'A hit breaks Camouflage'
- };
  function actor(s){
   const t=s.trim();
   if(t==='你')return 'You';
@@ -8533,18 +8303,14 @@ const PlayEnglish=(()=>{
   if(t.startsWith('我的')&&name(t.slice(2)))return 'My '+name(t.slice(2));
   return name(t)||t.replace(/^玩家\s*(\d+)$/,'Player $1').replace(/（玩家 (\d+)）$/,' (P$1)');
  }
- const stars=n=>n+(+n===1?' star':' stars');
  const hearts=n=>n+(+n===1?' heart':' hearts');
- const verb=(who,v)=>actor(who)==='You'?v:v+'s';
- function loss(who,n){return actor(who)+' lost '+hearts(n)+'.'}
  function move(h){return name(h)||h}
  function why(t){
   const [base,...extra]=t.split(/，|＋/);
   let m,reason;
   if((m=base.match(/^(石頭|布|剪刀)贏(石頭|布|剪刀)$/)))reason=move(m[1])+' beats '+move(m[2]);
-  else if((m=base.match(/^(.+)破平手$/)))reason=move(m[1])+' broke the tie';
   if(!reason)return;
-  const parts=extra.map(x=>x==='拿手拳'?'Special move':x==='硬殼減傷'?'Hard Shell blocked damage':x==='糞球減傷'?'Dung Ball blocked damage':move(x));
+  const parts=extra.map(x=>x==='拿手拳'?'Special move':move(x));
   return [reason,...parts].join(' · ');
  }
  function translate(t){
@@ -8555,30 +8321,18 @@ const PlayEnglish=(()=>{
   if(Object.hasOwn(cues,t))return cues[t];
   let m;
   if((m=t.match(/^攻擊力 (\d+)$/)))return 'Power '+m[1];
-  if((m=t.match(/^還有 (\d+) 顆星$/)))return stars(m[1])+' left';
-  if((m=t.match(/^立刻攻擊，威力 3。會用掉 (\d+) 顆星。$/)))return 'Power 3 now. Spend '+stars(m[1])+'.';
-  if((m=t.match(/^能補 (\d+) 顆星，星星滿了先留著！$/)))return 'Heals '+stars(m[1])+'. Save it when full!';
-  if((m=t.match(/^現在能補 (\d+) 顆星。$/)))return 'Recover '+stars(m[1])+' now.';
-  if((m=t.match(/^(.+)只會失去 1 顆星。$/)))return actor(m[1])+' can only lose 1 star.';
-  if((m=t.match(/^(.+)的攻擊力加 (\d+)。$/)))return actor(m[1])+' '+verb(m[1],'gain')+' '+m[2]+' power.';
-  if((m=t.match(/^(.+)躲過了！$/)))return actor(m[1])+' dodged it!';
-  if((m=t.match(/^(.+)(?:補回|回復) (\d+) 顆星。$/)))return actor(m[1])+' got back '+stars(m[2])+'.';
-  if((m=t.match(/^(.+)星星滿了。$/)))return actor(m[1])+(actor(m[1])==='You'?' have':' has')+' all 5 stars.';
-  if((m=t.match(/^(.+)剩 (\d+) 顆星，(.+)剩 (\d+) 顆星。$/)))return actor(m[1])+' '+m[2]+' ★   '+actor(m[3])+' '+m[4]+' ★';
-  if((m=t.match(/^(拿手拳|一般拳|埋伏|推糞球|長臂抱擊)攻擊力 (\d+)，(.+)還有 (\d+) 顆星。$/))){
+  if((m=t.match(/^還有 (\d+) 顆愛心$/)))return hearts(m[1])+' left';
+  if((m=t.match(/^(.+)剩 (\d+) 顆愛心，(.+)剩 (\d+) 顆愛心。$/)))return actor(m[1])+' '+m[2]+' ♥   '+actor(m[3])+' '+m[4]+' ♥';
+  if((m=t.match(/^(拿手拳|一般拳|加油拳)攻擊力 (\d+)，(.+)還有 (\d+) 顆愛心。$/))){
    const type=m[1]==='拿手拳'?'Special move':m[1]==='一般拳'?'Normal move':move(m[1]);
-   return type+', power '+m[2]+'. '+actor(m[3])+(actor(m[3])==='You'?' have ':' has ')+stars(m[4])+' left.';
+   return type+', power '+m[2]+'. '+actor(m[3])+(actor(m[3])==='You'?' have ':' has ')+hearts(m[4])+' left.';
   }
   if((m=t.match(/^(.+)，攻擊力 (\d+)。$/))&&why(m[1]))return why(m[1])+' · Power '+m[2];
-  if((m=t.match(/^(.+)用了 (\d+) 顆星。$/)))return actor(m[1])+' spent '+stars(m[2])+'.';
-  if((m=t.match(/^(.+)保留最後 1 顆星。$/)))return actor(m[1])+' kept the last star.';
-  if((m=t.match(/^(警戒毒|螫刺|八腳連擊)讓(.+?)也?少了 (\d+) 顆星。$/)))return move(m[1])+'! '+actor(m[2])+' lost '+stars(m[3])+'.';
-  if((m=t.match(/^(.+?)(?:出(石頭|剪刀|布))?\s*★ (\d+)$/)))return actor(m[1])+(m[2]?' · '+move(m[2]):'')+' ★ '+m[3];
   if((m=t.match(/^(.+)出(石頭|剪刀|布)$/)))return actor(m[1])+' · '+move(m[2]);
   if((m=t.match(/^(💡|🤝|🌱|🏆)\s*(.+)$/))){const msg=translate(m[2]);return msg?m[1]+' '+msg:undefined}
   if((m=t.match(/^圖鑑\s+(\d+)\s*(.*)$/)))return '#'+m[1]+(m[2]?' '+(m[2]==='・ 已羽化'?'· Evolved':m[2]):'');
   if((m=t.match(/^第\s*(\d+)\s*拳(\s*✓)?$/)))return 'R'+m[1]+(m[2]?' ✓':'');
-  if((m=t.match(/^剩下 (\d+) (?:顆心|血)$/)))return hearts(m[1])+' left';
+  if((m=t.match(/^剩下 (\d+) (?:顆愛心|顆心)$/)))return hearts(m[1])+' left';
   if((m=t.match(/^和(.+)出發$/)))return 'Go with '+move(m[1]);
   if((m=t.match(/^帶(.+)上場$/)))return 'Play as '+move(m[1]);
   if((m=t.match(/^(.+)不是昆蟲！$/)))return move(m[1])+' isn’t an insect!';
@@ -8596,51 +8350,17 @@ const PlayEnglish=(()=>{
   if((m=t.match(/^(?:(.+)，)?(?:這拳)?要用「(.+)」嗎？$/)))return (m[1]?actor(m[1])+', use ':'Use ')+move(m[2])+'?';
   if((m=t.match(/^(?:(.+)，)?你要出哪一拳？$/)))return m[1]?actor(m[1])+', pick a move!':'Pick a move!';
   if((m=t.match(/^這拳用(.+)$/)))return 'Use '+move(m[1]);
-  if((m=t.match(/^(?:拿手拳 · )?贏扣 (\d+)(，會中毒)?$/)))return (t.startsWith('拿手拳')?'★ ':'')+'Take '+m[1]+' ♥'+(m[2]?' · Poison':'');
-  if((m=t.match(/^硬殼剩 (\d+) 拳$/)))return m[1]+' left';
-  if((m=t.match(/^高速剩 (\d+) 拳$/)))return m[1]+' left';
   if(t.includes(' · ')||t.includes('　·　')||t.includes(' ＋ ')){
     const parts=t.split(/\s+[·＋]\s+/);
     const translated=parts.map(s=>translate(s)||actor(s));
     if(translated.some((s,i)=>s!==parts[i]))return translated.join(t.includes(' ＋ ')?' + ':' · ');
   }
   if((m=t.match(/^(.+)使出「?([^「」]+)」?$/)))return actor(m[1])+' used '+move(m[2]);
-  if((m=t.match(/^對手扣 3 顆心，自己(?:扣 (\d+) 顆|不扣)。$/)))return 'Take 3 hearts. Lose '+(m[1]||0)+'.';
-  if((m=t.match(/^現在能補 (\d+) 顆心。$/)))return 'Heal '+hearts(m[1])+' now.';
-  if((m=t.match(/^(.+)不能出布。$/)))return actor(m[1])+' can’t pick Paper.';
-  if((m=t.match(/^(.+)這拳平手也贏。$/)))return actor(m[1])+' '+verb(m[1],'win')+' a tie.';
-  if((m=t.match(/^(.+)能躲過這一擊。$/)))return actor(m[1])+' can dodge this hit.';
-  if((m=t.match(/^(.+)猜輸最多扣 1 顆心。$/)))return actor(m[1])+' can only lose 1 heart.';
-  if((m=t.match(/^(.+)(?:補回|回復) (\d+) (?:顆心|血)。$/)))return actor(m[1])+' got back '+hearts(m[2])+'.';
-  if((m=t.match(/^(.+)已經滿(?:心了|血)。$/)))return actor(m[1])+(actor(m[1])==='You'?' have':' has')+' full hearts.';
-  if((m=t.match(/^(.+)有硬殼保護 3 拳。$/)))return 'Hard Shell protects '+actor(m[1]).replace(/^You$/,'you')+' for 3 rounds.';
-  if((m=t.match(/^(.+)贏，(.+)多扣 (\d+) 顆心。$/)))return 'If '+actor(m[1]).replace(/^You$/,'you')+' '+verb(m[1],'win')+', '+actor(m[2]).replace(/^You$/,'you')+' '+verb(m[2],'lose')+' '+m[3]+' extra.';
-  if((m=t.match(/^(.+)能躲過下一次攻擊。$/)))return actor(m[1])+' can dodge the next hit.';
-  if((m=t.match(/^(.+)被打中時會反擊一次。$/)))return actor(m[1])+' can strike back once.';
   if((m=t.match(/^(.+)剩 (\d+) 顆，(.+)剩 (\d+) 顆。$/)))return actor(m[1])+' '+m[2]+' ♥   '+actor(m[3])+' '+m[4]+' ♥';
-  if((m=t.match(/^(.+)躲過了，不扣心！$/)))return actor(m[1])+' dodged the hit!';
-  if((m=t.match(/^(硬殼|糞球)擋住了，(.+)只扣 1 顆。$/)))return (m[1]==='硬殼'?'Hard Shell':'Dung Ball')+'! '+loss(m[2],1);
-  if((m=t.match(/^(.+)讓(.+)贏了！$/)))return move(m[1])+'! '+actor(m[2])+' won!';
-  if((m=t.match(/^(?:(拿手拳|埋伏|推糞球|長臂抱擊|技能用掉了|有硬殼|用埋伏)[，！。])?(.+)少了 (\d+) 顆心。$/))){
-   const before={'拿手拳':'★ ', '技能用掉了':'Skill used. ','有硬殼':'Hard Shell! ','用埋伏':'Ambush! '};
-   return (m[1]?(before[m[1]]||move(m[1])+'! '):'')+loss(m[2],m[3]);
-  }
-  if((m=t.match(/^(.+)自扣 (\d+) 血。$/)))return loss(m[1],m[2]);
-  if((m=t.match(/^(.+)保留最後 1 血。$/)))return actor(m[1])+' kept the last heart.';
-  if((m=t.match(/^(警戒毒|螫刺|八腳連擊)讓(.+?)也?扣 (\d+) 血。$/)))return move(m[1])+'! '+loss(m[2],m[3]);
-  if((m=t.match(/^(.+)羽化，拿手拳改成布。$/)))return actor(m[1])+' grew wings. Paper is its new special move.';
-  if((m=t.match(/^(.+)，([^，]+?)(?:擬態躲過了|扣 (\d+) 血)。$/))){
-    const reason=why(m[1]);
-    if(reason)return reason+'. '+(m[3]?loss(m[2],m[3]):actor(m[2])+' dodged!');
-  }
   if((m=t.match(/^這場由(.+)獲勝！$/)))return move(m[1])+' won!';
   if((m=t.match(/^(.+) 的(.+)贏了！$/)))return actor(m[1])+'’s '+move(m[2])+' won!';
   if((m=t.match(/^(.+)贏了！$/)))return actor(m[1])+' won!';
   if((m=t.match(/^(.+?)(?:出(石頭|剪刀|布))?\s*♥ (\d+)$/)))return actor(m[1])+(m[2]?' · '+move(m[2]):'')+' ♥ '+m[3];
-  if(t.endsWith('。')){
-   const list=t.slice(0,-1).split('。');
-   if(list.every(s=>Object.hasOwn(notes,s)))return list.map(s=>notes[s]).join('. ')+'.';
-  }
   if(/^(玩家\s*\d+|野生的.+|我的.+)$/.test(t)&&actor(t)!==t)return actor(t);
  }
  return {name,translate};
@@ -8685,33 +8405,31 @@ const RulePictures=(()=>{
  const icon=(key,size=20)=>Arcade.icon(key,size);
  function skills(){
    if(B?.rule!=='standard')return '';
-   const entry=f=>{
-    const c=f.ins;
-    const word=s=>Display.en()?(PlayEnglish.name(s)||Display.text(s)):s;
-    return `<div class="rp-move">${art(c.art)}<div><strong>${esc(word(c.name))} · ${esc(word(c.ability.name))}</strong>
-     <p>${esc(word(SkillCoach.description(c.ability)))}</p></div></div>`;
-   };
-   return `<details class="rp-moves"><summary>${say('本場技能','Skills in this match')}</summary>${B.sides.map(entry).join('')}</details>`;
+   return `<details class="rp-moves"><summary>${icon('bolt',18)}${say('加油拳怎麼用？','How do I use Power Up?')}</summary>
+    <div class="rp-move">${art('ladybug')}<div>
+     <p>${say('每人每局一次。出拳前選「用加油拳」或「先留著」。','Once per game, choose Power Up or save it before you throw.')}</p>
+     <p>${say('這拳猜贏，攻擊力 2。拿手拳也只算 2。猜輸或平手也會用掉。','Win for power 2 this round, even with your special move. A loss or tie uses it up too.')}</p>
+    </div></div></details>`;
  }
- // Paper has a common one-use move. It never changes the online match.
+ // The same hearts and Power Up rules apply at the table and online.
  function paper(){
    const badge=(i,title,body)=>`<section><h3><b>${i}</b>${title}</h3>${body}</section>`;
-   const mark=n=>`<span class="power-stars" aria-label="${n}">${'★'.repeat(n)}</span>`;
+   const mark=n=>`<span class="power-hearts" role="img" aria-label="${say(n+' 顆愛心',n+(n===1?' heart':' hearts'))}">${lifeStar().repeat(n)}</span>`;
    const icons=`<div class="paper-powers">${['rock','scissors','paper'].map((key,i)=>
      `<span class="h-${key}">${fist(key,28)}${mark(i?1:2)}</span>`).join('')}</div>`;
    return `<div class="paper-rules">
      ${badge(1,say('左手伸五指','Hold up five fingers'),
        `<div class="paper-five">${fist('paper',36)} ${mark(5)}</div>
-       <p>${say('各選一張對戰卡。一根手指是一顆星。只有一張卡也能共用，玩入門版。','Pick one battle card each. Each finger is a star. In Easy mode you can share a single card.')}</p>`)}
+       <p>${say('每人有 5 顆愛心。一根手指代表一顆愛心。各選一張對戰卡，只有一張也能共用，玩入門版。','Start with 5 hearts each. Each finger is a heart. Choose a card each, or share one card in Easy mode.')}</p>`)}
      ${badge(2,say('右手一起猜拳','Throw with your right hand'),
-       `<p>${say('看贏家卡上的拳。','Check the winning hand. The loser folds one finger per star.')}</p>
-       <div class="paper-example">${art('rhino')}<div><b>${say('獨角仙的拿手拳是石頭','Rhino Beetle’s best hand is Rock')}</b>${icons}</div></div>
-       <p>${say('一般拳贏，對手收一指。拿手拳贏，對手收兩指。平手不收，先收完就輸。','Fold one finger for a normal win or two for a best-hand win. Ties cost nothing. The first to run out loses.')}</p>`)}
+       `<p>${say('看贏家卡上的拿手拳。','Check the special move on the winner’s card.')}</p>
+       <div class="paper-example">${art('rhino')}<div><b>${say('獨角仙的拿手拳是石頭','Rhino Beetle’s special move is Rock')}</b>${icons}</div></div>
+       <p>${say('一般拳贏，對手收一指。拿手拳贏，對手收兩指。平手不收，先收完就輸。','The loser folds one finger for a normal hit or two for a special move. Keep your fingers up on a tie. The first to run out loses.')}</p>`)}
      ${badge('⚡',say('標準版 · 加油拳','Standard · Power Up'),
        `<p>${say('每人每局一次。出拳前一起喊「用」或「留」。','Once per player per game. Say “Use” or “Save” together before throwing.')}</p>
        <div class="paper-turn"><i></i>${icon('arrow',18)}<i></i><b>${say('喊用就橫放','Turn to use')}</b>${mark(2)}</div>
-       <p>${say('這拳猜贏，對手收兩指。拿手拳也一樣。輸或平手也用掉。','A win this round costs the other player two stars, even on a best hand. A loss or tie still uses it up.')}</p>`)}
-     <p class="paper-gate">${say('掃說明卡的 QR Code 進大廳。線上標準版用昆蟲自己的技能。','Scan the instruction card QR code to open the lobby. Online Standard uses each bug’s own skill.')}</p>
+       <p>${say('這拳猜贏，對手收兩指。拿手拳也一樣。輸或平手也用掉。','Win this round and your rival folds two fingers, even on a special move. A loss or tie uses it up too.')}</p>`)}
+     <p class="paper-gate">${say('掃說明卡的 QR Code 進大廳。線上也能用加油拳！','Scan the QR code on the rule card to play online. Power Up works the same way there!')}</p>
    </div>`;
  }
  function card(context){
@@ -8741,14 +8459,13 @@ const RulePictures=(()=>{
    if(!Display.en())return ruleBook().replace('<h1>遊戲規則</h1>',sheet);
    return `<div class="rules book">${sheet}
     <section><h2>Easy</h2>
-     <p>Start with five stars each. Choose your hands in secret and reveal together. Win to attack. A normal hand has power 1. Your bug’s best hand has power 2. A tie keeps both scores the same.</p>
-     <p>At 0 stars, your rival wins. If both players reach 0 together, it’s a draw.</p>
+     <p>Start with 5 hearts each. Pick a hand in secret and reveal together. Rock beats Scissors, Scissors beats Paper, and Paper beats Rock.</p>
+     <p>Win with a normal move to take 1 heart. Your bug’s special move takes 2 hearts if it wins. A tie costs no hearts. Take your rival’s last heart to win!</p>
      <button class="btn" data-act="teach" data-mode="intro">Practice Easy</button>
     </section>
-    <section><h2>Standard</h2>
-     <p>Before choosing hands, each player can use their bug’s skill or save it. Reveal skills together. Each skill is usable once per match, even if the round is a tie or a loss.</p>
-     <p>Healing comes first, up to 5 stars, then direct damage. If neither bug is at 0, follow the active skills. Some skills change ties, limit damage, or skip the hand choice.</p>
-     <p>Mantis wins with scissors and Ambush for power 4. Hard Shell can limit that hit to 1.</p>
+    <section><h2>Standard · Power Up</h2>
+     <p>All bugs can Power Up once per game. Before you throw, choose Power Up or save it for later.</p>
+     <p>When you Power Up, any winning hand has power 2. Your special move still has power 2. A loss or tie uses it up too. Your next round uses normal power.</p>
      <button class="btn" data-act="teach" data-mode="standard">Practice Standard</button>
     </section>
     <section><h2>Online challenges</h2>
@@ -8763,7 +8480,7 @@ const RulePictures=(()=>{
     ${card('page')}
     <details class="rp-book">
      <summary>${icon('book',22)}${say('完整規則與紙本玩法','Full rules & card games')}</summary>
-     <div data-no-zy>${book()}</div>
+     <div>${book()}</div>
     </details>
    </article>`;
  }
@@ -8815,7 +8532,7 @@ const RulePictures=(()=>{
    r.outerHTML=card(ctx);
    const root=parent.querySelector('.rp-card');
    fill(root,current,!!active?.hasAttribute('data-retry'));
-   if(ctx==='page')parent.querySelector('.rp-book').innerHTML=`<summary>${icon('book',22)}${say('完整規則與紙本玩法','Full rules & card games')}</summary><div data-no-zy>${book()}</div>`;
+   if(ctx==='page')parent.querySelector('.rp-book').innerHTML=`<summary>${icon('book',22)}${say('完整規則與紙本玩法','Full rules & card games')}</summary><div>${book()}</div>`;
    if(details&&root.querySelector('.rp-moves'))root.querySelector('.rp-moves').open=true;
    Phonetic.apply(parent);
  }
@@ -9137,39 +8854,42 @@ const Observation=(()=>{
 const BugDrill=(()=>{
  const copy={
    '點右上角的地球，選注音、中文或英文。':'Tap the globe for Chinese, Zhuyin or English.',
-   '先玩入門版！':'Start with Easy!', '試試螳螂的技能！':'Try a skill!', '點標準版，學埋伏。':'Tap Standard to try Ambush.',
-   '想怎麼玩？':'Pick a mode', '入門版只猜拳，標準版還能用技能。':'Easy uses hands. Standard adds skills.',
+   '先玩入門版！':'Start with Easy!', '試試加油拳！':'Try Power Up!', '點標準版，一起練。':'Tap Standard to practice.',
+   '想怎麼玩？':'Pick a mode', '入門版學猜拳，標準版多了加油拳。':'Easy teaches hands. Standard adds Power Up.',
    '快速開戰直接玩。野外選蟲，雙人輪流玩。':'Jump in, pick a wild bug or take turns with a friend.',
    '關閉':'Close','還能做什麼？':'Explore','回去選對手':'Pick a rival',
-   '猜贏，對手會有 2 顆星變暗。':'Win to dim two of your rival’s stars.',
-   '試用技能':'Try a skill','平手不攻擊。點練習，試兩拳。':'No attack on a tie. Tap Practice to play twice.',
+   '猜贏，對手會有 2 顆愛心變暗。':'Win to dim two of your rival’s hearts.',
+   '平手不攻擊。點練習，試兩拳。':'No attack on a tie. Tap Practice to play twice.',
    '出一樣就平手！':'Same hand? A tie!', '點遊戲規則，跟我出拳！':'Tap How to play and try a round!',
-   '每人有 5 顆星。':'Start with 5 stars each.', '猜拳贏了就攻擊。點布！':'Win to attack. Try Paper!',
-   '一般拳，攻擊力 1！':'Normal move. Power 1!', '獨角仙有 1 顆星變暗了。':'One of Rhino’s stars went dark.',
+   '每人有 5 顆愛心。':'Start with 5 hearts each.', '猜拳贏了就攻擊。點布！':'Win to attack. Try Paper!',
+   '一般拳，攻擊力 1！':'Normal move. Power 1!', '獨角仙有 1 顆愛心變暗了。':'One of Rhino’s hearts went dark.',
    '試試拿手拳':'Try a special move','剪刀是螳螂的拿手拳！':'Mantis is best at Scissors!',
    '攻擊力 2。試試剪刀！':'Special moves have power 2. Tap Scissors!',
-   '剪刀贏了，攻擊力 2！':'Scissors wins! Power 2!', '獨角仙還有幾顆星？':'How many stars does Rhino have now?',
-   '數一數右邊的金星。':'Count the gold stars on the right.',
+   '剪刀贏了，攻擊力 2！':'Scissors wins! Power 2!', '獨角仙還有幾顆愛心？':'How many hearts does Rhino have now?',
+   '數一數右邊的紅心。':'Count the red hearts on the right.',
    '答對了！自己選一拳。':'That’s right! Pick any hand.',
-   '拿手拳也會輸。對手沒星星，你就贏！':'Special moves can lose too. Win by leaving your rival with no stars!',
-   '你們平手了！':'It’s a tie!', '兩邊的星星都不變。':'Both keep their stars.',
+   '拿手拳也會輸。對手的愛心用完，你就贏！':'Special moves can lose too. Take their last heart to win!',
+   '你們平手了！':'It’s a tie!', '兩邊的愛心都不變。':'Both keep their hearts.',
    '布贏石頭！':'Paper beats Rock!', '石頭贏剪刀！':'Rock beats Scissors!',
-   '你的攻擊力是 1。獨角仙還有 1 顆星。':'Power 1. Rhino has 1 star left.',
-   '石頭是牠的拿手拳。你還有 3 顆星。':'Rock is Rhino’s special move. You have 3 stars left.',
+   '你的攻擊力是 1。獨角仙還有 1 顆愛心。':'Power 1. Rhino has 1 heart left.',
+   '石頭是牠的拿手拳。你還有 3 顆愛心。':'Rock is Rhino’s special move. You have 3 hearts left.',
    '換我練兩拳':'Practice two rounds','再玩一次':'Play again',
-   '技能練習':'Standard practice','出拳前，先選技能。':'Pick a skill before your hand.',
-   '每場只能用一次。猜輸或平手也會用掉。':'Once per match, even on a loss or tie.',
-   '試用埋伏':'Try Ambush','埋伏發動！':'Ambush is on!',
-   '用剪刀猜贏，攻擊力變成 4！':'Win with Scissors for power 4!',
-   '你贏了！':'You win!', '獨角仙沒有星星了。':'Rhino has no stars left.',
+   '加油拳練習':'Power Up practice',
+   '出拳前，先點「用加油拳」。':'Tap Power Up before you throw.',
+   '每人每局一次，猜輸或平手也會用掉。':'Once per game, even if you lose or tie.',
+   '猜輸或平手也會用掉。':'You use it up even if you lose or tie.',
+   '獨角仙還有 2 顆愛心。':'Rhino has 2 hearts left.',
+   '試試布！猜贏，攻擊力從 1 變成 2。':'Tap Paper! Win for power 2 instead of 1.',
+   '拿手拳猜贏也只算 2。':'Your special move still has power 2.',
+   '布贏了，攻擊力 2！':'Paper wins! Power 2!', '獨角仙的愛心用完了，你贏了！':'No hearts left for Rhino. You win!',
    '練習不計成績':'Practice only','兩邊選好才亮拳。':'Reveal after both have chosen.',
-   '對手先沒星星，你就贏！':'Win by leaving your rival with no stars!',
-   '對手剩 4 顆星，試試螳螂的埋伏。':'Rhino has 4 stars. Try Ambush!',
-   '猜贏，攻擊力再加 2。每場只能用一次。':'A win gets 2 extra power. Once per match.',
-   '出拳前先選，每場只能用一次。':'Decide before your hand. Once per match.',
-   '猜輸或平手，技能也會用掉。':'Even a loss or tie uses up the skill.',
-   '有硬殼，攻擊力最多 1。':'Hard Shell caps power at 1.',
-   '一般拳攻擊力 1，拿手拳攻擊力 2。':'Normal power 1. Special move power 2.',
+   '對手的愛心用完，你就贏！':'Take their last heart to win!',
+   '要用加油拳嗎？':'Use Power Up?', '每人每局一次。這拳猜贏，攻擊力 2。':'Once per game. Win this round for power 2.',
+   '這拳猜贏，攻擊力 2。':'Win this round for power 2.',
+   '雙方都用了加油拳！':'Both used Power Up!', '對手用了加油拳！':'Your rival used Power Up!',
+   '對手這拳猜贏，攻擊力 2。':'If your rival wins, they hit for 2.',
+   '加油拳用掉了。':'Power Up is used up.', '學用加油拳':'Try Power Up',
+   '下一拳回到原來的攻擊力。':'Back to normal power next round.',
    '兩邊一起亮拳！':'Reveal together!',
    '你贏了這一拳！':'You won the round!', '對手贏了這一拳！':'Your rival won the round!',
    '選玩法':'Pick a mode','先猜拳，贏了就能攻擊。':'Win a round to attack.',
@@ -9177,22 +8897,22 @@ const BugDrill=(()=>{
  };
  function translate(s){
    if(Object.hasOwn(copy,s))return copy[s];
-   const m=s.match(/^(你|對手)的攻擊力是 (\d)。(.+?)還有 (\d) 顆星。$/);
-   if(m)return (m[1]==='你'?'Your':'Rival’s')+' power is '+m[2]+'. '+(m[1]==='你'?'Rival has ':'You have ')+m[4]+(m[4]==='1'?' star left.':' stars left.');
-   const n=s.match(/^還有 (\d) 顆星$/);
-   if(n)return n[1]+(n[1]==='1'?' star':' stars')+' left';
+   const m=s.match(/^(你|對手)的攻擊力是 (\d)。(.+?)還有 (\d) 顆愛心。$/);
+   if(m)return (m[1]==='你'?'Your':'Rival’s')+' power is '+m[2]+'. '+(m[1]==='你'?'Rival has ':'You have ')+m[4]+(m[4]==='1'?' heart left.':' hearts left.');
+   const n=s.match(/^還有 (\d) 顆愛心$/);
+   if(n)return n[1]+(n[1]==='1'?' heart':' hearts')+' left';
  }
  const icon=(key,size=18)=>Arcade.icon(key,size);
  const hands=Object.keys(HAND);
- function stars(n){
-   return `<span class="lr-life mini-stars" role="img" aria-label="還有 ${n} 顆星">${Array.from({length:5},(_,i)=>`<i class="${i<n?'lr-full':'lr-empty'}">${lifeStar(i>=n)}</i>`).join('')}</span>`;
+ function hearts(n){
+   return `<span class="lr-life mini-stars" role="img" aria-label="還有 ${n} 顆愛心">${Array.from({length:5},(_,i)=>`<i class="${i<n?'lr-full':'lr-empty'}">${lifeStar(i>=n)}</i>`).join('')}</span>`;
  }
  function arena({right='HX3D',hp=[5,5],before,picks,waiting='已選好',power=0,hitter=null}){
    const card=(id,i)=>{
      const side=i?'foe':'me',hand=picks?.[i],bug=BY[id];
      return `<div class="lr-side lr-side-${side} mini-side">
        <div class="mini-id">${art(bug.art)}<div><b><small>${i?'野生':'你'}</small><span>${bug.name}</span></b>
-       <div class="mini-meter">${stars(hp[i])}${before&&before[i]!==hp[i]?`<span class="prior-stars" aria-hidden="true">${stars(before[i])}</span>`:''}</div></div></div>
+       <div class="mini-meter">${hearts(hp[i])}${before&&before[i]!==hp[i]?`<span class="prior-stars" aria-hidden="true">${hearts(before[i])}</span>`:''}</div></div></div>
        <div class="lr-sign mini-sign ${hand?'lr-show h-'+hand:''}">${hand?fist(hand,23)+'出'+HAND[hand].n:i?waiting:'換你出'}</div>
      </div>`;
    };
@@ -9214,10 +8934,10 @@ const BugDrill=(()=>{
    }
    MiniStage.mount(host,{left:'TK7A',right:d.right,striker:moving?hit:null,power:Number(d.damage)});
  }
- function picks(kind,only='',bonus=0,shell=false){
+ function picks(kind,only='',boost=false){
   return hands.map(h=>{
    const fav=h===BY.TK7A.hand,off=only&&h!==only;
-   const n=shell?1:(fav?2:1)+bonus;
+   const n=winningPower(BY.TK7A,h,boost);
    return `<button type="button" data-${kind}="${h}" class="mini-hand h-${h} ${fav?'mini-best':''} ${kind==='lesson'?'lr-pick':''}" ${off?'disabled':only?'data-lit-hand':''}>
      ${fav?`<i aria-hidden="true">${icon('bolt',20)}</i>`:''}${fist(h,41)}
      <strong>${HAND[h].n}</strong><span>${powerText(n)}</span>
@@ -9226,7 +8946,7 @@ const BugDrill=(()=>{
  }
  const btn=(key,label,cls='drill-go')=>`<button type="button" data-drill-act="${key}" class="${cls}">${label}</button>`;
  const counts=()=>[1,2,3].map(n=>btn(n,n+lifeStar(),'drill-count')).join('');
- const choose=(h='',extra=0)=>picks('drill-act',h,extra);
+ const choose=(h='',boost=false)=>picks('drill-act',h,boost);
  // Only tutorial bouts are scripted. Pick the reply before accepting a child's hand.
  function spar(key){
    const start=startMatch(BY.TK7A,BY.HX3D);
@@ -9242,37 +8962,38 @@ const BugDrill=(()=>{
    if(key==='first')return {};
    const first=turn('paper','rock');
    if(key==='normal')return first;
-   if(['star','skill','ambush'].includes(key))return {hp:first.hp,waiting:key==='skill'?'準備中':'已選好'};
-   if(key==='win')return turn('scissors','paper',true);
+   if(key==='star')return {hp:first.hp};
    const strong=turn('scissors','paper');
+   if(key==='skill'||key==='boost')return {hp:strong.hp,waiting:key==='skill'?'準備中':'已選好'};
+   if(key==='win')return turn('paper','rock',true);
    if(key==='count')return strong;
    if(key==='free')return {hp:strong.hp};
    return turn(key.slice(5),'rock');
  }
  const trail={
-   first:[1,'每人有 5 顆星。','猜拳贏了就攻擊。點布！',()=>choose('paper'),{paper:'normal'}],
-   normal:[1,'一般拳，攻擊力 1！','獨角仙有 1 顆星變暗了。',()=>btn('favorite','試試拿手拳 '+icon('arrow')),{favorite:'star'}],
+   first:[1,'每人有 5 顆愛心。','猜拳贏了就攻擊。點布！',()=>choose('paper'),{paper:'normal'}],
+   normal:[1,'一般拳，攻擊力 1！','獨角仙有 1 顆愛心變暗了。',()=>btn('favorite','試試拿手拳 '+icon('arrow')),{favorite:'star'}],
    star:[2,'剪刀是螳螂的拿手拳！','攻擊力 2。試試剪刀！',()=>choose('scissors'),{scissors:'count'}],
-   count:[3,'剪刀贏了，攻擊力 2！','獨角仙還有幾顆星？',counts,{'1':'retry','2':'free','3':'retry'}],
-   free:[4,'答對了！自己選一拳。','拿手拳也會輸。對手沒星星，你就贏！',()=>choose(),{rock:'last-rock',scissors:'last-scissors',paper:'last-paper'}],
-   skill:[1,'出拳前，先選技能。','每場只能用一次。猜輸或平手也會用掉。',()=>btn('use',icon('bolt')+'試用埋伏'),{use:'ambush'}],
-   ambush:[2,'埋伏發動！','用剪刀猜贏，攻擊力變成 4！',()=>choose('scissors',2),{scissors:'win'}],
-   win:[3,'你贏了！','獨角仙沒有星星了。',solo=>btn('finish',solo?'再玩一次':'選玩法 '+icon('arrow')),{finish:''}]
+   count:[3,'剪刀贏了，攻擊力 2！','獨角仙還有幾顆愛心？',counts,{'1':'retry','2':'free','3':'retry'}],
+   free:[4,'答對了！自己選一拳。','拿手拳也會輸。對手的愛心用完，你就贏！',()=>choose(),{rock:'last-rock',scissors:'last-scissors',paper:'last-paper'}],
+   skill:[1,'獨角仙還有 2 顆愛心。','出拳前，先點「用加油拳」。',()=>btn('use',icon('bolt')+'用加油拳'),{use:'boost'}],
+   boost:[2,'加油拳發動！','試試布！猜贏，攻擊力從 1 變成 2。',()=>choose('paper',true),{paper:'win'}],
+   win:[3,'布贏了，攻擊力 2！','獨角仙的愛心用完了，你贏了！',solo=>btn('finish',solo?'再玩一次':'選玩法 '+icon('arrow')),{finish:''}]
  };
  for(const [k,title,tip] of [
-  ['rock','你們平手了！','兩邊的星星都不變。'],
-  ['scissors','石頭贏剪刀！','石頭是牠的拿手拳。你還有 3 顆星。'],
-  ['paper','布贏石頭！','你的攻擊力是 1。獨角仙還有 1 顆星。']
+  ['rock','你們平手了！','兩邊的愛心都不變。'],
+  ['scissors','石頭贏剪刀！','石頭是牠的拿手拳。你還有 3 顆愛心。'],
+  ['paper','布贏石頭！','你的攻擊力是 1。獨角仙還有 1 顆愛心。']
  ])trail['last-'+k]=[4,title,tip,solo=>btn('play',solo?'再玩一次':'換我練兩拳'),{play:''}];
  const has=k=>Object.hasOwn(trail,k);
  function show(host,key,retry,skip,answer,animate=true){
    const solo=!skip;
-   const skill=['skill','ambush','win'].includes(key);
+   const skill=['skill','boost','win'].includes(key);
    const [index,title,tip,buttons,actions]=trail[key];
-   const name=skill?'技能練習':'入門練習';
+   const name=skill?'加油拳練習':'入門練習';
    const feedback=retry?'再試一次！':title;
-   const help=retry?'數一數右邊的金星。':tip;
-   const footer=key==='skill'?'對手剩 4 顆星，試試螳螂的埋伏。':key==='first'?'對手先沒星星，你就贏！':key==='star'?'猜贏，對手會有 2 顆星變暗。':key==='free'?'兩邊選好才亮拳。':'練習不計成績';
+   const help=retry?'數一數右邊的紅心。':tip;
+   const footer=key==='skill'?'每人每局一次，猜輸或平手也會用掉。':key==='boost'?'拿手拳猜贏也只算 2。':key==='first'?'對手的愛心用完，你就贏！':key==='star'?'猜贏，對手會有 2 顆愛心變暗。':key==='free'?'兩邊選好才亮拳。':'練習不計成績';
    host.innerHTML=`<section class="drill-sheet" data-drill="${key}" data-part="${skill?'skill':'first'}" ${retry?'data-retry':''}>
     <header class="guide-top"><strong>${name}</strong><span>${index} / ${skill?3:4}</span>${skip}</header>
     <div class="drill-body">
@@ -9322,10 +9043,10 @@ const LobbyTour=(()=>{
  const steps=[
    {key:'language',target:'#trail > [data-display]',title:'嗨，我是小瓢！',text:'點右上角的地球，選注音、中文或英文。'},
    {key:'mode',target:'.home-console [data-mode=intro][data-act=switchRule]',title:'先玩入門版！',text:'點入門版，學猜拳。'},
-   {key:'rules',target:'.guide-book',title:'每人有 5 顆星。',text:'點遊戲規則，跟我出拳！'},
+   {key:'rules',target:'.guide-book',title:'每人有 5 顆愛心。',text:'點遊戲規則，跟我出拳！'},
    {key:'practice',target:'.home-console [data-act="teach"]',title:'出一樣就平手！',text:'平手不攻擊。點練習，試兩拳。'},
-   {key:'skill',target:'.home-console [data-mode=standard]',title:'試試螳螂的技能！',text:'點標準版，學埋伏。'},
-   {key:'choose',target:'.home-console .rule-pick',title:'想怎麼玩？',text:'入門版只猜拳，標準版還能用技能。'},
+   {key:'skill',target:'.home-console [data-mode=standard]',title:'試試加油拳！',text:'點標準版，一起練。'},
+   {key:'choose',target:'.home-console .rule-pick',title:'想怎麼玩？',text:'入門版學猜拳，標準版多了加油拳。'},
    {key:'players',target:'.home-console .launch,.game-links',title:'想跟誰玩？',text:'快速開戰直接玩。野外選蟲，雙人輪流玩。'}
  ];
  const extras={key:'extras',target:'.home-console .mini-games,.home-console nav',title:'還能做什麼？',text:'玩小遊戲，或看百科。'};
@@ -9394,7 +9115,7 @@ const LobbyTour=(()=>{
   const learn=$('.learn'),head=learn.querySelector('.lr-head');
   head.innerHTML=`<strong>小瓢　${tour.index+1} / ${steps.length}</strong>${skip()}`;
   const play=learn.querySelector('[data-lesson=play]');
-  if(play)learn.querySelector('.lr-actions').innerHTML=action('play','試用技能 '+icon('arrow',18));
+  if(play)learn.querySelector('.lr-actions').innerHTML=action('play','試用加油拳 '+icon('arrow',18));
   learn.querySelector('.lr-foot').innerHTML=play?action('retry','再練一次'):'';
   isolate([learn]);
   Phonetic.apply(learn);Display.sync();
@@ -9876,146 +9597,67 @@ const Opening=(()=>{
 // A shared-screen result uses player labels instead of addressing both as "你".
 const SkillCoach=(()=>{
  const ability=(b,i)=>b.sides[i].ins.ability;
- const cast=(b,i)=>b.calls[i]?ability(b,i).key:null;
  function who(b,i){
   if(b.mode!=='duel')return i?'對手':'你';
   const s=b.sides[i].label;
   return s&&s!==b.sides[1-i].label?s:'玩家 '+(i+1);
  }
- const tip={
-   shell:'保護 3 拳，對手的拳只有攻擊力 1。',
-   dung:'出拳時攻擊力加 1，對手的拳只有攻擊力 1。',
-   hug:'這拳攻擊力 3，平手也能攻擊。',
-   ambush:'這拳猜贏，攻擊力加 2！',
-   pinch:'這拳對手不能出布。',
-   pupa:'這拳不猜，變蝴蝶補 3 顆星，拿手拳變成布。',
-   speed:'接下來 2 拳，平手也能贏。',
-   poison:'下次被打中時，反擊一次，威力 2。',
-   hide:'能躲過下次的猜拳攻擊。',
-   sting:'立刻攻擊，威力 3。會用掉 2 顆星，至少留 1 顆。',
-   heal2:'補回 2 顆星。',
-   heal3:'補回 3 顆星。'
- };
- function description(a){
-   if(a.key==='fake')return a.name==='八腳連擊'?'立刻攻擊，威力 4。':'這拳不猜，補回 2 顆星。';
-   return tip[a.key]||a.text;
- }
- // The shared paper referee keeps its original log. Change only its on-screen wording.
- function logText(line,power){
-   if(line==='平手，雙方不扣血。')return '平手，這拳不攻擊。';
-   if(typeof power==='number'&&power>0&&/，[^，]+扣 \d+ 血。$/.test(line))
-     return line.replace(/，[^，]+扣 \d+ 血。$/, '，攻擊力 '+power+'。');
-   return line.replace('已經滿血。','星星滿了。')
-     .replace('自扣 ','用了 ').replace('也扣 ','也少了 ').replace('扣 ','少了 ')
-     .replace(' 血。',' 顆星。');
- }
+ function description(a){return a.key==='boost'?'這拳猜贏，攻擊力就是 2。拿手拳也一樣。':a.text}
  function offer(b,i=b.turn||0){
-   const {key}=ability(b,i),me=b.match.players[i],other=b.match.players[1-i];
-   if(me.used)return '技能用過了，來猜拳！';
-   if(key==='sting'){
-    const cost=Math.min(2,me.hp-1);
-    return cost?'立刻攻擊，威力 3。會用掉 '+cost+' 顆星。':'立刻攻擊，威力 3。保留最後 1 顆星。';
-   }
-   if(key==='heal2'||key==='heal3'){
-    const n=key==='heal2'?2:3;
-    return me.hp===5?'能補 '+n+' 顆星，星星滿了先留著！':'現在能補 '+Math.min(n,5-me.hp)+' 顆星。';
-   }
-   if((key==='speed'||key==='hug')&&other.speed)return '對手還在高速飛行，先留著吧！';
-   if(['ambush','hug','dung'].includes(key)){
-    if(other.hide)return '對手能躲過，先留著吧！';
-    if(other.shell)return '對手有硬殼，先留著吧！';
-   }
-   return tip[key]||'也可以留到下一拳。';
+   return b.match.players[i].used?'加油拳用過了，來猜拳！':description(ability(b,i));
  }
  function announce(b){
-   const v=b.preview;
-   if(!v)return '一起看技能！';
-   const keys=[cast(b,0),cast(b,1)];
-   if(v.result!==null)return '星星歸零了，這拳不用猜！';
-   if(v.skip)return '這拳不用猜，幼蟲要變蝴蝶了！';
-   if(keys.every(k=>k==='pinch'))return '兩人都不能出布。';
-   if(keys.includes('pinch'))return who(b,1-keys.indexOf('pinch'))+'不能出布。';
-   if(keys.includes('sting'))return '螫刺命中，接著猜拳！';
-   if(v.players.every(p=>p.speed)&&v.tieWinner===null)return '兩邊一樣快，平手再猜。';
-   if(keys.every(k=>k==='ambush'))return '雙方的攻擊力都加 2！';
-   if(keys.every(k=>k==='dung'))return '雙方的攻擊力都是 1。';
-   if(keys.some(k=>k==='speed'||k==='hug')){
-    return v.tieWinner===null?'平手再猜。':who(b,v.tieWinner)+'這拳平手也贏。';
-   }
-   for(let i=0;i<2;i++){
-    const k=keys[i],rival=v.players[1-i];
-    if((k==='ambush'||k==='dung')&&(rival.hide||rival.shell||keys[1-i]==='dung'))
-      return who(b,1-i)+(rival.hide?'能躲過這一擊。':'只會失去 1 顆星。');
-   }
-   if(keys.every(Boolean))return '兩人都用技能了，來猜拳！';
-   const i=keys[0]?0:1,k=keys[i],p=who(b,i);
-   if(k==='heal2'||k==='heal3'){
-     const gain=v.players[i].hp-b.match.players[i].hp;
-     return p+(gain?'補回 '+gain+' 顆星。':'星星滿了。');
-   }
-   return ({
-    shell:p+'有硬殼保護 3 拳。',
-    dung:p+'的攻擊力加 1。',
-    ambush:p+'的攻擊力加 2。',
-    hide:p+'能躲過下一次攻擊。',
-    poison:p+'被打中時會反擊一次。'
-   })[k]||'接著猜拳吧！';
+   return b.calls.every(Boolean)?'這拳猜贏的人，攻擊力就是 2。':'用加油拳的人猜贏，攻擊力就是 2。';
  }
  function result(b){
-  if(!b.summary)return '';
-  const {diff,log}=b.summary,players=b.match.players;
-  const has=s=>log.some(line=>line.includes(s));
-  const keys=[cast(b,0),cast(b,1)];
-  const left=()=>who(b,0)+'剩 '+players[0].hp+' 顆星，'+who(b,1)+'剩 '+players[1].hp+' 顆星。';
-  if(has('羽化'))return '變成蝴蝶，拿手拳換成布！';
-  if(keys.includes('sting')||has('警戒毒'))return left();
-  if(has('擬態躲過'))return who(b,1-b.striker)+'躲過了！';
-  if(keys.some(k=>k==='heal2'||k==='heal3'))return left();
-  const loser=diff.findIndex(d=>d<0);
-  if(loser<0)return ['ambush','hug','dung','pinch'].some(k=>keys.includes(k))?
-    '平手，技能也用掉了。':'雙方星星都不變。';
-  if(has('減傷'))return (has('硬殼減傷')?'硬殼':'糞球')+'把攻擊力變成 1。';
-  if(has('破平手'))return (has('高速飛行')?'高速飛行':'長臂抱擊')+'讓'+who(b,1-loser)+'贏了！';
-  const power=b.match.power??-diff[loser];
-  const name=['ambush','hug','dung'].includes(keys[1-loser])?ability(b,1-loser).name:has('拿手拳')?'拿手拳':'一般拳';
-  return name+'攻擊力 '+power+'，'+who(b,loser)+'還有 '+players[loser].hp+' 顆星。';
+   if(!b.summary)return '';
+   const loser=b.summary.diff.findIndex(d=>d<0);
+   if(loser<0)return b.calls.some(Boolean)?'平手，加油拳也用掉了。':'雙方的愛心都不變。';
+   const winner=1-loser,players=b.match.players;
+   const name=b.calls[winner]?ability(b,winner).name:b.picks[winner]===players[winner].hand?'拿手拳':'一般拳';
+   return name+'攻擊力 '+b.match.power+'，'+who(b,loser)+'還有 '+players[loser].hp+' 顆愛心。';
  }
  const copy={
    '點右上角的地球，換語言或注音。':'Tap the globe at the top right for languages or Zhuyin.',
-   '出拳前選技能，每場一次。':'Use a skill before picking a move, once per match.',
+   '出拳前選加油拳，每場一次。':'Power Up before picking a move, once per battle.',
    '試放攻擊，看看牠的絕招！':'Tap Try attack to see it in action!',
-   '試放技能，不會用掉次數。':'Try your skill. You’ll still have it for battle.',
+   '學猜拳，或試試加油拳。':'Learn the moves or try Power Up.',
+   '試用加油拳，不會用掉次數。':'Try Power Up. You’ll still have it for battle.',
+   '試用加油拳':'Try Power Up',
+   '試用':'Try',
+   '加油拳，用或留？':'Power Up or save it?',
+   '我準備好了，選用或留':'Choose to use or save Power Up',
    '輸入卡片下方的圖鑑號':'Type the number on your card',
    '沒有卡？輸入 5，點打開。':'No card? Type 5 and tap Open.',
    '點一張卡看絕招！':'Tap a card to see its moves!',
    '共用一台手機，輪流玩。':'Take turns on one device.',
    '輪流出拳，別偷看喔！':'Take turns. No peeking!',
    '打完能看牠的出拳習慣。':'Play to learn its favorite tricks.',
-   '每人有 5 顆星！':'Start with 5 stars each!',
+   '每人有 5 顆愛心！':'Start with 5 hearts each!',
    '猜拳贏了才能攻擊。':'Win the round to attack.',
-   '每人 5 顆星，猜拳贏了才能攻擊。':'Start with 5 stars each. Win a round to attack.',
+   '每人 5 顆愛心，猜拳贏了才能攻擊。':'Start with 5 hearts each. Win a round to attack.',
    '一般拳攻擊力 1，拿手拳攻擊力 2。':'Normal power 1. Special move power 2.',
    '兩人出一樣的拳，平手再猜。':'Same move? Tie! Try again.',
-   '對手的星星先歸零，你就贏！':'Win when your rival runs out of stars!',
-   '雙方的星星一起歸零了。':'Both ran out of stars together.',
-   '星星先歸零就輸了。':'The first to run out of stars loses.',
-   '硬殼把攻擊力變成 1。':'Hard Shell cuts power to 1.',
-   '糞球把攻擊力變成 1。':'Dung Ball cuts power to 1.',
-   '拿手拳配埋伏，攻擊力 4！':'Special move with Ambush. Power 4!',
-   '拿手拳配糞球，攻擊力 3！':'Special move with Dung Ball. Power 3!',
-   '長臂抱擊，攻擊力 3！':'Bear Hug. Power 3!',
-   '長臂抱擊，平手也能攻擊！':'Bear Hug lets you hit on a tie!',
-   '雙方星星都不變。':'Both keep their stars.',
-   '平手，技能也用掉了。':'Tie! The skill is spent.',
-   '出拳前選技能。平手或猜輸也會用掉。':'Use a skill before you pick. Even a tie or loss uses it up.',
-   '先歸零就輸。':'Zero stars? You lose.'
+   '對手的愛心先歸零，你就贏！':'Win when your rival runs out of hearts!',
+   '愛心先歸零就輸了。':'The first to run out of hearts loses.',
+   '用加油拳':'Power Up',
+   '加油拳用過了，來猜拳！':'Power Up spent. Pick a move!',
+   '加油拳留到下一拳。':'Power Up saved for later.',
+   '兩人都用加油拳！':'Both used Power Up!',
+   '加油拳發動！':'Power Up is on!',
+   '這拳猜贏的人，攻擊力就是 2。':'The winner hits with power 2 this round.',
+   '用加油拳的人猜贏，攻擊力就是 2。':'With Power Up, a win hits with power 2.',
+   '雙方的愛心都不變。':'Both keep their hearts.',
+   '平手，加油拳也用掉了。':'Tie! Power Up is spent.',
+   '出拳前選加油拳。平手或猜輸也會用掉。':'Power Up before picking. A tie or loss still uses it up.',
+   '先歸零就輸。':'Zero hearts? You lose.'
  };
  function translate(text){
    if(Object.hasOwn(copy,text))return copy[text];
    const m=text.match(/^(石頭|剪刀|布)是拿手拳(，攻擊力 2)?$/);
    if(m)return PlayEnglish.name(m[1])+' is your special move'+(m[2]?' · Power 2':'');
  }
- return {offer,announce,result,who,translate,description,logText};
+ return {offer,announce,result,who,translate,description};
 })();
 
 // A guided fight always uses the real match. The coach never chooses for a child.
@@ -10086,13 +9728,13 @@ const FirstFight=(()=>{
    if(step==='story')return bubble('<span class="quest-place">歡迎來到</span><span class="quest-place">昆蟲鬥技場！</span>',
      '<span class="quest-language">點右上角的地球，換語言或注音。</span>',
      btn('begin',`和${x.name}出發${icon('arrow',18)}`,'quest-go'));
-   if(step==='mode')return bubble('選一種玩法吧！','學猜拳，或試試技能。');
+   if(step==='mode')return bubble('選一種玩法吧！','學猜拳，或試試加油拳。');
    const std=S.rule==='standard',tried=step==='tried';
-   if(tried)return bubble('換你上場了！',std?'出拳前選技能，每場一次。':'每人 5 顆星，猜拳贏了才能攻擊。');
-   if(std)return bubble(star(x.hand),'試放技能，不會用掉次數。');
-   return bubble(star(x.hand),'試放攻擊，看看牠的絕招！');
+   if(tried)return bubble('換你上場了！',std?'出拳前選加油拳，每場一次。':'每人 5 顆愛心，猜拳贏了才能攻擊。');
+   if(std)return bubble(favorite(x.hand),'試用加油拳，不會用掉次數。');
+   return bubble(favorite(x.hand),'試放攻擊，看看牠的絕招！');
  }
- function star(hand){
+ function favorite(hand){
    return HAND[hand].n+'是拿手拳';
  }
  function entry(x){
@@ -10108,56 +9750,42 @@ const FirstFight=(()=>{
    const i=B.turn,f=B.sides[i],a=f.ins.ability;
    switch(B.phase){
     case 'cover':return ['請交給'+who(i),'另一個人先轉身。'];
-    case 'skills':return ['要用「'+a.name+'」嗎？',SkillCoach.offer(B,i)];
+    case 'skills':return ['用'+a.name+'嗎？',SkillCoach.offer(B,i)];
     case 'announce':{
-     const names=B.calls.map((use,j)=>use?B.sides[j].ins.ability.name:'');
-     const title=names.every(Boolean)?names.join(' ＋ '):who(B.calls[0]?0:1)+'使出'+names.join('');
+     const user=B.calls[0]?0:1;
+     const title=B.calls.every(Boolean)?'兩人都用加油拳！':who(user)+'使出「'+B.sides[user].ins.ability.name+'」';
      return [title,SkillCoach.announce(B)];
     }
     case 'pick':{
-     const title=star(f.hand),rival=B.preview.players[1-i];
-     // Only public effects can change the advice. Never read a secret pick here.
-     if(forbidPaper(i))return [title,'被夾住了，不能出布。'];
-     if(forbidPaper(1-i))return [title,'對手不能出布。'];
-     if(B.calls[i]&&a.key==='hug'&&B.preview.tieWinner===i&&!rival.hide&&!rival.shell)return [title,'長臂抱擊，平手也能攻擊！'];
-     if(B.preview.tieWinner!==null)return [title,B.preview.tieWinner===i?'你平手也贏！':'這拳打平算對手贏。'];
-     if(rival.hide)return [title,'先打中一次，才能解除擬態。'];
-     if(rival.shell)return [title,'硬殼把攻擊力變成 1。'];
-     if(rival.poison)return [title,'打中對手會被反擊，威力 2。'];
-     if(B.calls[1-i]&&B.sides[1-i].ins.ability.key==='dung')return [title,'糞球把攻擊力變成 1。'];
-     if(B.calls[i]&&a.key==='ambush')return [title,'拿手拳配埋伏，攻擊力 4！'];
-     if(B.calls[i]&&a.key==='dung')return [title,'拿手拳配糞球，攻擊力 3！'];
-     if(B.calls[i]&&a.key==='hug')return [title,'長臂抱擊，攻擊力 3！'];
-     if(B.rule==='intro'&&!B.hist.length)return ['每人有 5 顆星！','猜拳贏了才能攻擊。'];
+     if(B.calls[i])return ['加油拳發動！',SkillCoach.description(a)];
+     const title=favorite(f.hand);
+     if(B.rule==='intro'&&!B.hist.length)return ['每人有 5 顆愛心！','猜拳贏了才能攻擊。'];
      if(B.hist.length<=1)return [title,'一般拳攻擊力 1，拿手拳攻擊力 2。'];
      if(B.hist.length===2)return [duel?'偷偷選一拳！':'選一種拳吧！','兩人出一樣的拳，平手再猜。'];
-     return [title,'對手的星星先歸零，你就贏！'];
+     return [title,'對手的愛心先歸零，你就贏！'];
     }
     case 'result':{
-     if(!B.picks.every(Boolean))return ['這拳不用猜！',SkillCoach.result(B)];
-     const same=B.picks[0]===B.picks[1];
-     const title=same?(B.striker<0?'平手！':'出了一樣的拳！'):
+     const title=B.striker<0?'平手！':
       HAND[B.picks[B.striker]].n+'贏'+HAND[B.picks[1-B.striker]].n+'！';
      return [title,SkillCoach.result(B)];
     }
     case 'over':
-     if(!duel)return [B.winner<0?'平手！':B.winner===0?'你贏了！':'差一點！','再玩一場，或試試觀察挑戰。'];
-     if(B.winner<0)return ['平手！','雙方的星星一起歸零了。'];
-     return [who(B.winner)+'贏了！','星星先歸零就輸了。'];
+     if(!duel)return [B.winner===0?'你贏了！':'差一點！','再玩一場，或試試觀察挑戰。'];
+     return [who(B.winner)+'贏了！','愛心先歸零就輸了。'];
     default:return null;
    }
  }
  function roundDetail(){
-   if(B.phase==='skills')return '<div class="quest-rule">出拳前選技能。平手或猜輸也會用掉。</div>';
+   if(B.phase==='skills')return '<div class="quest-rule">出拳前選加油拳。平手或猜輸也會用掉。</div>';
    if(B.phase==='pick'){
      const saved=B.rule==='standard'&&!B.match.players[B.turn].used&&!B.calls[B.turn];
      const fav=B.sides[B.turn].hand;
      const power=B.rule==='intro'&&!B.hist.length?
-       '<span class="quest-power">'+icon('bolt',16)+star(fav)+'，'+powerText(2)+'</span>':'';
-     return '<div class="quest-rule">'+power+(saved?'<span>技能留到下一拳。</span>':'')+'</div>';
+       '<span class="quest-power">'+icon('bolt',16)+favorite(fav)+'，'+powerText(2)+'</span>':'';
+     return '<div class="quest-rule">'+power+(saved?'<span>加油拳留到下一拳。</span>':'')+'</div>';
    }
    if(!['result','over'].includes(B.phase)||!B.summary)return '';
-   // The score changes only after both players reveal. Include heals and zero damage.
+   // The score changes only after both players reveal.
    const rows=B.match.players.map((p,i)=>{
      const label=B.mode==='duel'?'玩家 '+(i+1):i?'對手':'你';
      const move=B.picks[i];
@@ -10177,7 +9805,7 @@ const FirstFight=(()=>{
    if(step&&VIEW==='card'){
     if(step==='mode'){
      label('.scan-play [data-mode=intro] small','猜拳');
-     label('.scan-play [data-mode=standard] small','加技能');
+     label('.scan-play [data-mode=standard] small','加油拳');
     }
     if(step==='ready'||step==='tried'){label('.scan-play .launch','上場挑戰');const go=$('.scan-play .launch');if(go)go.hidden=step==='ready'}
     const panel=$('.quest-bubble');
@@ -10194,15 +9822,14 @@ const FirstFight=(()=>{
      command.querySelector('.done .recap').before(note);note.append(finding);
     }
    }
-   if(B.phase==='cover')label('.turn-screen [data-act=next]',B.afterCover==='skills'?'我來選技能':'我來出拳');
+   if(B.phase==='cover')label('.turn-screen [data-act=next]',B.afterCover==='skills'?'加油拳，用或留？':'我來出拳');
    if(B.phase==='skills'){
-    command.querySelector('[data-act=use-skill]').innerHTML='<strong>用技能</strong><small>每場一次</small>';
+    command.querySelector('[data-act=use-skill]').innerHTML='<strong>用加油拳</strong><small>每場一次</small>';
    }
    if(B.phase==='pick'){
     const prey={rock:'scissors',scissors:'paper',paper:'rock'};
     for(const button of command.querySelectorAll('.throws-new button:enabled')){
      const k=prey[button.dataset.h],b=document.createElement('span');
-     if(k==='paper'&&forbidPaper(1-B.turn))continue;
      b.className='quest-beats';b.innerHTML=`贏 ${fist(k,17)}`;
      b.setAttribute('aria-label','贏'+HAND[k].n);
      button.append(b);
@@ -10492,7 +10119,7 @@ const FieldGuide=(()=>{
 
 // Reload protection is local to a tab. No hands go in URLs, history entries or account data.
 const Progress=(()=>{
- const key='yy-insect-current-v3';
+ const key='yy-insect-current-v4';
  let first=true;
  function read(){
   try{
@@ -10520,7 +10147,7 @@ const Progress=(()=>{
          !saved.match?.players?.every(p=>Object.hasOwn(HAND,p.hand)&&Number.isInteger(p.hp))||
          !saved.picks?.every(h=>!h||Object.hasOwn(HAND,h)))return;
       for(const f of saved.sides){
-        f.ins=BY[f.code];f.name=f.evolved?'柑橘鳳蝶':f.ins.name;
+        f.ins=BY[f.code];f.name=f.ins.name;
       }
       B=saved;
       // A private handoff remains covered, even in the middle of a skill choice.
@@ -10556,6 +10183,8 @@ const ReadAlong=(()=>{
  }
  function sync(){
    mark('.eco-clue,.eco-prompt,body[data-view=scan] .lead,.observe-game,.dex-purpose,.dex-item b,.observe-invite,.learn,.ask-bug,.field-card,.guided-select .can-pick .tile-name,.guided-select .field>span,.guided-select .pair-view b,.guided-select .sticky-go button,.quest-bubble,.quest-replay,.round-guide');
+   if(VIEW==='card')mark('.card-page .facts div:nth-child(-n+2),.card-page [data-move=cast],.card-page .rule-pick small');
+   if(VIEW==='battle')mark('.ab-state,.meter-hand,.command-console .choice,.command-console .report,.command-console .turn-screen .btn');
    if(VIEW==='home')mark('.home-console :is(button,a)');
    if(document.body.dataset.quest||$('.guided-select')){
     mark('.scan-play button,.guided-select .rule-pick b,.guided-select .rule-pick small,.command-console :is(.btn,[data-act=next],.quest-beats,.recap summary),[data-act=fakeAns]');
@@ -10648,15 +10277,13 @@ const Arcade=(()=>{
   if(VIEW==='opening')return {keys:['mantis','rhino'],focus:0,phase:'dawn',mode:2,calls:[false,false],attacker:-1};
   const portrait=VIEW==='card';
   if(portrait){
-    const key=slot.dataset.evolved==='1'?'xuthus':BY[parseHash().code].art;
+    const key=BY[parseHash().code].art;
     return {keys:[BY[Moves.roster[key][2]].art,key],focus:1,phase:'portrait',mode:3,calls:[false,false],attacker:-1,reduced:media.matches};
   }
   const phase=phaseOf(),focus=['cover','skills','pick'].includes(B.phase)?B.turn:0;
   const publicCalls=B.preview||B.summary?B.calls:[false,false];
-  const attacker=phase==='strike'?B.striker:-1,target=attacker<0?null:B.preview.players[1-attacker];
-  return {focus,phase,mode,keys:B.sides.map(artKey),calls:publicCalls,attacker,
-   evaded:!!target?.hide,shell:!!target?.shell,poison:!!target?.poison,
-   interrupt:B.sides.map(f=>f.ins.art==='larva'&&B.preview?.result!=null),winner:B.winner,reduced:media.matches};
+  const attacker=phase==='strike'?B.striker:-1;
+  return {focus,phase,mode,keys:B.sides.map(artKey),calls:publicCalls,attacker,winner:B.winner,reduced:media.matches};
  }
  function fallback(){
   if(!shot||!stage)return;
@@ -10719,8 +10346,8 @@ const Arcade=(()=>{
   if(shot.phase==='strike'&&!media.matches){
    if(a>.46&&!shot.sweep){shot.sweep=true;puff(0,.49,230,7900,.45)}
    const key=shot.keys[shot.attacker];
-   if(a>1.05&&!shot.bang){shot.bang=true;if(!shot.evaded)bang();else ambient()}
-   if(!shot.echo&&!shot.evaded){
+   if(a>1.05&&!shot.bang){shot.bang=true;if(!shot.guest)bang();else ambient()}
+   if(!shot.echo&&!shot.guest){
     if(key==='mantis'&&a>1.29){shot.echo=true;puff(0,.25,9400,840,.38)}
     if((key==='rhino'&&a>1.93)||(key==='longarm'&&a>1.84)){shot.echo=true;puff(0,.42,680,56,.9)}
    }
@@ -10811,7 +10438,7 @@ const Arcade=(()=>{
    <div class="stats"><small>${esc(f.label)}</small><b>${f.name}</b>${life(p.hp,p.hp-(delta||0))}
    <div class="meter-hand">${fist(p.hand,16)}拿手${HAND[p.hand].n}</div></div>
    ${B.rule==='standard'?`<div class="ab-state">${a.name} · ${effectLabels(p,i)}</div>`:''}
-   ${delta?`<strong aria-hidden="true" class="dmg ${delta>0?'plus':''}">${lifeStar()}${p.hp}</strong>`:''}</div>`;
+   ${delta?`<strong aria-hidden="true" class="dmg">${lifeStar()}${p.hp}</strong>`:''}</div>`;
  }
  function punchLine(){
   const h=B.picks,action=B.phase==='reveal';
@@ -10827,7 +10454,7 @@ const Arcade=(()=>{
    const k=B.striker;
    if(k<0)return '<div class="comic-impact"><strong>平手！</strong></div>';
    const [move,color]=Moves.roster[artKey(B.sides[k])];
-   return ribbon(B.evaded?'擬態閃避！':move,B.evaded?'#b8ff9c':color,.4,1.86)+'<div class="speed-rays"></div>';
+   return ribbon(move,color,.4,1.86)+'<div class="speed-rays"></div>';
   }
   if(B.phase==='announce'){
    const both=B.calls.every(Boolean),duration=both?1.47:1.8;
@@ -10856,9 +10483,15 @@ const Arcade=(()=>{
   const rivals={TK7A:'HX3D',HX3D:'TK7A',PW7K:'CJ3F',CJ3F:'PW7K',KF3W:'BE9M',BE9M:'KF3W'};
   SEL.wild=rivals[c]||'HX3D';startWild(SEL.partner,SEL.wild);
  }
+ // The two observation cards perform alone. They never get a playable skill or a rival.
+ function showNames(x){
+  if(x.fake)return x.art==='spider'?['吐絲結網','八腳舞']:['滾一圈','縮成球'];
+  return [Moves.roster[x.art][0],x.ability.name];
+ }
+ function caption(x){return x.fake?x.ability.text:Moves.roster[x.art][3]}
  function card(x){
   if(!x||x.fake&&!fakeSolved(x.code))return '';
-  const [name,color]=Moves.roster[x.art];
+  const [name,special]=showNames(x),color=Moves.roster[x.art][1];
   return `<div class="scan-stage" data-camera-host>
      <div class="scan-name"><span>圖鑑 ${x.no}</span><b data-hero-name>${x.name}</b><small data-hand>${x.fake?'冒牌卡 · 只供觀察':fist(x.hand,23)+'拿手'+HAND[x.hand].n}</small></div>
      <button class="hud-icon call-hero" data-act="arrival">${icon('summon',19)}召喚</button>
@@ -10867,14 +10500,14 @@ const Arcade=(()=>{
     <div class="scan-play" style="--accent:${color}">
      ${FirstFight.card(x)}
      <div class="move-pair" data-rule="${S.rule}">
-      <button data-act="showcase" data-move="strike"><span>${icon('play',16)}試放攻擊</span><b>${name}</b></button>
-      <button data-act="showcase" data-move="cast"><span>${icon('bolt',17)}試放技能</span><b>${x.ability.name}</b></button>
+      <button data-act="showcase" data-move="strike"><span>${icon('play',16)}${x.fake?'看牠動一動':'試放攻擊'}</span><b>${name}</b></button>
+      <button data-act="showcase" data-move="cast"><span>${x.fake?icon('play',16)+'看牠動一動':icon('bolt',17)+'試用'}</span><b>${special}</b></button>
      </div>
      <div class="reaction-pair">
-      <button data-act="showcase" data-move="victory">${icon('cup',20)}勝利動作</button>
-      <button data-act="showcase" data-move="defeat">${icon('courage',21)}落敗動作</button>
+      <button data-act="showcase" data-move="victory">${icon('cup',20)}${x.fake?'好開心':'勝利動作'}</button>
+      <button data-act="showcase" data-move="defeat">${icon('courage',21)}${x.fake?'害羞了':'落敗動作'}</button>
      </div>
-     <div class="move-line" role="status">${x.art==='larva'?'試試「化蛹羽化」，看看牠的新攻擊！':x.fake?'答對了！試試牠的隱藏招式。':Moves.roster[x.art][3]}</div>
+     <div class="move-line" role="status">${caption(x)}</div>
      ${x.fake?'':levelPicker()+`<button class="launch" data-act="instant" data-code="${x.code}">${icon('play')}帶${x.name}上場 ${icon('arrow',18)}</button>`}
     </div>`;
  }
@@ -10896,15 +10529,15 @@ const Arcade=(()=>{
   const next={...sceneState(),phase:'summon'},key=next.keys[1];
   const panel=slot.nextElementSibling;
   panel.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));
-  panel.querySelector('.move-line').textContent=key==='larva'?'試試「化蛹羽化」，看看牠的新攻擊！':x.fake?'答對了！試試牠的隱藏招式。':Moves.roster[key][3];
+  panel.querySelector('.move-line').textContent=caption(x);
   slot.dataset.playing='summon';
   slot.querySelector('.call-hero').innerHTML=icon('skip',17)+'略過';
-  slot.querySelector('.move-cue').innerHTML=`<div class="hero-banner" data-hero="${key}" style="--glow:${Moves.roster[key][1]}"><small>圖鑑 ${x.no}${key==='xuthus'?' ・ 已羽化':''}</small><b>${x.name}</b></div>`;
+  slot.querySelector('.move-cue').innerHTML=`<div class="hero-banner" data-hero="${key}" style="--glow:${Moves.roster[key][1]}"><small>圖鑑 ${x.no}</small><b>${x.name}</b></div>`;
   present(next);
  }
- // Replays never create a match, spend the card's skill or modify its stored form.
+ // Replays never create a match, spend the card's skill or change the printed hand.
  function preview(kind){
-  if(VIEW!=='card'||!slot?.isConnected||!['cast','strike','reset','victory','defeat'].includes(kind))return;
+  if(VIEW!=='card'||!slot?.isConnected||!['cast','strike','victory','defeat'].includes(kind))return;
   const x=BY[parseHash().code];
   if(!x||x.fake&&!fakeSolved(x.code))return;
   const panel=slot.nextElementSibling,cue=slot.querySelector('.move-cue'),line=panel.querySelector('.move-line');
@@ -10921,38 +10554,24 @@ const Arcade=(()=>{
    demoTimer=setTimeout(()=>{
     if(shot!==next||VIEW!=='card'||!slot?.isConnected)return;
     button.classList.remove('playing');slot.removeAttribute('data-playing');
-    line.textContent=x.art==='larva'&&next.keys[1]==='larva'?'試試「化蛹羽化」，看看牠的新攻擊！':x.fake?'答對了！試試牠的隱藏招式。':Moves.roster[next.keys[1]][3];
+    line.textContent=caption(x);
     present(sceneState());
    },Finale.duration*1000);
    return;
   }
-  function restore(evolved){
-   slot.dataset.evolved=evolved?'1':'0';
-   cue.replaceChildren();slot.removeAttribute('data-playing');
-   left.classList.remove('playing');right.classList.remove('playing');
-   if(x.art==='larva'){
-    const form=evolved?'xuthus':'larva',h=evolved?'paper':x.hand;
-    slot.querySelector('[data-hero-name]').textContent=evolved?'柑橘鳳蝶':x.name;
-    slot.querySelector('[data-hand]').innerHTML=fist(h,23)+'拿手'+HAND[h].n;
-    panel.style.setProperty('--accent',Moves.roster[form][1]);
-    left.querySelector('b').textContent=Moves.roster[form][0];
-    right.dataset.move=evolved?'reset':'cast';
-    right.innerHTML=evolved?'〈 回到幼蟲':`<span>${icon('bolt',17)}試放技能</span><b>${x.ability.name}</b>`;
-    line.textContent=evolved?'羽化成功！試試「月牙翼刃」，拿手拳也變成布了。':'試試「化蛹羽化」，看看牠的新攻擊！';
-   }
-   present(sceneState());
-  }
-  if(kind==='reset'){restore(false);return}
-  const skill=kind==='cast',evolved=slot.dataset.evolved==='1';
-  const next={...sceneState(),phase:kind,mode:2,demo:true,attacker:skill?-1:1,calls:[false,skill]};
-  const [name,color,,detail]=Moves.roster[next.keys[1]];
+  const skill=kind==='cast';
+  const next={...sceneState(),phase:kind,mode:x.fake?3:2,demo:true,guest:!!x.fake,attacker:skill?-1:1,calls:[false,skill]};
   left.classList.toggle('playing',!skill);right.classList.toggle('playing',skill);
   slot.dataset.playing=kind;
-  cue.innerHTML=ribbon(skill?x.ability.name:name,color);
-  line.textContent=skill?(x.fake?'冒牌卡的隱藏招式，不能帶進對戰。':x.ability.text):detail;
+  cue.innerHTML=ribbon(showNames(x)[skill?1:0],Moves.roster[x.art][1]);
+  line.textContent=skill?SkillCoach.description(x.ability):caption(x);
+  if(skill)Phonetic.apply(line);
   present(next);
   demoTimer=setTimeout(()=>{
-   if(shot===next&&VIEW==='card'&&slot?.isConnected)restore(evolved||skill&&x.art==='larva');
+   if(shot!==next||VIEW!=='card'||!slot?.isConnected)return;
+   cue.replaceChildren();slot.removeAttribute('data-playing');
+   left.classList.remove('playing');right.classList.remove('playing');
+   present(sceneState());
   },skill?1800:2420);
  }
  function home(){
