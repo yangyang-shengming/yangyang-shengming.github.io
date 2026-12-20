@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#10283a">
+<title>Hungarian vowel harmony in Taiwanese place names — Simon Yang</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:"Helvetica Neue",Arial,sans-serif;background:#0d1d28;color:#edf2f4;overscroll-behavior:none}
+:root{--ink:#10293b;--muted:#4a626d;--green:#007568;--orange:#ae421c;--rule:#bccdc7;--cream:#faf8ee;--glow:#65edc2;--hot:#ff9466;--base:#0e2737}
+button,a{font:inherit;cursor:pointer;color:inherit}button{background:none;border:0}button:hover{background:#809fa22b}button:focus-visible,a:focus-visible{outline:3px solid #309cf8;outline-offset:3px}button:disabled{opacity:.38;cursor:default}
+p,h1,h2,h3{margin:0}button{touch-action:manipulation}#audience{position:absolute;inset:0 0 58px;overflow:hidden;touch-action:pan-y}#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--z,1));overflow:hidden}
+section{display:none;position:absolute;inset:0;width:1280px;height:720px;background:var(--cream);color:var(--ink);padding:70px 80px 60px;overflow:hidden}
+section.on{display:block;animation:appear .38s ease-out both}section.dark{background:var(--base);color:var(--cream);--ink:var(--cream);--green:var(--glow);--orange:var(--hot);--muted:#c2d3d9;--rule:#536a77}
+.front,.assume b.front{color:var(--green)}.back{color:var(--orange)}
+h2{font-size:49px;font-weight:650;line-height:1.08;letter-spacing:-1.9px;text-wrap:balance}
+.lede{font-size:25px;letter-spacing:-.2px;line-height:1.32;margin-top:17px;color:var(--muted)}
+footer{position:absolute;bottom:27px;left:80px;right:80px;color:var(--muted);font-size:16px;line-height:21px;display:flex;align-items:end;justify-content:space-between;gap:16px}
+.cite{max-width:1000px}.folio{display:flex;align-items:center;gap:20px;letter-spacing:1px;font-variant-numeric:tabular-nums;font-size:17px}
+.dots{display:flex;gap:6px}.dots i{display:block;height:5px;width:15px;background:var(--rule);border-radius:1px}.dots .lit{background:var(--green)}
+.dark .dots .lit{background:var(--glow)}
+.cover{padding-top:0}.coverbody{position:absolute;inset:70px auto 64px 80px;width:675px;display:flex;flex-direction:column;justify-content:space-between}
+.course,.context{font-size:20px;font-weight:600;color:var(--muted);letter-spacing:2.5px;text-transform:uppercase}
+h1{font-size:89px;line-height:.99;font-weight:650;letter-spacing:-4.7px}h1 span{color:#c5d9de;font-weight:400}.author{width:350px;font-size:29px}.cover footer{left:580px;right:auto;bottom:68px}.cover .cite,.cover .dots{display:none}
+.letterart{position:absolute;right:0;width:545px;height:720px;top:0;overflow:hidden;user-select:none;pointer-events:none}
+.letterart svg{height:100%;width:100%;font-weight:800;font-size:573px;letter-spacing:-26px}
+.letterart .type{animation:lift 1.15s cubic-bezier(.2,.8,.19,1) both}.letterart .type:nth-child(2){animation-delay:.18s}
+.letterart .outline{fill:transparent;stroke-width:1.55px;animation:ink 1.8s ease-out both;stroke-dasharray:2700;stroke-dashoffset:2700}
+table{width:100%;border-collapse:collapse;font-size:29px;line-height:1.18}
+th,td{text-align:left;padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}thead th{font-size:21px;color:var(--muted);font-weight:600;border-bottom:2px solid var(--ink)}
+tbody th{font-weight:400}td{font-variant-numeric:tabular-nums}.written{display:grid;grid-template-columns:1fr 1fr;margin:50px 0 36px}
+.written>div>span{font-size:91px;line-height:1.1;letter-spacing:-4px;font-weight:500}
+.written p{font-size:25px;color:var(--muted);margin-top:7px}
+.written b{display:inline-block;animation:join .85s cubic-bezier(.23,.8,.2,1) .22s both}
+.cases td.front,.cases td.back{font-weight:bold}.cases tr td:nth-child(2){color:var(--muted)}
+.pairgrid{display:grid;grid-template-columns:17% 42% 41%;margin-top:52px;align-items:center}
+.pairgrid>div{border-bottom:1px solid var(--rule);height:126px;display:flex;align-items:center;gap:17px}
+.pairgrid>div:nth-child(-n+3){height:65px;border-bottom:2px solid var(--ink)}
+.colname,.initial{font-size:33px;font-weight:600}.colname span{font-size:25px;font-weight:400;color:var(--muted)}
+.tw{font-size:58px;letter-spacing:-2px;gap:0!important}.tw b{font-weight:600;transition:color .5s ease}.tw span{font-size:28px;color:var(--muted);margin-left:20px;letter-spacing:2px;font-family:"Microsoft JhengHei",sans-serif}
+.pairs[data-step="1"] .nf{color:var(--green)}.pairs[data-step="1"] .nb{color:var(--orange)}.assume{margin-top:41px;font-size:30px}
+.switches,.choice{display:flex;gap:30px}.switches{margin:32px 0 6px}
+.switches button,.choice button{padding:8px 0 9px;font-size:23px;border-bottom:3px solid transparent;color:var(--muted)}
+.switches button[aria-pressed=true],.choice button[aria-pressed=true]{color:var(--green);border-color:currentColor;font-weight:bold}
+.theory[data-step="1"] button[aria-pressed=true]{color:var(--hot)}.trace{width:1080px;margin:5px auto}
+.traceRow{height:174px;display:grid;grid-template-columns:repeat(3,1fr);position:relative;text-align:center}.traceRow+.traceRow{border-top:1px solid var(--rule)}
+.syll{font-size:68px;font-weight:bold;line-height:1.05;letter-spacing:-2px;padding-top:65px;transition:color .4s,opacity .4s}
+.syll small{display:block;margin-top:8px;font-weight:400;font-size:21px;color:var(--muted);letter-spacing:.3px}
+.traceRow svg{position:absolute;inset:0;width:100%;pointer-events:none}
+.link{fill:none;stroke:var(--hot);stroke-width:4;stroke-linecap:round;stroke-dasharray:1100;animation:line 1.15s ease both}
+.link.local{stroke:var(--glow)}[data-step="1"] .link.local,[data-step="0"] .link.remote{display:none}
+[data-step="1"] .skip{opacity:.64}.take{margin-top:35px;font-size:30px;color:var(--cream);line-height:1.27}
+.legend{display:flex;gap:45px;align-items:center;margin:30px 0 18px;font-size:22px;color:var(--muted)}
+.legend .front,.legend .back{font-weight:600}.forms th,.forms td{padding:12px 12px 12px 5px}.forms td:not(:nth-child(2)){font-weight:bold}
+.forms tr{transition:opacity .45s,background .45s}
+.results[data-step="0"] .south{opacity:.28}.results[data-step="0"] .north{background:#e3efe7}
+.forms .unc{background:#ffe4d0}.forms td:nth-child(2){color:var(--muted)}.outcome{position:relative;margin-top:22px;height:87px}
+.outcome>p,.sums{position:absolute;inset:0;display:flex;align-items:center;gap:8px;font-size:32px}
+.sums{justify-content:space-between;font-size:24px}.sums strong{font-size:33px;letter-spacing:-1px;margin-left:8px;font-weight:400}.sums strong b{font-size:44px;font-weight:600}.sums>div:first-child b{color:var(--green)}
+.missing{font-size:21px;color:var(--muted)}
+.rankline{margin-top:41px;display:grid;grid-template-columns:22% 39% 39%;color:var(--muted);text-align:center;font-size:21px;font-weight:600;line-height:1.45}
+.rankline>div:first-child{text-align:left}.rankline>div:nth-child(2){color:var(--green)}
+.tableau{table-layout:fixed;margin-top:11px}.tableau th,.tableau td{padding:13px 5px;text-align:center}.tableau thead th{color:var(--ink);font-size:24px}.tableau th:first-child{width:22%;text-align:left}.tableau thead small{display:block;font-size:18px;color:var(--muted);font-weight:400;margin-top:6px}
+.tableau :is(th,td):nth-child(2),.tableau :is(th,td):nth-child(4){border-right:1.5px dashed #96a8a6}.tableau :is(th,td):nth-child(3){border-right:3px solid var(--ink)}
+.tableau td{font-size:32px}.tableau tr,.tableau td{transition:background .35s}
+.ot[data-step="0"] .fatal span{visibility:hidden}.ot:not([data-step="0"]) .fatal{background:#fbe1d2;color:var(--orange);font-weight:bold}.ot[data-step="2"] .ca{background:#c5eddc;color:#09594c;font-weight:bold}
+.otExplain{position:relative;margin-top:29px;height:55px}.otExplain p{position:absolute;font-size:28px;font-weight:500}.fine{font-size:18px;color:var(--muted);margin-top:8px}
+.readings{display:grid;grid-template-columns:1fr 1fr;margin-top:58px;gap:55px}.context{font-size:20px;letter-spacing:1.2px}
+.formTitle{font-size:60px;line-height:1.12;margin:12px 0;letter-spacing:-2.5px}.formTitle span{font-weight:600}.detail{color:var(--muted);font-size:24px;line-height:1.35;min-height:80px}.choice button{font-size:21px}.choice button[aria-pressed=true][data-val=B]{color:var(--orange)}.choice button[aria-pressed=true][data-val=X]{color:var(--ink)}
+.comparison{border-top:1px solid var(--rule);margin-top:35px;padding-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:55px;font-size:27px}.comparison strong{margin-left:12px;font-size:46px;letter-spacing:-2px}.comparison div:first-child strong{color:var(--green)}
+#pairNote{margin-top:20px;font-size:23px}
+.echo{display:flex;justify-content:space-between;gap:20px;font-size:89px;letter-spacing:-4px;margin-top:65px}.echo span{font-weight:bold}
+.answer{font-size:42px;letter-spacing:-.8px;max-width:1050px;line-height:1.23;margin-top:36px}.answer strong{color:var(--glow)}.openQ{margin-top:58px;font-size:31px;line-height:1.4}.openQ span{color:var(--muted);font-size:26px}
+[data-from],[data-only]{opacity:0;visibility:hidden;transform:translateY(9px);transition:opacity .4s ease,transform .4s ease,visibility .4s}
+.revealed{opacity:1;visibility:visible;transform:none}
+@keyframes line{from{stroke-dashoffset:1100}to{stroke-dashoffset:0}}@keyframes ink{to{stroke-dashoffset:0}}
+@keyframes appear{from{opacity:.15;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes lift{from{opacity:0;transform:translateY(95px)}to{opacity:1;transform:none}}
+@keyframes join{from{transform:translateX(50px);opacity:0}to{transform:none;opacity:1}}
+@keyframes glow{0%{opacity:.2;transform:translateY(6px)}100%{opacity:1;transform:none}}.flash{animation:glow .42s ease both}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+#toolbar{height:58px;position:absolute;bottom:0;width:100%;padding:0 3vw;display:flex;align-items:center;gap:12px;background:#0d1d28;color:#dbe5e9;transition:opacity .28s}
+#toolbar button,.controls button,.dhead button,.reader a{padding:9px 12px;border-radius:7px;font-size:16px;min-height:38px}
+#toolbar button{display:flex;align-items:center;justify-content:center;min-width:38px}
+#toolbar [data-do=next],#toolbar [data-do=prev]{font-size:33px;line-height:17px;padding-bottom:13px}
+#toolbar svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;fill:none}
+.spacer{flex:1}#progress{display:flex;height:34px;align-items:center;gap:4px}
+#progress button{width:min(32px,3vw);min-width:0;padding:0}
+#progress button:after{content:'';width:100%;background:#49616c;height:4px;border-radius:1px}
+#progress button[aria-current=true]:after{background:var(--glow);height:6px}
+#progress button.done:after{background:#c0ded8}
+.clean #toolbar{opacity:0;pointer-events:none;visibility:hidden}.clean #audience{bottom:0}.clean.idle{cursor:none}
+#sheet{border:0;padding:0;border-radius:14px;width:min(760px,95vw);background:var(--cream);color:var(--ink);max-height:88dvh}
+#sheet::backdrop{background:#05121ec9}.dhead{display:flex;align-items:center;justify-content:space-between;background:var(--cream);padding:21px 25px;position:sticky;top:0;z-index:1}.dhead h2{font-size:29px;letter-spacing:-.5px}.dhead button{font-size:28px;padding:0 10px}
+#contents{padding:0 28px 28px;font-size:17px;line-height:1.48}#contents button{border-bottom:1px solid var(--rule);padding:13px 0;text-align:left;width:100%;display:flex;gap:18px;align-items:center}
+#contents button small{margin-left:auto}#contents button.active{font-weight:650;color:var(--green)}#contents h3{margin:28px 0 12px}
+#contents li{margin:12px 0}#contents p{margin:9px 0}#contents a,#script a{color:var(--green)}
+#speaker,#script{display:none}
+body.presenter #speaker{display:flex;flex-direction:column;min-height:100dvh;color:#edf5f0;max-width:920px;margin:auto;padding:0 24px 24px}
+body:is(.presenter,.reader) #audience,body:is(.presenter,.reader) #toolbar{display:none}
+.consoleTop{position:sticky;top:0;background:#0d1d28;z-index:1;padding:17px 0 11px;border-bottom:1px solid #385264}
+.times{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;font-size:15px;color:#c6d4de}.times strong{font-size:35px;color:var(--glow);font-variant-numeric:tabular-nums}.times strong.late{color:var(--hot)}#timer{min-width:90px}
+.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+.controls button{border:1px solid #4b6274;color:#e5efed}.controls [aria-pressed=true]{color:var(--glow);border-color:var(--glow)}.controls button.primary{background:var(--glow);color:#0c282b;font-weight:bold;border-color:var(--glow)}
+#cueTop{color:var(--glow);font-size:17px;font-weight:700;margin-top:24px}
+#cueTitle{margin:12px 0 18px;font-size:28px;line-height:1.12;letter-spacing:-.4px}
+#words{font-size:var(--reading,30px);letter-spacing:.1px;line-height:1.42}
+#then{margin-top:24px;line-height:1.45;color:#b0c4ce;font-size:19px}#then b{color:var(--hot);display:block;margin-bottom:6px}#helpText{color:#b2cbd5;font-size:14px;margin-top:28px;line-height:1.5}
+.tline{height:5px;background:#394f62;margin-top:16px;border-radius:2px;overflow:hidden}.tline div{background:var(--glow);height:100%;width:0;transition:width .2s linear}
+body.reader{background:var(--cream);color:var(--ink)}.reader #script{display:block;max-width:860px;padding:20px 24px;margin:auto}
+.reader nav{position:sticky;top:0;display:flex;align-items:center;gap:14px;background:var(--cream);padding:8px 0;z-index:5;border-bottom:1px solid var(--rule)}
+.reader nav a{padding-left:0}.reader nav button{color:var(--green);font-weight:bold;font-size:16px}#script>h1{font-size:42px;letter-spacing:-1.5px;margin:40px 0 16px}
+article{padding:30px 0;border-bottom:1px solid var(--rule);break-inside:avoid}article h2{font-size:28px;line-height:1.2;letter-spacing:-.6px}article p{margin:16px 0;line-height:1.53;font-size:21px}article small{font-size:14px;font-weight:bold;display:block;color:var(--green);margin-bottom:6px;letter-spacing:.4px}article p small{font-size:13px;text-transform:uppercase}
+article a{padding:0!important}article .readingRef{color:var(--muted);font-size:14px}
+#script .intro{font-size:17px;line-height:1.5;margin-bottom:15px}
+@media(max-width:780px),(max-height:480px){
+ #toolbar{gap:3px;height:48px;padding:0 9px}#audience{bottom:48px}.clean #audience{bottom:0}
+ #toolbar button{padding:6px 8px;font-size:14px;min-width:32px}#toolbar [data-do=menu] svg,#toolbar [data-do=full] svg{width:17px;height:17px}
+ #progress{display:none}.controls button{font-size:14px;padding:8px}.controls{gap:5px}
+ #speaker #words{font-size:var(--reading,24px)}body.presenter #speaker{padding:0 15px 16px}
+}
+@media(max-width:370px){#toolbar button{padding:5px;min-width:27px;font-size:13px}#toolbar{gap:0}#toolbar [data-do=next],#toolbar [data-do=prev]{font-size:27px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.letterart .outline{stroke-dashoffset:0}}
+@page{size:1280px 720px;margin:0}
+@media print{*{animation:none!important;transition:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{margin:0;background:white}#toolbar,#speaker,nav,dialog,.sr{display:none!important}#audience,#stage{position:static;overflow:visible;transform:none;height:auto}
+section{display:block;position:relative;break-after:page}section:last-child{break-after:auto}.letterart .outline{stroke-dashoffset:0}
+.theory .link{display:none}.theory .switches{display:none}.theory .trace{margin-top:50px}.theory .skip{opacity:1}.theory #prediction{font-size:26px;line-height:1.35}.theory #ending{white-space:nowrap}
+.uncertain .choice{display:none}.uncertain .detail{min-height:86px}#pairNote{font-size:22px}
+.reader #script{padding:0;max-width:none}.reader #script>h1{font-size:25px;margin:0 0 9px}.reader #script .intro{font-size:14px;margin-bottom:3px}
+.reader article:nth-of-type(2n+3){break-before:page}.reader article{padding:23px 0}.reader article h2{font-size:24px}.reader article p{font-size:18px;line-height:1.39;margin:14px 0}.reader article .readingRef{font-size:13px;margin:4px 0}
+}
+
+#phone{display:none}
+@media screen and (orientation:portrait) and (max-width:1000px) {
+ body:not(.clean) #audience{height:56.25vw;bottom:auto;top:0}
+ body:not(.reader,.presenter,.clean) #phone{display:block;position:absolute;inset:56.25vw 0 59px;overflow-y:auto;padding:1.3em 6vw;background:#0d1d28}
+ #phoneCue{font-size:15px;letter-spacing:.2px;font-weight:600;word-spacing:1px;color:var(--glow);margin-bottom:1em}
+ #phoneText{font-size:clamp(18px,5.15vw,30px);line-height:1.45;max-width:32em}
+ #phoneNext{display:block;margin:18px 0;font-size:16px;font-weight:600;padding:12px 14px;border-radius:6px;color:#082b31;background:var(--glow)}
+ #phone small{display:block;font-size:14px;line-height:1.32;color:#b5cad3}
+}
+@media print{
+ body.reader{background:white}
+ .reader article p{font-size:20px;line-height:1.45}
+ .reader article .readingRef{font-size:14px}
+ .reader article small{font-size:15px}
+ .reader article p small{font-size:14px}
+ .reader #script>h1{color:#00675f}
+ .reader article h2{letter-spacing:-.55px}
+ .dots{visibility:hidden}
+}
+</style>
+</head>
+<body>
+<main id="audience" aria-label="Slide presentation">
+<div id="stage">
+<section class="cover dark">
+ <div class="letterart" aria-hidden="true"></div>
+ <div class="coverbody"><p class="course">NYCU &nbsp; / &nbsp; Graduate Phonology</p>
+ <h1>Hungarian<br>vowel harmony<br><span>in Taiwanese<br>place names</span></h1>
+ <p class="author">Simon Yang</p></div>
+</section>
+<section class="puzzle">
+ <h2></h2>
+ <div class="written">
+ <div><span>Taipei<b class="front">ben</b></span><p>“in Taipei”</p></div>
+ <div><span>Táinán<b class="back">ban</b></span><p>“in Tainan”</p></div>
+ </div>
+ <div class="under"><table class="cases"><thead><tr><th>Meaning in this study</th><th>Case</th><th class="front">Front</th><th class="back">Back</th></tr></thead>
+ <tbody><tr><th>I live <strong>in</strong> …</th><td>Inessive</td><td class="front">-ben</td><td class="back">-ban</td></tr>
+ <tr data-from="1"><th>I want to go <strong>to</strong> …</th><td>Illative</td><td class="front">-be</td><td class="back">-ba</td></tr>
+ <tr data-from="1"><th>We talked <strong>about</strong> …</th><td>Delative</td><td class="front">-ről</td><td class="back">-ról</td></tr></tbody></table></div>
+</section>
+<section class="pairs">
+ <h2></h2><p class="lede">One speaker of Hungarian and Mandarin used eight Taiwanese place names.</p>
+ <div class="pairgrid">
+ <div></div><div class="colname">běi <span>“north”</span></div><div class="colname">nán <span>“south”</span></div>
+ <div class="initial">tái</div><div class="tw">Tai<b class="nf">pei</b> <span lang="zh-Hant">台北</span></div><div class="tw">Tai<b class="nb">nan</b> <span lang="zh-Hant">台南</span></div>
+ <div class="initial">zhú</div><div class="tw">Zhu<b class="nf">bei</b> <span lang="zh-Hant">竹北</span></div><div class="tw">Zhu<b class="nb">nan</b> <span lang="zh-Hant">竹南</span></div>
+ </div>
+ <p class="assume" data-from="1">I treat <b class="front">běi</b> as front and <b class="back">tái, zhú and nán</b> as back.</p>
+</section>
+<section class="theory dark">
+ <h2></h2>
+ <div class="switches"><button data-part="0">Local agreement</button><button data-part="1">Full transparency</button></div>
+ <div class="trace" aria-label="Predictions for Taipei and Tainan">
+ <div class="traceRow"><div class="syll back">tái<small>back</small></div><div class="syll front skip">běi<small>front</small></div><div id="ending" class="syll front">-ben<small>front</small></div>
+ <svg viewBox="0 0 1080 170" aria-hidden="true"><path class="link local" d="M900 60 C870 -9 580 -9 540 60"/><path class="link remote" d="M900 60 C850 -12 240 -12 180 60"/></svg>
+ </div>
+ <div class="traceRow"><div class="syll back">tái<small>back</small></div><div class="syll back">nán<small>back</small></div><div class="syll back">-ban<small>back</small></div>
+ <svg viewBox="0 0 1080 170" aria-hidden="true"><path class="link" d="M900 60 C870 -9 580 -9 540 60"/></svg></div>
+ </div>
+ <p class="take" id="prediction"></p>
+</section>
+<section class="results">
+ <h2></h2>
+ <div class="legend"><span class="front">Front suffix</span><span class="back">Back suffix</span><span>† Provisional reading</span></div>
+ <table class="forms">
+ <thead><tr><th>Place name</th><th>Ending</th><th>In</th><th>To</th><th>About</th></tr></thead>
+ <tbody id="formsBody"></tbody></table>
+ <div class="outcome"><p data-only="0">The two accounts differ only on the six <i>běi</i> forms.</p>
+ <div data-from="1" class="sums"><div>Local agreement <strong>5 + 5 = <b>10/11</b></strong></div><div>Full transparency <strong>1 + 5 = <b>6/11</b></strong></div></div></div>
+ <div class="missing" data-from="1">The speaker said Tainan twice. We have no “in Zhunan” form.</div>
+</section>
+<section class="ot">
+ <h2></h2>
+ <p class="lede">Taipei has a back vowel (B) followed by a front vowel (F). The input suffix is <i>-ban</i>.</p>
+ <div class="rankline"><div>Input &nbsp; /BF + B/</div><div>Higher priority</div><div>Lower priority</div></div>
+ <table class="tableau">
+ <thead><tr><th>Candidate</th><th>STEM<small>Keep the stem</small></th><th>NEAR<small>Match the last vowel</small></th><th>BACK<small>Favour a back suffix¹</small></th><th>SUF<small>Keep the suffix</small></th></tr></thead>
+ <tbody><tr class="ca"><th>a. &nbsp; BF-<b class="front">F</b></th><td></td><td></td><td>∗</td><td>∗</td></tr>
+ <tr class="cb"><th>b. &nbsp; BF-B</th><td></td><td class="fatal">∗<span>!</span></td><td></td><td></td></tr>
+ <tr class="cc"><th>c. &nbsp; BB-B</th><td class="fatal">∗<span>!</span></td><td></td><td></td><td></td></tr></tbody></table>
+ <div class="otExplain"><p data-only="0">Each star marks a violation. Higher priorities decide first.</p>
+ <p data-only="1">Row b fails to match the nearest vowel. Row c changes the stem.</p>
+ <p data-only="2"><b class="front">Row a wins with Taipei-ben.</b> Tainan-ban satisfies all four constraints.</p></div>
+ <div class="fine">¹ BACK favours a back suffix when the stem contains a back vowel. The order within each priority group remains open.</div>
+</section>
+<section class="uncertain">
+ <h2></h2>
+ <p class="lede">The AI transcription had no independent human check.</p>
+ <div class="readings">
+ <div><div class="context">D7 &nbsp; / &nbsp; “about Zhubei”</div><p class="formTitle">Zhubei<span id="dWord"></span></p>
+ <p class="detail">The suffix is unclear. Its low second formant supports a tentative back reading.</p><div class="choice" data-choice="d" role="group" aria-label="Zhubei label"></div></div>
+ <div><div class="context">G4 &nbsp; / &nbsp; “to Zhunan”</div><p class="formTitle">Zhunan<span id="gWord"></span></p>
+ <p class="detail">Changing the formant ceiling in Praat shifts median F2 from 1,041 to 1,644 Hz.</p><div class="choice" data-choice="g" role="group" aria-label="Zhunan label"></div></div>
+ </div>
+ <div class="comparison" aria-live="polite"><div>Local agreement <strong id="scoreNear"></strong></div><div>Full transparency <strong id="scoreTrans"></strong></div></div>
+ <p id="pairNote"></p>
+</section>
+<section class="close dark">
+ <h2></h2>
+ <div class="echo">
+ <p>Taipei<span class="front">ben</span></p><p>Táinán<span class="back">ban</span></p>
+ </div>
+ <p class="answer">For this speaker, <strong>five of six</strong> <i>běi</i> forms favour agreement with the nearest vowel.</p>
+ <p class="openQ" data-from="1">Could <i>běi</i> form its own harmony domain?<br><span>The first syllable would then have no influence.</span></p>
+</section>
+</div>
+</main>
+<nav id="toolbar" aria-label="Presentation controls">
+<button data-do="menu" title="Slide list (M)" aria-label="Slide list"><svg viewBox="0 0 24 24"><path d="M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z"/></svg></button>
+<button data-do="prev" aria-label="Previous step" title="Back (Left arrow)">‹</button>
+<div id="progress" aria-label="Slide progress"></div>
+<button data-do="next" aria-label="Next step" title="Next (Space or right arrow)">›</button>
+<span class="spacer"></span><button data-do="script" title="Full script (S)">Script</button>
+<button data-do="present" title="Speaker window (P)">Presenter</button>
+<button data-do="help" aria-label="Controls and references" title="Help and sources (?)">?</button>
+<button data-do="full" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
+</nav>
+<dialog id="sheet"><div class="dhead"><h2 id="dialogTitle"></h2><button data-do="close" aria-label="Close">×</button></div><div id="contents"></div></dialog>
+<aside id="phone"><div id="phoneCue"></div><p id="phoneText"></p><button data-do="next" id="phoneNext"></button><small>Turn your phone sideways for slides only.</small></aside>
+<div id="speaker"></div>
+<div id="script"></div>
+<div id="announcement" class="sr" role="status"></div>
+<script>
+// Spoken text and step durations in seconds. Each row is [seconds, script].
+// Move forward once per paragraph. The clock never changes slides unless Auto is on.
+const talk = [
+ {title:"Hungarian vowel harmony in Taiwanese place names",ref:"Yang, squib §1. Written elicitation, one speaker.",parts:[
+ [25,"Hi, I’m Simon. I asked a Hungarian speaker who also speaks Mandarin how to say “in Taipei” and “in Tainan.” What caught my attention was the tiny vowel after each name."]]},
+ {title:"Why does the suffix change?",ref:"Yang, §2.1, examples 1–3. Lu, Oct. 13, §6.",parts:[
+ [20,"The speaker wrote Taipeiben and Táinánban. Both endings mean “in.” Listen to the last syllable. Ben has a front vowel. Ban has a back vowel."],
+ [21,"That’s vowel harmony. Which vowel in the name guides the choice? I asked him to use each name in three expressions. “I live in,” “I want to go to,” and “we talked about.”"]]},
+ {title:"Four names make two matched pairs",ref:"Yang, §§2.1–2.2 and Table 1. Bartos et al., pp. 782–784.",parts:[
+ [24,"I used eight names. Four make two useful pairs. Taipei and Tainan share tái. Zhubei and Zhunan share zhú. In each pair, the ending changes from běi, meaning north, to nán, meaning south."],
+ [20,"Despite their spellings, Taipei and Zhubei end in the same Mandarin word. I’ll assume that běi has a front vowel, and that tái, zhú and nán have back vowels."]]},
+ {title:"Which vowel controls the suffix?",ref:"Yang, §§1 and 4.1. Hayes & Cziráky Londe, pp. 62–63.",parts:[
+ [24,"Let’s try two predictions. Under local agreement, the suffix follows the nearest vowel. In Taipei, that’s the front vowel in běi. We expect Taipei-ben. In Tainan, nán gives us Tainan-ban."],
+ [28,"In Hungarian, a front vowel can be transparent. We still pronounce it, but the suffix skips over it. If běi were transparent, the earlier vowel in tái would give us Taipei-ban. The prediction for Tainan stays the same. So běi is the real test."]]},
+ {title:"Five of six běi forms take front suffixes",ref:"Yang, Tables 1 and 3. D7 and G4 provisionally count as back.",parts:[
+ [23,"Across three cases, Taipei and Zhubei give us six chances to test these predictions. Five suffixes are front. The one possible exception is the form for talking about Zhubei."],
+ [28,"We have five forms ending in nán. The speaker repeated Tainan in place of Zhunan, leaving one gap. Both accounts get those five right. Altogether, local agreement matches ten out of eleven forms. Full transparency matches six."]]},
+ {title:"Why does Taipei-ben win with two stars?",ref:"Yang, §4.2 and Table 4. Lu, Oct. 6, pp. 2–3. Hayes & Cziráky Londe, pp. 76–77.",parts:[
+ [23,"Here’s my analysis in Optimality Theory. B means back and F means front. I start with the back suffix, ban. Each star marks a violation. What matters is where it falls."],
+ [21,"Row b keeps ban but breaks NEAR. The closest vowel is front. Row c makes that vowel back. Now the suffix agrees, but changing the name breaks STEM."],
+ [29,"Row a keeps the name intact and matches its last vowel. It changes the suffix and goes against the earlier back vowel. Those two costs rank lower, so Taipei-ben wins. For Tainan, both vowels are back. Tainan-ban satisfies every constraint."]]},
+ {title:"How much do two uncertain readings matter?",ref:"Yang, §3.3 and Tables 2–3. Praat via Parselmouth, Jadoul et al. (2018).",parts:[
+ [33,"Two labels are uncertain. I used an AI transcription without a human check. I predict Zhubei-ről, but the transcription suggests Zhubei-ról. The suffix is unclear. For Zhunan, changing one setting in Praat shifts the second formant estimate by over six hundred hertz. I counted both as back."],
+ [23,"If we leave both out, local agreement matches all nine remaining forms. Full transparency matches four. But every complete pair now comes from Taipei and Tainan. No complete pair with zhú remains."]]},
+ {title:"What the Taipei–Tainan contrast tells us",ref:"Yang, §§4.3–5. Hayes & Cziráky Londe, p. 65.",parts:[
+ [19,"So why Taipeiben and Táinánban? For this speaker, the suffix usually follows the nearest vowel. Those five front suffixes after běi give us the clearest evidence."],
+ [27,"There’s another possibility. The speaker might treat běi as a separate part of a compound, with its own harmony domain. Then tái would have no influence. We know which prediction fits better. The exact reason remains open. Thank you."]]}
+];
+const sources=[
+ ["Simon Yang. Hungarian Vowel Harmony in Taiwanese Place Names. Graduate Phonology squib, v4.","The speaker’s written responses and one recording supply all name and suffix data. The paper reports AI assistance with transcription, measurement scripts, analysis, drafting and revision. No independent human check of suffix labels was available."],
+ ["Yu-An Lu. Graduate Phonology. NYCU, 2026.","October 6, pp. 2–3, on agreement and faithfulness. October 13, §6, on the Hungarian inessive."],
+ ["Bruce Hayes & Zsuzsa Cziráky Londe (2006). Stochastic phonological knowledge: the case of Hungarian vowel harmony. Phonology 23, 59–104.","See pp. 62–65 for transparency and compounds, and pp. 76–77 for competing triggers. The four constraints here are a simplified analysis of these names.","https://brucehayes.org/HungarianVH/HayesLondeHungarian2006.pdf#page=4"],
+ ["Huba Bartos, Ákos Bertalan Apatóczky & Imre Hamar (2026). Proposal to expand and modify the rules of orthography and transcription for the romanization of Chinese names and words. Magyar Tudomány 187, 778–785.","Pages 782–784 offer spelling guidance for -ei. The vowel assignments in this talk remain hypotheses.","https://doi.org/10.1556/2065.187.2026.5.17"],
+ ["Yannick Jadoul, Bill Thompson & Bart de Boer (2018). Introducing Parselmouth: A Python interface to Praat. Journal of Phonetics 71, 1–15.","The acoustic check varied the formant ceiling from 4500 to 5500 Hz. All settings use the same recording.","https://doi.org/10.1016/j.wocn.2018.07.001"]
+];
+
+"use strict";
+const $=id=>document.getElementById(id),all=(q,el=document)=>Array.from(el.querySelectorAll(q));
+const slideEls=all('#stage section'), pad=n=>String(n).padStart(2,'0');
+const mmss=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60))
+const params=new URLSearchParams(location.search),mode=params.get('view')||'audience';
+const goURL=(type,hash='')=>{let u=new URL(location.href);u.searchParams.delete('view');if(type)u.searchParams.set('view',type);u.hash=hash;return u.href};
+let dur=0,steps=[];
+talk.forEach((t,i)=>{t.start=dur;t.first=steps.length;t.parts.forEach(([sec,s],j)=>{steps.push({i,j,sec,s,when:dur});dur+=sec});t.end=dur})
+const counts=steps.map(t=>t.s.trim().split(/\s+/).length),wc=counts.reduce((a,b)=>a+b,0)
+const stepFor=(i,j=0)=>talk[i]?.first+Math.max(0,Math.min(j,talk[i].parts.length-1))
+function fromHash(){const r=/^#(\d+)(?:-(\d+))?$/.exec(location.hash);return r&&talk[r[1]-1]?stepFor(+r[1]-1,(+r[2]||1)-1):0}
+const deep=k=>{const {i,j}=steps[k];return '#'+(i+1)+(j?'-'+(j+1):'')}
+let cursor=fromHash(),remote=null,origin=location.origin,port=location.protocol==='file:'?'*':origin
+let clock={elapsed:0,since:0,auto:false,startBeat:0},prevTime=-1
+const elapsed=()=>clock.elapsed+(clock.since?(Date.now()-clock.since)/1000:0)
+function toggleClock(run){clock.elapsed=elapsed();clock.since=run?Date.now():0}
+function send(w,m){if(w&&!w.closed)w.postMessage({squib:'hv4',...m},port)}
+function push(){send(remote,{command:'state',cursor,clock})}
+const cases=[
+ {place:'Taipei',end:'běi',forms:['-ben','-be','-ről']},
+ {place:'Zhubei',end:'běi',forms:['-ben','-be','-ról†']},
+ {place:'Tainan',end:'nán',forms:['-ban','-ba','-ról']},
+ {place:'Zhunan',end:'nán',forms:[null,'-ba†','-ról']}
+]
+function color(s){return !s?'':/e|ő/.test(s)?'front':'back'}
+function repeat(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function setup(){
+ // The two live vowel glyphs echo the e of -ben and a of -ban.
+ $('stage').querySelector('.letterart').innerHTML='<svg viewBox="0 0 545 720" focusable="false">'+
+ [['e',16,344,'#65edc2'],['a',136,669,'#ff9466']].map(([l,x,y,c],i)=>'<g class="type">'+Array.from({length:10},(_,j)=>'<text x="'+(x+(10-j)*(i?-15:15))+'" y="'+(y+(10-j)*(i?7:-7))+'" class="outline" stroke="'+c+'" opacity="'+(.15+.053*j)+'" style="animation-delay:'+(.04*j+.16*i)+'s">'+l+'</text>').join('')+'<text x="'+x+'" y="'+y+'" fill="'+c+'">'+l+'</text></g>').join('')+'</svg>'
+ slideEls.forEach((e,i)=>{
+  let t=talk[i];if(i)e.querySelector('h2').textContent=t.title
+  e.setAttribute('aria-label','Slide '+(i+1)+' of '+talk.length)
+  e.insertAdjacentHTML('beforeend','<footer><span class="cite">'+t.ref+'</span><div class="folio"><span class="dots" aria-hidden="true">'+t.parts.map(()=>'<i></i>').join('')+'</span>'+pad(i+1)+' / '+pad(talk.length)+'</div></footer>')
+  $('progress').insertAdjacentHTML('beforeend','<button data-jump="'+i+'" aria-label="'+(i+1)+'. '+t.title+'" title="'+t.title+'"></button>')
+ })
+ $('formsBody').innerHTML=cases.map((c,i)=>'<tr class="'+(i<2?'north':'south')+'"><th>'+c.place+'</th><td>'+c.end+'</td>'+c.forms.map(s=>'<td class="'+color(s)+(s?.endsWith('†')?' unc':'')+'">'+(s||'Missing')+'</td>').join('')+'</tr>').join('')
+ all('.choice').forEach(el=>el.innerHTML=['Back','Front','Omit'].map((s,i)=>'<button data-val="'+'BFX'[i]+'">'+s+'</button>').join(''))
+}
+let labels={d:'B',g:'B'}
+function recalc(){
+ for(const [key,vals] of [['d',['-ról','-ről','…']],['g',['-ba','-be','…']]]){
+  let val=labels[key],p=$(key+'Word');p.textContent=vals['BFX'.indexOf(val)]+(val==='X'?'':'†');p.className=val==='B'?'back':val==='F'?'front':''
+  all('[data-choice="'+key+'"] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.val===val))
+ }
+ let n=0,near=0,trans=0;
+ cases.forEach((r,i)=>r.forms.forEach((form,j)=>{
+  if(!form)return
+  let v=i===1&&j===2?labels.d:i===3&&j===1?labels.g:color(form)==='front'?'F':'B'
+  if(v==='X')return
+  n++;if((i<2?'F':'B')===v)near++;if(v==='B')trans++
+ }))
+ $('scoreNear').textContent=near+'/'+n;$('scoreTrans').textContent=trans+'/'+n
+ $('pairNote').textContent=({BB:'Both provisional labels count as back. Five complete pairs remain.',XX:'Only the three Taipei–Tainan pairs remain complete.'})[labels.d+labels.g]||'Alternative coding. '+(n-6)+' complete pairs remain, including all three Taipei–Tainan pairs.'
+ repeat(document.querySelector('.comparison'))
+}
+function setPart(i,j){
+ const s=slideEls[i];s.dataset.step=j
+ all('[data-only],[data-from]',s).forEach(a=>{let show=a.hasAttribute('data-only')?j===+a.dataset.only:j>=+a.dataset.from;a.classList.toggle('revealed',show);a.setAttribute('aria-hidden',!show)})
+ all('.dots i',s).forEach((a,k)=>a.classList.toggle('lit',k<=j))
+ if(i===3){
+  all('[data-part]',s).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.part===j))
+  $('ending').innerHTML=j?'-ban<small>back</small>':'-ben<small>front</small>'
+  $('ending').className='syll '+(j?'back':'front');repeat($('ending'))
+  $('prediction').textContent=j?'The suffix skips běi and agrees with tái. Tainan still takes -ban.':'The suffix agrees with the last vowel in each name.'
+ }
+ if(i===6){labels=j?{d:'X',g:'X'}:{d:'B',g:'B'};recalc()}
+}
+function show(k,save=true){
+ cursor=Math.max(0,Math.min(k,steps.length-1))
+ let {i,j}=steps[cursor];clock.startBeat=elapsed()
+ slideEls.forEach((s,h)=>s.classList.toggle('on',h===i))
+ setPart(i,j)
+ $('phoneCue').textContent='Rehearsal    /    '+mmss(steps[cursor].when)+' – '+mmss(steps[cursor].when+steps[cursor].sec)+'    /    Slide '+(i+1)
+ $('phoneText').textContent=steps[cursor].s
+ $('phoneNext').textContent=cursor===steps.length-1?'End of talk':steps[cursor+1].i===i?'Reveal next step':'Next slide'
+ $('phone').scrollTop=0
+ $('phoneNext').disabled=cursor===steps.length-1
+ all('#progress button').forEach((b,h)=>{b.classList.toggle('done',h<i);b.setAttribute('aria-current',h===i)})
+ document.querySelector('[data-do="prev"]').disabled=cursor===0
+ const b=document.querySelector('[data-do="next"]')
+ b.disabled=cursor===steps.length-1;b.title=cursor===steps.length-1?'End of talk':steps[cursor+1].i===i?'Reveal next step (Space)':'Next slide (Space)'
+ $('announcement').textContent='Slide '+(i+1)+'. '+talk[i].title+', step '+(j+1)
+ if(save&&location.hash!==deep(cursor))history.replaceState(null,'',deep(cursor))
+ push()
+}
+function resize(){let a=$('audience');$('stage').style.setProperty('--z',Math.min(a.clientWidth/1280,a.clientHeight/720))}
+function clean(v){document.body.classList.toggle('clean',v);resize()}
+async function full(){
+ if(document.fullscreenElement){await document.exitFullscreen();clean(false);return}
+ if(document.body.classList.contains('clean')){clean(false);return}
+ clean(true);try{await document.documentElement.requestFullscreen()}catch{}
+}
+function modal(kind){
+ let menu=kind==='menu'
+ $('dialogTitle').textContent=menu?'Jump to a slide':'Controls and sources'
+ $('contents').innerHTML=menu?talk.map((t,i)=>'<button data-jump="'+i+'" class="'+(steps[cursor].i===i?'active':'')+'"><b>'+pad(i+1)+'</b>'+t.title+'<small>'+mmss(t.start)+'</small></button>').join(''):'<p><b>Space / →</b> advances one step. <b>←</b> goes back. Swipe horizontally on a touch screen. Use <b>1–8</b> to jump to a slide.</p><p><b>P</b> opens a separate speaker window. Start the timer there. Auto advances at the planned times. Share only the audience window when recording.</p><p><b>F</b> toggles fullscreen. <b>H</b> hides controls. <b>Esc</b> brings them back. <b>M</b> opens the slide list. <b>S</b> opens the script. <b>R</b> resets the presentation.</p><p>On slides 4 and 7, select a prediction or change a provisional label. Moving to a different step restores the scripted example.</p><p>For the widest view on a phone, turn it sideways. Tap the centre of the slide to show hidden controls.</p><h3>Sources and methods</h3><ol>'+sources.map(([title,note,url])=>'<li><b>'+(url?'<a target="_blank" rel="noopener" href="'+url+'">'+title+'</a>':title)+'</b> '+note+'</li>').join('')+'</ol>'
+ $('sheet').showModal();$('sheet').scrollTop=0
+}
+function child(type){
+ let url=goURL(type,deep(cursor))
+ if(type==='script'){window.open(url,'_blank','noopener');return}
+ if(remote&&!remote.closed){remote.focus();push();return}
+ remote=window.open(url,'','popup,width=690,height=830,resizable=yes,scrollbars=yes')
+ if(!remote){$('dialogTitle').textContent='Speaker window blocked';$('contents').innerHTML='<p>Allow pop-ups for this presentation and press P again, or <a href="'+goURL('script',deep(cursor))+'" target="_blank" rel="noopener">read the script in a separate tab</a>.</p>';$('sheet').showModal()}
+}
+function command(kind,n){
+ if(mode==='presenter'&&window.opener&&!window.opener.closed){send(window.opener,{command:'action',kind,n});return}
+ if(mode==='presenter'){if(kind==='next'||kind==='prev')cursor=Math.max(0,Math.min(steps.length-1,cursor+(kind==='next'?1:-1)));if(kind==='reset')cursor=0;if(kind==='clock')toggleClock(!clock.since);clock.startBeat=elapsed();drawSpeaker();return}
+ switch(kind){
+ case 'next':if(cursor<steps.length-1)show(cursor+1);break
+ case 'prev':if(cursor>0)show(cursor-1);break
+ case 'jump':show(stepFor(n));break
+ case 'reset':clock={elapsed:0,since:0,auto:false,startBeat:0};show(0);break
+ case 'clock':toggleClock(!clock.since);push();break
+ case 'auto':clock.auto=!clock.auto;clock.startBeat=elapsed();push();break
+ case 'full':full();break
+ case 'present':child('presenter');break
+ case 'script':child('script');break
+ case 'menu':case 'help':modal(kind);break
+ case 'close':$('sheet').close();break
+ }
+}
+function advance(){
+ if(clock.auto&&clock.since&&elapsed()-clock.startBeat>=steps[cursor].sec){
+  if(cursor===steps.length-1){toggleClock(false);clock.auto=false;push()}else command('next')
+ }
+}
+function setupSpeaker(){
+ document.body.classList.add('presenter');document.title='Speaker notes | Simon Yang'
+ $('speaker').innerHTML='<div class="consoleTop"><div class="times"><strong id="timer">0:00</strong><span>Limit 7:00</span><span id="timeGoal"></span></div><div class="controls"><button data-do="clock" id="run" class="primary">Start timer</button><button data-do="auto" id="auto">Auto off</button><button data-do="reset">Reset</button><span class="spacer"></span><button data-size="-1" aria-label="Smaller text">A−</button><button data-size="1" aria-label="Larger text">A+</button></div><div class="tline"><div id="bar"></div></div></div><div id="cueTop"></div><h2 id="cueTitle"></h2><p id="words"></p><div class="controls"><button data-do="prev" id="sPrev">Back</button><button data-do="next" class="primary" id="sNext">Next</button></div><div id="then"></div><p id="helpText"></p>'
+ drawSpeaker()
+ if(window.opener)send(window.opener,{command:'ready'})
+ setInterval(()=>{tick();if(!window.opener||window.opener.closed){$('helpText').textContent='Detached notes. Open the slides and press P to reconnect.';$('auto').disabled=true}},250)
+}
+function tick(){
+ const e=elapsed();$('timer').textContent=mmss(e);$('timer').classList.toggle('late',e>=390)
+ $('bar').style.width=Math.min(100,100*Math.max(0,e-clock.startBeat)/steps[cursor].sec)+'%'
+}
+function drawSpeaker(){
+ const step=steps[cursor],{i,j,s,when,sec}=step,t=talk[i],nx=steps[cursor+1]
+ $('run').textContent=clock.since?'Pause':clock.elapsed?'Resume':'Start timer'
+ $('auto').textContent=clock.auto?'Auto on':'Auto off';$('auto').setAttribute('aria-pressed',clock.auto)
+ $('timeGoal').textContent='Target '+mmss(when)+' – '+mmss(when+sec)
+ $('cueTop').textContent='Slide '+pad(i+1)+' / 08     —     Part '+(j+1)+' of '+t.parts.length
+ $('cueTitle').textContent=t.title;$('words').textContent=s
+ $('sPrev').disabled=cursor===0;$('sNext').disabled=!nx;$('sNext').textContent=!nx?'End of talk':nx.i===i?'Reveal next step':'Next slide'
+ $('then').innerHTML=nx?'<b>Coming up</b>'+nx.s:'<b>End of talk</b>Stop recording after your last sentence.'
+ $('helpText').textContent='Only share the audience window. Press Space to advance. Auto follows the planned timing while the clock runs. Choose Auto before starting for a hands-free rehearsal.'
+ tick()
+ if(prevTime!==cursor){prevTime=cursor;window.scrollTo(0,0);repeat($('words'))}
+}
+function script(){
+ document.body.classList.add('reader');document.title='English script | Hungarian vowel harmony'
+ $('script').innerHTML='<nav><a id="backlink" href="'+goURL('',location.hash)+'">Open slides</a><span class="spacer"></span><button onclick="print()">Print script</button></nav><h1>Hungarian vowel harmony in Taiwanese place names</h1><p class="intro">Simon Yang &nbsp; / &nbsp; '+wc+' words &nbsp; / &nbsp; Target '+mmss(dur)+'<br>Read the paragraphs aloud. Advance once at each cue. Timing is an estimate.</p>'+talk.map((t,i)=>'<article id="s'+i+'"><small>SLIDE '+pad(i+1)+' &nbsp; / &nbsp; '+mmss(t.start)+' – '+mmss(t.end)+'</small><h2>'+t.title+'</h2>'+t.parts.map(([sec,s],j)=>'<p>'+(j?'<small>'+mmss(steps[t.first+j].when)+' &nbsp; Advance once</small>':'')+s+'</p>').join('')+'<div class="readingRef">'+t.ref+'</div></article>').join('')
+ let a=document.createElement('style');a.textContent='@page{size:A4;margin:15mm 17mm}';document.head.append(a)
+ if(steps[cursor].i)requestAnimationFrame(()=>window.scrollTo(0,$('s'+steps[cursor].i).offsetTop-56))
+}
+function receive(e){
+ if(e.data?.squib!=='hv4'||(e.origin!==origin&&!(location.protocol==='file:'&&e.origin==='null')))return
+ const m=e.data
+ if(mode==='presenter'&&window.opener&&e.source===window.opener&&m.command==='state'){cursor=m.cursor;clock=m.clock;drawSpeaker()}
+ if(mode==='audience'&&remote&&e.source===remote){
+  if(m.command==='ready')push()
+  if(m.command==='action'&&['next','prev','jump','clock','auto','reset'].includes(m.kind))command(m.kind,m.n)
+ }
+}
+function key(e){
+ if(e.altKey||e.ctrlKey||e.metaKey||mode==='script'||$('sheet').open)return
+ if((e.key==='Enter'||e.key===' ')&&document.activeElement?.tagName==='BUTTON')return
+ let k=e.key.toLowerCase(),a={'arrowright':'next',' ':'next','pagedown':'next','enter':'next','arrowleft':'prev','pageup':'prev','r':'reset','t':'clock'}[k]
+ if(mode==='audience'){
+  if(k==='h'||k==='escape'){clean(k==='h'&&!document.body.classList.contains('clean'));return}
+  a=a||{p:'present',f:'full',s:'script',m:'menu','?':'help'}[k]
+  if(k==='home'||k==='end'||/^[1-8]$/.test(k)){e.preventDefault();show(k==='home'?0:k==='end'?steps.length-1:stepFor(+k-1));return}
+ }
+ if(a){e.preventDefault();if(!e.repeat)command(a)}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ const d=b.dataset
+ if(d.jump!=null){if($('sheet').open)$('sheet').close();command('jump',+d.jump)}
+ else if(d.part!=null)show(stepFor(3,+d.part))
+ else if(d.val){labels[b.parentElement.dataset.choice]=d.val;recalc()}
+ else if(d.size){let p=parseFloat(getComputedStyle($('words')).fontSize);document.body.style.setProperty('--reading',Math.max(17,Math.min(54,p+Number(d.size)*2))+'px')}
+ else if(d.do)command(d.do)
+ if(e.detail)b.blur()
+})
+function printDeck(){
+ if(mode!=='audience')return
+ slideEls.forEach((s,i)=>setPart(i,talk[i].parts.length-1))
+ setPart(3,0);$('ending').innerHTML='-ben / -ban<small>local / transparent</small>';$('ending').style.fontSize='50px';$('ending').className='syll'
+ $('prediction').textContent='Local agreement predicts Taipei-ben. Full transparency predicts Taipei-ban. Both accounts predict Tainan-ban.'
+ setPart(6,0);$('pairNote').textContent='Omitting both labels gives 9/9 vs. 4/9. Only the three Taipei–Tainan pairs remain complete.'
+}
+window.addEventListener('message',receive);document.addEventListener('keydown',key)
+if(mode==='script')script()
+else if(mode==='presenter')setupSpeaker()
+else{
+ setup();show(cursor,false);resize();addEventListener('resize',resize)
+ addEventListener('hashchange',()=>show(fromHash(),false))
+ document.addEventListener('fullscreenchange',()=>clean(!!document.fullscreenElement))
+ $('audience').addEventListener('click',e=>{if(e.target.closest('button')||!document.body.classList.contains('clean'))return
+  if(e.clientX<innerWidth*.16)command('prev');else if(e.clientX>innerWidth*.84)command('next');else clean(false)})
+ let idle;document.addEventListener('mousemove',()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),1700)})
+ let t0
+ $('audience').addEventListener('touchstart',e=>{t0=e.target.closest('button')?null:e.touches[0]},{passive:true})
+ $('audience').addEventListener('touchend',e=>{if(!t0)return;let pt=e.changedTouches[0],dx=pt.clientX-t0.clientX,dy=pt.clientY-t0.clientY;t0=null
+ if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){command(dx<0?'next':'prev')}
+ },{passive:true})
+ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').close()})
+ addEventListener('beforeprint',printDeck)
+ addEventListener('afterprint',()=>{$('ending').style.fontSize='';show(cursor,false)})
+ setInterval(advance,130)
+}
+
+</script></body></html>
