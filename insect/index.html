@@ -2176,6 +2176,18 @@ html[lang=en] :is(.meter .stats>b,.scan-name b,.hero-banner b,.cp-info h1){overf
 .nature-guide .dex-tabs a:hover:not([aria-current]){background:#fff9e5}
 .nature-guide .dex-tabs a:focus-visible{outline:3px solid #df9936}
 
+/* A classification tag gives context without hiding the play controls. */
+.animal-label,.tile-animal{display:inline-flex;align-items:center;gap:7px;color:#493114;background:#ffecaa;border:1px solid #efbc49;border-radius:12px;font-size:15px;font-weight:920;line-height:1.4;padding:4px 9px}
+.animal-label>span+span{padding-left:7px;border-left:1px solid #936b32}
+.scan-name .animal-label{position:absolute;bottom:calc(100% + 5px);left:0;text-shadow:none;box-shadow:0 2px 4px #0e282b59}
+.scan-name .animal-label span{color:#442609;font-size:14px;font-weight:900}
+.scan-stage[data-playing] .animal-label{display:none}
+.select-view .tile .tile-animal{font-size:12px;white-space:nowrap;padding:1px 5px}
+@media(max-width:540px){
+ .scan-name .animal-label span{font-size:12px}
+ .select-view .tile .tile-animal{font-size:11px;padding:1px 3px}
+}
+
 /* A field viewer that does not depend on the battle renderer. */
 body[data-view=observe]{background:#e3efe2 radial-gradient(ellipse at top,#fff9df 20%,transparent 75%) no-repeat}
 .observe-game{
@@ -3350,10 +3362,12 @@ const INSECTS=[
   ai:{type:'grace',name:'優雅型',hint:'常常連出兩次布，再換別的拳。'},
   fact:'寬尾鳳蝶是臺灣特有的保育類蝴蝶。雄蝶會趕走闖進地盤的對手，有時連車窗上的倒影也會追！',
   task:'看照片找找後翅的白斑和寬尾巴。遇到野生的寬尾鳳蝶，遠遠看，別追也別抓。'},
- {code:'NX7C',no:'013',mark:'A',art:'spider',group:'蛛形綱',rarity:1,fake:true,mm:25,speed:3,eat:'吃小蟲',meta:'沒有變態',time:'晚上',place:'草地',
-  fact:'蜘蛛有 8 隻腳，身體分成頭胸部和腹部，也沒有觸角和翅膀，所以牠不是昆蟲！牠是蠍子的親戚。'},
- {code:'WP3L',no:'014',mark:'A',art:'pillbug',group:'甲殼綱',rarity:1,fake:true,mm:10,speed:1,eat:'吃落葉',meta:'沒有變態',time:'晚上',place:'落葉堆',
-  fact:'鼠婦（有人叫牠西瓜蟲）長大後有 14 隻腳，是蝦子和螃蟹的親戚，需要潮濕的環境才能呼吸。牠不是昆蟲！'},
+ {code:'NX7C',no:'013',mark:'A',art:'spider',group:'蛛形綱',rarity:1,mm:25,speed:3,eat:'吃小蟲',meta:'沒有變態',time:'晚上',place:'草地',
+  ai:{type:'stubborn',name:'固執型',hint:'贏了常常繼續出同一拳，輸了比較會換。'},
+  task:'看看蜘蛛的腳長在身體的哪一段。',fact:'蜘蛛有 8 隻腳，身體分成頭胸部和腹部，也沒有觸角和翅膀，所以牠不是昆蟲！牠是蠍子的親戚。'},
+ {code:'WP3L',no:'014',mark:'A',art:'pillbug',group:'甲殼動物',rarity:1,mm:10,speed:1,eat:'吃落葉',meta:'沒有變態',time:'晚上',place:'落葉堆',
+  ai:{type:'shy',name:'裝死型',hint:'被打中之後，下一拳常常縮成一團，出石頭。'},
+  task:'找找鼠婦的觸角和一片片的背板。',fact:'鼠婦（有人叫牠西瓜蟲）長大後有 14 隻腳，是蝦子和螃蟹的親戚，需要潮濕的環境才能呼吸。牠不是昆蟲！'},
  {code:'CR15',no:'015',mark:'A',art:'cricket',group:'昆蟲・直翅目',rarity:1,speed:2,eat:'吃植物和蟲',meta:'不完全變態',place:'草叢裡',
   ai:{type:'cycle',name:'規律型',hint:'常常照著石頭、剪刀、布的順序出拳，偶爾會換招。'},
   fact:'雄蟋蟀把兩片前翅互相摩擦，雌蟋蟀就能聽著歌聲找到牠！',
@@ -3403,16 +3417,16 @@ const INSECTS=[
   fact:'雄蟲的胸角在上，頭角在下，合起來像一把鉗子。牠能用這對角夾住對手，再抬起來甩開！',
   task:'從側面看雄蟲的照片，找找兩根角中間的空隙。'}
 ];
-const EXTRA_LABELS={"朽木裡":"Rotting logs","吃蔬果":"Fruit and vegetables","昆蟲・蜚蠊目":"Termites and cockroaches","看看牠的背，成年的馬島蟑螂也沒有翅膀！":"Look at its back. Even grown-up hissing cockroaches have no wings!","看圖找找，肚子旁邊那排小黑點在哪裡？":"Find the row of little black dots along its side.","熱帶森林":"Tropical forests","捕食昆蟲":"Hunts insects","蛛形綱":"Arachnid","昆蟲有六隻腳。蠍子是蛛形動物，牠不是昆蟲！":"Insects have six legs. A scorpion is an arachnid, not an insect!","森林地面":"Forest floor","吃腐爛植物":"Decaying plants","倍足綱":"Millipede","昆蟲有六隻腳。馬陸有好多對腳，牠不是昆蟲！":"Insects have six legs. A millipede has many pairs of legs. It is not an insect!","草地上":"Grass","雜食":"Plants and animals","昆蟲・直翅目":"Crickets and grasshoppers","家蟋蟀的後腳又長又粗，用來跳。聽聲音卻要靠前腳！":"A house cricket jumps with its powerful back legs but listens with its front legs!","找找牠用來聽歌的前腳，再跟後腳比一比。":"Find the legs it hears with. Compare them with its back legs.","泰國":"Thailand","啃樹葉":"Leaves","昆蟲・竹節蟲目":"Stick and leaf insects","身體細細長長，像根樹枝。小紅翅一張開，牠就變得好顯眼！":"Its long, slim body looks like a twig until those little red wings flash into view!","哪根樹枝有腳？找找牠的小紅翅。":"Which twig has legs? Look for the tiny red wings.","樹冠間":"Treetops","這隻是女生。男生的身體比較細長，沒有這麼像一片大葉子。":"This is a female. Males are slimmer and look less like a broad leaf.","從頭往後找，哪幾片小葉子是牠的腳？":"Start at the head. Which little leaves are really legs?","灌木叢":"Shrubs","捕食小蟲":"Catches small insects","昆蟲・螳螂目":"Mantis","從頭頂到腳邊，牠身上突出的部分都像捲起來的枯葉。":"From its head to its legs, parts of its body look like curled, dried leaves.","找找眼睛上方的頭冠，像不像一片枯葉？":"Find the crest above its eyes. Does it look like a dry leaf?","熱帶雨林":"Tropical rainforests","這隻小螳螂還沒長大。牠的中腳和後腳上，有像花瓣的部分。":"This young mantis has petal-shaped lobes on its middle and hind legs.","找找像花瓣的腳，再找找抓蟲的前腳。":"Find the legs that look like petals. Now find the front legs that catch prey.","澳洲雨林":"Australian rainforests","成蟲吃果實":"Adults eat fruit","昆蟲・鞘翅目":"Beetle","這隻雄蟲身上閃著彩色的光。頭前的大夾子其實是牠的大顎！":"The large pincers on this shiny male beetle are actually its jaws!","看看牠背上發亮的翅鞘，你看到幾種顏色？":"How many colors can you see on the shiny wing covers?","穀倉裡":"Grain stores","吃穀物":"Grains","麵包蟲的腳都長在頭後面的胸部，長長的肚子上沒有腳。":"All its legs grow on the thorax, just behind the head. None grow on the long abdomen.","從頭看到尾，小腳都長在哪一端？":"Look from head to tail. At which end are the tiny legs?","東南亞森林":"Southeast Asian forests","成蟲吸樹液":"Adults drink tree sap","圖中的是雄蟲。雌蟲頭上和胸前都沒有這三支長角。":"This is a male. Females do not have the three long horns.","從角的尖端往回看，哪一支長在頭上？":"Trace each horn from tip to base. Which one grows from the head?"};
-for(const {aiFrom,...animal} of [{"code":"MH27","no":"027","fresh":true,"mark":"A","art":"roach","group":"昆蟲・蜚蠊目","meta":"不完全變態","place":"朽木裡","eat":"吃蔬果","rarity":1,"aiFrom":"LM4V","fake":false,"fact":"看看牠的背，成年的馬島蟑螂也沒有翅膀！","task":"看圖找找，肚子旁邊那排小黑點在哪裡？"},{"code":"FS28","no":"028","fresh":true,"mark":"A","art":"scorpion","group":"蛛形綱","meta":"","place":"熱帶森林","eat":"捕食昆蟲","rarity":1,"aiFrom":null,"fake":true,"fact":"昆蟲有六隻腳。蠍子是蛛形動物，牠不是昆蟲！"},{"code":"GM29","no":"029","fresh":true,"mark":"A","art":"millipede","group":"倍足綱","meta":"","place":"森林地面","eat":"吃腐爛植物","rarity":1,"aiFrom":null,"fake":true,"fact":"昆蟲有六隻腳。馬陸有好多對腳，牠不是昆蟲！"},{"code":"HC30","no":"030","fresh":true,"mark":"A","art":"housecricket","group":"昆蟲・直翅目","meta":"不完全變態","place":"草地上","eat":"雜食","rarity":1,"aiFrom":"BE9M","fake":false,"fact":"家蟋蟀的後腳又長又粗，用來跳。聽聲音卻要靠前腳！","task":"找找牠用來聽歌的前腳，再跟後腳比一比。"},{"code":"RS31","no":"031","fresh":true,"mark":"A","art":"redstick","group":"昆蟲・竹節蟲目","meta":"不完全變態","place":"泰國","eat":"啃樹葉","rarity":1,"aiFrom":"RN9T","fake":false,"fact":"身體細細長長，像根樹枝。小紅翅一張開，牠就變得好顯眼！","task":"哪根樹枝有腳？找找牠的小紅翅。"},{"code":"PL32","no":"032","fresh":true,"mark":"A","art":"leafinsect","group":"昆蟲・竹節蟲目","meta":"不完全變態","place":"樹冠間","eat":"啃樹葉","rarity":1,"aiFrom":"HA18","fake":false,"fact":"這隻是女生。男生的身體比較細長，沒有這麼像一片大葉子。","task":"從頭往後找，哪幾片小葉子是牠的腳？"},{"code":"GM33","no":"033","fresh":true,"mark":"A","art":"ghostmantis","group":"昆蟲・螳螂目","meta":"不完全變態","place":"灌木叢","eat":"捕食小蟲","rarity":1,"aiFrom":"CJ3F","fake":false,"fact":"從頭頂到腳邊，牠身上突出的部分都像捲起來的枯葉。","task":"找找眼睛上方的頭冠，像不像一片枯葉？"},{"code":"OM34","no":"034","fresh":true,"mark":"A","art":"orchidmantis","group":"昆蟲・螳螂目","meta":"不完全變態","place":"熱帶雨林","eat":"捕食小蟲","rarity":1,"aiFrom":"TK7A","fake":false,"fact":"這隻小螳螂還沒長大。牠的中腳和後腳上，有像花瓣的部分。","task":"找找像花瓣的腳，再找找抓蟲的前腳。"},{"code":"RS35","no":"035","fresh":true,"mark":"A","art":"rainbowstag","group":"昆蟲・鞘翅目","meta":"完全變態","place":"澳洲雨林","eat":"成蟲吃果實","rarity":1,"aiFrom":"CJ3F","fake":false,"fact":"這隻雄蟲身上閃著彩色的光。頭前的大夾子其實是牠的大顎！","task":"看看牠背上發亮的翅鞘，你看到幾種顏色？"},{"code":"MW36","no":"036","fresh":true,"mark":"A","art":"mealworm","group":"昆蟲・鞘翅目","meta":"完全變態","place":"穀倉裡","eat":"吃穀物","rarity":1,"aiFrom":"LC19","fake":false,"fact":"麵包蟲的腳都長在頭後面的胸部，長長的肚子上沒有腳。","task":"從頭看到尾，小腳都長在哪一端？"},{"code":"AT37","no":"037","fresh":true,"mark":"A","art":"atlas","group":"昆蟲・鞘翅目","meta":"完全變態","place":"東南亞森林","eat":"成蟲吸樹液","rarity":1,"aiFrom":"HX3D","fake":false,"fact":"圖中的是雄蟲。雌蟲頭上和胸前都沒有這三支長角。","task":"從角的尖端往回看，哪一支長在頭上？"}]){
- if(!animal.fake)animal.ai={...INSECTS.find(x=>x.code===aiFrom).ai};
+const EXTRA_LABELS={"朽木裡":"Rotting logs","吃蔬果":"Fruit and vegetables","昆蟲・蜚蠊目":"Termites and cockroaches","看看牠的背，成年的馬島蟑螂也沒有翅膀！":"Look at its back. Even grown-up hissing cockroaches have no wings!","看圖找找，肚子旁邊那排小黑點在哪裡？":"Find the row of little black dots along its side.","熱帶森林":"Tropical forests","捕食昆蟲":"Hunts insects","蛛形綱":"Arachnid","蠍子和蜘蛛都是蛛形動物，走路都用八隻腳。":"Scorpions and spiders are arachnids. Both walk on eight legs.","找出兩隻大螯，再數數走路用的腳。":"Find the two claws. Now count the walking legs.","森林地面":"Forest floor","吃腐爛植物":"Decaying plants","倍足綱":"Millipede","馬陸身體一節一節的，中間大多數的節各有兩對腳。":"Most segments in the middle of a millipede’s body have two pairs of legs each.","看看捲起來的馬陸，牠的頭藏在哪裡？":"Where is the curled-up millipede hiding its head?","草地上":"Grass","雜食":"Plants and animals","昆蟲・直翅目":"Crickets and grasshoppers","家蟋蟀的後腳又長又粗，用來跳。聽聲音卻要靠前腳！":"A house cricket jumps with its powerful back legs but listens with its front legs!","找找牠用來聽歌的前腳，再跟後腳比一比。":"Find the legs it hears with. Compare them with its back legs.","泰國":"Thailand","啃樹葉":"Leaves","昆蟲・竹節蟲目":"Stick and leaf insects","身體細細長長，像根樹枝。小紅翅一張開，牠就變得好顯眼！":"Its long, slim body looks like a twig until those little red wings flash into view!","哪根樹枝有腳？找找牠的小紅翅。":"Which twig has legs? Look for the tiny red wings.","樹冠間":"Treetops","這隻是女生。男生的身體比較細長，沒有這麼像一片大葉子。":"This is a female. Males are slimmer and look less like a broad leaf.","從頭往後找，哪幾片小葉子是牠的腳？":"Start at the head. Which little leaves are really legs?","灌木叢":"Shrubs","捕食小蟲":"Catches small insects","昆蟲・螳螂目":"Mantis","從頭頂到腳邊，牠身上突出的部分都像捲起來的枯葉。":"From its head to its legs, parts of its body look like curled, dried leaves.","找找眼睛上方的頭冠，像不像一片枯葉？":"Find the crest above its eyes. Does it look like a dry leaf?","熱帶雨林":"Tropical rainforests","這隻小螳螂還沒長大。牠的中腳和後腳上，有像花瓣的部分。":"This young mantis has petal-shaped lobes on its middle and hind legs.","找找像花瓣的腳，再找找抓蟲的前腳。":"Find the legs that look like petals. Now find the front legs that catch prey.","澳洲雨林":"Australian rainforests","成蟲吃果實":"Adults eat fruit","昆蟲・鞘翅目":"Beetle","這隻雄蟲身上閃著彩色的光。頭前的大夾子其實是牠的大顎！":"The large pincers on this shiny male beetle are actually its jaws!","看看牠背上發亮的翅鞘，你看到幾種顏色？":"How many colors can you see on the shiny wing covers?","穀倉裡":"Grain stores","吃穀物":"Grains","麵包蟲的腳都長在頭後面的胸部，長長的肚子上沒有腳。":"All its legs grow on the thorax, just behind the head. None grow on the long abdomen.","從頭看到尾，小腳都長在哪一端？":"Look from head to tail. At which end are the tiny legs?","東南亞森林":"Southeast Asian forests","成蟲吸樹液":"Adults drink tree sap","圖中的是雄蟲。雌蟲頭上和胸前都沒有這三支長角。":"This is a male. Females do not have the three long horns.","從角的尖端往回看，哪一支長在頭上？":"Trace each horn from tip to base. Which one grows from the head?"};
+for(const {aiFrom,...animal} of [{"code":"MH27","no":"027","fresh":true,"mark":"A","art":"roach","group":"昆蟲・蜚蠊目","meta":"不完全變態","place":"朽木裡","eat":"吃蔬果","rarity":1,"aiFrom":"LM4V","fact":"看看牠的背，成年的馬島蟑螂也沒有翅膀！","task":"看圖找找，肚子旁邊那排小黑點在哪裡？"},{"code":"FS28","no":"028","fresh":true,"mark":"A","art":"scorpion","group":"蛛形綱","meta":"","place":"熱帶森林","eat":"捕食昆蟲","rarity":1,"aiFrom":"RN9T","fact":"蠍子和蜘蛛都是蛛形動物，走路都用八隻腳。","task":"找出兩隻大螯，再數數走路用的腳。"},{"code":"GM29","no":"029","fresh":true,"mark":"A","art":"millipede","group":"倍足綱","meta":"","place":"森林地面","eat":"吃腐爛植物","rarity":1,"aiFrom":"TK7A","fact":"馬陸身體一節一節的，中間大多數的節各有兩對腳。","task":"看看捲起來的馬陸，牠的頭藏在哪裡？"},{"code":"HC30","no":"030","fresh":true,"mark":"A","art":"housecricket","group":"昆蟲・直翅目","meta":"不完全變態","place":"草地上","eat":"雜食","rarity":1,"aiFrom":"BE9M","fact":"家蟋蟀的後腳又長又粗，用來跳。聽聲音卻要靠前腳！","task":"找找牠用來聽歌的前腳，再跟後腳比一比。"},{"code":"RS31","no":"031","fresh":true,"mark":"A","art":"redstick","group":"昆蟲・竹節蟲目","meta":"不完全變態","place":"泰國","eat":"啃樹葉","rarity":1,"aiFrom":"RN9T","fact":"身體細細長長，像根樹枝。小紅翅一張開，牠就變得好顯眼！","task":"哪根樹枝有腳？找找牠的小紅翅。"},{"code":"PL32","no":"032","fresh":true,"mark":"A","art":"leafinsect","group":"昆蟲・竹節蟲目","meta":"不完全變態","place":"樹冠間","eat":"啃樹葉","rarity":1,"aiFrom":"HA18","fact":"這隻是女生。男生的身體比較細長，沒有這麼像一片大葉子。","task":"從頭往後找，哪幾片小葉子是牠的腳？"},{"code":"GM33","no":"033","fresh":true,"mark":"A","art":"ghostmantis","group":"昆蟲・螳螂目","meta":"不完全變態","place":"灌木叢","eat":"捕食小蟲","rarity":1,"aiFrom":"CJ3F","fact":"從頭頂到腳邊，牠身上突出的部分都像捲起來的枯葉。","task":"找找眼睛上方的頭冠，像不像一片枯葉？"},{"code":"OM34","no":"034","fresh":true,"mark":"A","art":"orchidmantis","group":"昆蟲・螳螂目","meta":"不完全變態","place":"熱帶雨林","eat":"捕食小蟲","rarity":1,"aiFrom":"TK7A","fact":"這隻小螳螂還沒長大。牠的中腳和後腳上，有像花瓣的部分。","task":"找找像花瓣的腳，再找找抓蟲的前腳。"},{"code":"RS35","no":"035","fresh":true,"mark":"A","art":"rainbowstag","group":"昆蟲・鞘翅目","meta":"完全變態","place":"澳洲雨林","eat":"成蟲吃果實","rarity":1,"aiFrom":"CJ3F","fact":"這隻雄蟲身上閃著彩色的光。頭前的大夾子其實是牠的大顎！","task":"看看牠背上發亮的翅鞘，你看到幾種顏色？"},{"code":"MW36","no":"036","fresh":true,"mark":"A","art":"mealworm","group":"昆蟲・鞘翅目","meta":"完全變態","place":"穀倉裡","eat":"吃穀物","rarity":1,"aiFrom":"LC19","fact":"麵包蟲的腳都長在頭後面的胸部，長長的肚子上沒有腳。","task":"從頭看到尾，小腳都長在哪一端？"},{"code":"AT37","no":"037","fresh":true,"mark":"A","art":"atlas","group":"昆蟲・鞘翅目","meta":"完全變態","place":"東南亞森林","eat":"成蟲吸樹液","rarity":1,"aiFrom":"HX3D","fact":"圖中的是雄蟲。雌蟲頭上和胸前都沒有這三支長角。","task":"從角的尖端往回看，哪一支長在頭上？"}]){
+ animal.ai={...INSECTS.find(x=>x.code===aiFrom).ai};
  INSECTS.push(animal);
 }
-const CARD_RULES={"PW7K":{"name":"七星瓢蟲","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"HX3D":{"name":"獨角仙","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"RN9T":{"name":"印度綠糞金龜","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"LM4V":{"name":"台灣長臂金龜","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"TK7A":{"name":"薄翅螳","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"CJ3F":{"name":"台灣扁鍬形蟲","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"BE9M":{"name":"西方蜜蜂","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"YU4P":{"name":"柑橘鳳蝶幼蟲","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"DR7H":{"name":"薄翅蜻蜓","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"KF3W":{"name":"樺斑蝶","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"ST9E":{"name":"印度紅腳竹節蟲","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"AX4R":{"name":"寬尾鳳蝶","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"NX7C":{"name":"蜘蛛","hand":"scissors","ability":{"key":"fake","name":"觀察卡","text":"只觀察，不對戰。"}},"WP3L":{"name":"鼠婦","hand":"rock","ability":{"key":"fake","name":"觀察卡","text":"只觀察，不對戰。"}},"CR15":{"name":"黃斑黑蟋蟀","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"CI16":{"name":"林奈十七年蟬","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"MO17":{"name":"埃及斑蚊","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"HA18":{"name":"墨西哥蜜罐蟻","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"LC19":{"name":"巨首芭切葉蟻","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"TE20":{"name":"北美散白蟻","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"SF21":{"name":"黑水虻","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"LW22":{"name":"普通草蛉","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"CO23":{"name":"洋紅蟲","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"SW24":{"name":"蠶寶寶","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"GW25":{"name":"長頸象鼻蟲","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"HE26":{"name":"長戟大兜蟲","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"MH27":{"name":"馬島蟑螂","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"FS28":{"name":"馬來雨林蠍","hand":null,"ability":{"key":"fake","name":"觀察卡","text":"只觀察，不對戰。"}},"GM29":{"name":"非洲巨人馬陸","hand":null,"ability":{"key":"fake","name":"觀察卡","text":"只觀察，不對戰。"}},"HC30":{"name":"家蟋蟀","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"RS31":{"name":"小紅翅竹節蟲","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"PL32":{"name":"菲律賓葉脩","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"GM33":{"name":"幽靈螳螂","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"OM34":{"name":"蘭花螳螂","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"RS35":{"name":"彩虹鍬形蟲","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"MW36":{"name":"黃粉蟲幼蟲","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}},"AT37":{"name":"南洋大兜蟲","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"}}};
+const CARD_RULES={"PW7K":{"name":"七星瓢蟲","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"HX3D":{"name":"獨角仙","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"RN9T":{"name":"印度綠糞金龜","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"LM4V":{"name":"台灣長臂金龜","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"TK7A":{"name":"薄翅螳","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"CJ3F":{"name":"台灣扁鍬形蟲","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"BE9M":{"name":"西方蜜蜂","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"YU4P":{"name":"柑橘鳳蝶幼蟲","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"DR7H":{"name":"薄翅蜻蜓","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"KF3W":{"name":"樺斑蝶","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"ST9E":{"name":"印度紅腳竹節蟲","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"AX4R":{"name":"寬尾鳳蝶","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"NX7C":{"name":"蜘蛛","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":true},"WP3L":{"name":"鼠婦","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":true},"CR15":{"name":"黃斑黑蟋蟀","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"CI16":{"name":"林奈十七年蟬","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"MO17":{"name":"埃及斑蚊","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"HA18":{"name":"墨西哥蜜罐蟻","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"LC19":{"name":"巨首芭切葉蟻","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"TE20":{"name":"北美散白蟻","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"SF21":{"name":"黑水虻","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"LW22":{"name":"普通草蛉","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"CO23":{"name":"洋紅蟲","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"SW24":{"name":"蠶寶寶","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"GW25":{"name":"長頸象鼻蟲","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"HE26":{"name":"長戟大兜蟲","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"MH27":{"name":"馬島蟑螂","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"FS28":{"name":"馬來雨林蠍","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":true},"GM29":{"name":"非洲巨人馬陸","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":true},"HC30":{"name":"家蟋蟀","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"RS31":{"name":"小紅翅竹節蟲","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"PL32":{"name":"菲律賓葉脩","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"GM33":{"name":"幽靈螳螂","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"OM34":{"name":"蘭花螳螂","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"RS35":{"name":"彩虹鍬形蟲","hand":"scissors","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"MW36":{"name":"黃粉蟲幼蟲","hand":"paper","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false},"AT37":{"name":"南洋大兜蟲","hand":"rock","ability":{"key":"boost","name":"加油拳","text":"出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。"},"nonInsect":false}};
 for(const x of INSECTS)Object.assign(x,CARD_RULES[x.code]);
 const BY=Object.fromEntries(INSECTS.map(x=>[x.code,x]));
 const BY_NO=Object.fromEntries(INSECTS.map(x=>[x.no,x]));
-const REAL=INSECTS.filter(x=>!x.fake);
+const REAL=INSECTS;
 
 /* ---------- 裝置偏好與單次遊戲 ---------- */
 const PREFS='yy-insect-preferences-v1',TAB='yy-insect-play-v1';
@@ -3474,13 +3488,17 @@ function cardPortrait(x){
 function picker(slot,list,sel){
   return `<div class="picker">${list.map(x=>`<button type="button" class="tile h-${x.hand}" data-act="pick" data-slot="${slot}" data-code="${x.code}" aria-pressed="${sel===x.code}">
     ${cardPortrait(x)}<span class="tile-name">${x.name}</span>
-    <span class="tile-meta">${fist(x.hand,21)}<span>${HAND[x.hand].n}</span></span></button>`).join('')}</div>`;
+    ${x.nonInsect?'<span class="tile-animal">不是昆蟲</span>':''}<span class="tile-meta">${fist(x.hand,21)}<span>${HAND[x.hand].n}</span></span></button>`).join('')}</div>`;
 }
 /* ---------- 各頁 ---------- */
 const freshSelection=()=>({partner:null,wild:null,d0:null,d1:null});
 const SEL=freshSelection();
-let guestAnswer='',FRESH=false;
-const fakeSolved=code=>guestAnswer==='no'&&parseHash().code===code;
+let FRESH=false;
+function classification(x){
+ if(!x.nonInsect)return '';
+ const group=({'蛛形綱':'蛛形動物','倍足綱':'倍足類'})[x.group]||x.group;
+ return `<span class="animal-label"><span>不是昆蟲</span><span>${group}</span></span>`;
+}
 
 // Native details preserve the child's choice across changes of language.
 function ecoPicture(item){
@@ -3503,7 +3521,7 @@ let dexReturn='#dex';
 function viewDex(filter='all'){
   dexReturn=filter==='all'?'#dex':'#dex='+filter;
   const entries=filter==='new'?INSECTS.filter(x=>x.fresh):INSECTS;
-  const tabs=[['all','全部'],['new','新卡'],['guests','猜一猜']];
+  const tabs=[['all','全部'],['new','新卡'],['guests','非昆蟲']];
   const nav=tabs.map(([id,label])=>`<a href="${id==='all'?'#dex':'#dex='+id}" ${filter===id?'aria-current="page"':''}><span>${label}</span></a>`).join('');
 
   const entry=x=>`<a class="dex-item" href="#card=${x.code}">${cardPortrait(x)}
@@ -3511,9 +3529,9 @@ function viewDex(filter='all'){
   return `<section class="nature-guide"><h1>昆蟲百科</h1>
     <p class="dex-purpose">點一隻，看看牠住在哪裡！</p>
     <nav class="dex-tabs">${nav}</nav>
-    ${filter==='guests'?'':`<div class="dex-grid">${entries.filter(x=>!x.fake).map(entry).join('')}</div>`}
-    <h2>牠是昆蟲嗎？</h2>
-    <div class="dex-grid">${entries.filter(x=>x.fake).map(entry).join('')}</div></section>`;
+    ${filter==='guests'?'':`<div class="dex-grid">${entries.filter(x=>!x.nonInsect).map(entry).join('')}</div>`}
+    <h2>牠們不是昆蟲，也能對戰！</h2>
+    <div class="dex-grid">${entries.filter(x=>x.nonInsect).map(entry).join('')}</div></section>`;
 }
 function speciesNote(code){
   const sp=ECO[code]?.species;
@@ -3526,26 +3544,20 @@ function viewCard(code,scanned){
   const x=BY[code];
   if(!x)return `<section><h1>找不到這張卡</h1><p>卡號「${esc(code)}」不存在，請再檢查一次。</p><a class="btn" href="#scan">重新輸入</a></section>`;
   const h=HAND[x.hand];
-  let info;
-  if(x.fake){
-    info=fakeSolved(code)?`<div class="fact ok">🎯 <b>識破了！</b>${x.fact}</div>`
-      :`<div class="fact"><p><b>🤔 等一下！牠真的是昆蟲嗎？</b></p><div class="row"><button class="btn" data-act="fakeAns" data-code="${code}" data-v="yes">是昆蟲</button><button class="btn" data-act="fakeAns" data-code="${code}" data-v="no">不是昆蟲</button></div><p class="err">${guestAnswer==='yes'?'再仔細看看牠的腳和身體……數一數有幾隻腳？':''}</p></div>`;
-  }else{
-    info=`<dl class="facts">
+  const info=`<dl class="facts">
       <div><dt>拿手拳</dt><dd>${fist(x.hand,23)} <span>${h.n}</span>　<strong>攻擊力 2</strong></dd></div>
       <div><dt>⚡ ${x.ability.name}</dt><dd><span>${SkillCoach.description(x.ability)}</span> <small>標準版，每場一次</small></dd></div>
       <div><dt>💡 小知識</dt><dd>${x.fact}</dd></div>
       <div><dt>🔎 野外任務</dt><dd>${x.task}</dd></div>
       <div><dt>出拳提示</dt><dd>${x.ai.hint}</dd></div></dl>`;
-  }
   return `<section class="card-page">${ecoQuestion(x)}${Arcade.card(x)}${FirstFight.entry(x,scanned)}
     <div class="first-scan"><b>第一次玩嗎？</b>${lessonButton("intro")}${lessonButton("standard")}</div>
     <div class="cp-grid"><div class="species-portrait">${cardPortrait(x)}
       <div class="c-code">圖鑑 <b>${x.no}</b></div></div><div class="cp-info">
-      <h1>${x.name}</h1><p class="habitat">${[x.place,x.time,x.eat,x.mm&&x.mm/10+' cm'].filter(Boolean).map(v=>'<span>'+esc(v)+'</span>').join('')}</p>${info}${speciesNote(code)}
+      <h1>${x.name}</h1>${classification(x)}<p class="habitat">${[x.place,x.time,x.eat,x.mm&&x.mm/10+' cm'].filter(Boolean).map(v=>'<span>'+esc(v)+'</span>').join('')}</p>${info}${speciesNote(code)}
       <div class="cp-actions">
-      ${x.fake?'':`<button class="btn primary" data-act="goWild" data-code="${code}">🌿 帶牠去野外對戰</button>
-        <a class="btn" href="#observe=${code}">觀察挑戰</a>`}
+      <button class="btn primary" data-act="goWild" data-code="${code}">🌿 帶牠去野外對戰</button>
+        <a class="btn" href="#observe=${code}">觀察挑戰</a>
       <a class="btn ghost" href="${dexReturn}">回昆蟲百科</a></div></div></div></section>`;
 }
 
@@ -3921,7 +3933,7 @@ function viewWild(){
  const a=BY[SEL.partner],b=BY[SEL.wild];
  return `<section class="select-view"><h1>野外挑戰</h1>${modeStrip()}
  <h2><span class="step">1</span>選你的夥伴</h2>${picker('partner',list,SEL.partner)}
- <h2><span class="step">2</span>選野生昆蟲 <button class="btn small" data-act="randomWild">隨機遇見</button></h2>${picker('wild',REAL,SEL.wild)}
+ <h2><span class="step">2</span>選野外對手 <button class="btn small" data-act="randomWild">隨機遇見</button></h2>${picker('wild',REAL,SEL.wild)}
  <div class="sticky-go"><p>${a.name}　對　${b?b.name:'請選對手'}</p><button class="btn primary big" data-act="startWild" ${b?'':'disabled'}>${modeName(S.rule)}版 · 出發！</button></div></section>`;
 }
 function viewDuel(){
@@ -3944,12 +3956,12 @@ function winningHands(){
 }
 function baseRules(){
  return `${winningHands()}<ol><li>每人有 5 顆愛心。兩邊都選好拳，才一起亮拳。猜贏的人可以攻擊。</li>
- <li>一般拳攻擊力 1。每隻昆蟲都有最擅長的<b>拿手拳</b>，攻擊力 2。看卡片正面或畫面上的金框。</li>
+ <li>一般拳攻擊力 1。每位夥伴都有最擅長的<b>拿手拳</b>，攻擊力 2。看卡片正面或畫面上的金框。</li>
  <li>攻擊力 1，對手有 1 顆愛心變暗。攻擊力 2，就有 2 顆愛心變暗。</li>
  <li>平手就再猜，雙方都不攻擊。對手的愛心用完，你就贏！</li></ol>`;
 }
 function skillRules(){
- return `<ol><li>每隻昆蟲都能用<b>加油拳</b>，每人每局一次。出拳前選「用加油拳」或「先留著」。</li>
+ return `<ol><li>每位夥伴都能用<b>加油拳</b>，每人每局一次。出拳前選「用加油拳」或「先留著」。</li>
  <li>用了加油拳，這拳猜贏就是攻擊力 2。拿手拳贏也只算 2。</li>
  <li>猜輸或平手也會用掉。下一拳回到原來的攻擊力。</li></ol>`;
 }
@@ -7167,7 +7179,7 @@ function makeFlier(T,key){
  return {root,tick}
 }
 
-// Observation guests have display-only poses. +Z is forward; the caller owns root.
+// Arthropod companions share battle timing, with an individual charge gesture for each. +Z is forward; the caller owns root.
 function makeGuest(T,key){
  const pi=Math.PI,tau=2*pi,root=new T.Group(),parts=[],sides=[-1,1],worldY=new T.Vector3(0,1,0);
  const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=a=>Math.min(1,Math.max(0,a));
@@ -7672,8 +7684,24 @@ function makeGuest(T,key){
   stick(tip,copper,[0,-.07,.21],[0,-.239,.313],.079,.041);
   stick(tip,copper,[0,-.239,.313],[0,-.346,.279],.041,.011);
   const flash=sparkle(tip.o,0,.089,.25,0x7ce8ff);
+  const clap=sparkle(trunk.o,0,.43,1.83,0xe6fdff);
+  const ripples=[0,1,2].map(i=>{
+   const o=attach(root,new T.Mesh(new T.TorusGeometry(1,.044,5,32),bright(i===1?0xedffff:0x75deff)));
+   o.rotation.y=.41;o.rotation.x=-.11;
+   return o;
+  });
   return (t,h,a,c,m,u,win,loss)=>{
-   const enter=pulse(u,1.35,1.97,2.71,3.31),dance=pulse(a,.21,.59,1.62,2.13);
+   const enter=pulse(u,1.35,1.97,2.71,3.31);
+   const ready=pulse(a,.23,.59,.74,.93),clasp=pulse(a,.73,.923,1.19,1.63);
+   const pop=pulse(a,.88,.942,1.02,1.26);
+   clap.visible=pop>0;clap.rotation.y=.72;clap.scale.setScalar(2.26*pop);
+   ripples.forEach((o,i)=>{
+    const v=clamp((a-.91-.073*i)/.45);
+    o.visible=v>0&&v<1;
+    if(!o.visible)return;
+    o.position.set(0,.81+.033*v,1.82+1.46*ease(v,0,.67));
+    o.scale.setScalar(.083+.91*Math.sqrt(v));o.material.opacity=1-v*v;
+   });
    const sweep=pulse(c,.06,.42,1.29,1.75),happy=pulse(win,.11,.58,1.81,2.4);
    const shy=pulse(loss,.15,.47,1.15,1.61),peek=pulse(loss,1.21,1.67,2.02,2.37);
    face.o.rotation.set(.19*shy-.094*happy,.045*Math.sin(t*2),.11*enter+.19*peek-.13*shy);
@@ -7683,13 +7711,13 @@ function makeGuest(T,key){
     leg.rotation.set(step*.35,step*.48,s*Math.max(0,step));
    }
    for(const {s,arm,palm,fingers,glint} of claws){
-    const wave=(s<0?enter+peek:0)+dance*(.67+s*.32*Math.sin(9*a))+happy;
-    arm.rotation.x=-.42*wave-.12*shy+.049*Math.sin(t*2.8+s);
-    arm.rotation.y=-s*(.56*shy+.145*wave*Math.cos(9*t));
-    palm.rotation.z=s*(.74+.35*wave+.16*Math.cos(12*t)*wave);
-    palm.rotation.y=-s*(.235+.27*shy);
-    for(const f of fingers)f.o.rotation.y=f.side*(.199+.048*Math.sin(t*2)+wave*(.104+.173*Math.cos(14*t)));
-    glint.visible=wave>.2;glint.scale.setScalar(wave*(.43+.36*Math.cos(12*t)));
+    const wave=(s<0?enter+peek:0)+sweep*(.67+s*.32*Math.sin(9*c))+happy;
+    arm.rotation.x=-.42*wave-.12*shy+.049*Math.sin(t*2.8+s)-.67*ready-.179*clasp;
+    arm.rotation.y=s*(.488*ready-.772*clasp-.56*shy-.145*wave*Math.cos(9*t));
+    palm.rotation.z=s*(.74+.35*wave+.16*Math.cos(12*t)*wave+.61*clasp);
+    palm.rotation.y=s*(-.235-.27*shy+.522*clasp+.105*ready);
+    for(const f of fingers)f.o.rotation.y=f.side*(.199+.048*Math.sin(t*2)+wave*(.104+.173*Math.cos(14*t))+.36*ready-.31*clasp);
+    glint.visible=wave>.2||ready>0||pop>0;glint.scale.setScalar(wave*(.43+.36*Math.cos(12*t))+.79*ready+pop);
    }
    chain.forEach((o,i)=>{
     o.rotation.x=.033*Math.sin(2*t-i*.59)+.063*shy-.082*enter;
@@ -7732,28 +7760,54 @@ function makeGuest(T,key){
    segments.push({o:ring.o,legs});
   }
   const glints=sides.map(s=>sparkle(head.o,s*.413,.274,.178,lemon));
+  // Follow the last pair of feet with three low crests; the first meets the opponent on the beat.
+  const crests=[0,1,2].map(i=>{
+   const o=attach(root,new T.Mesh(new T.TorusGeometry(1,.064,6,36,pi),bright(i===1?0xffef97:0xff994e)));
+   o.rotation.y=1.025;o.rotation.x=-.17;return o;
+  });
+  const sparks=Array.from({length:12},(_,i)=>sparkle(root,0,0,0,i%2?lemon:0xffffcd));
   return (t,h,a,c,m,u,win,loss)=>{
    const enter=pulse(u,.81,1.09,1.92,2.63),shy=pulse(loss,.06,.51,1.07,1.72);
    const curl=Math.max(enter,pulse(c,.06,.53,1.11,1.74),shy);
    const greet=pulse(u,2.21,2.63,3,3.32),happy=pulse(win,.17,.44,1.91,2.4);
    const peek=pulse(loss,1.37,1.72,2.08,2.43),dance=pulse(a,.23,.56,1.73,2.18);
    const wave=happy*Math.sin(win*10)+greet*Math.sin(u*14)+peek*Math.sin(loss*11);
-   const radius=1-.724*curl,pitch=.021+.088*curl,start=.502-.56*curl+.048*wave;
-   const rise=(1-curl)*(.32+.023*Math.sin(t*2.38)+.141*happy+.153*greet+.12*peek);
-   head.o.position.set(radius*Math.cos(start),.398+rise,.276+radius*Math.sin(start));
-   head.o.rotation.set(-.142*(1-curl)+.26*curl,-start+.707*(1-curl)+.168*wave,.182*wave);
+   const stomp=pulse(a,.32,.72,.75,.88),tap=pulse(a,.75,.878,.95,1.19);
+   const radius=1-.724*curl,pitch=.021+.088*curl,start=.502-.56*curl+.048*wave+.23*stomp;
+   const rise=(1-curl)*(.32+.023*Math.sin(t*2.38)+.141*happy+.153*greet+.12*peek+.438*stomp-.239*tap);
+   crests.forEach((o,i)=>{
+    const v=clamp((a-.832-.109*i)/.535);
+    o.visible=v>0&&v<1;
+    if(!o.visible)return;
+    const d=ease(v,0,.74);
+    o.position.set(.859+.43*d,.032,1.01+2.27*d);
+    const width=.29+.78*d;
+    o.scale.set(width,.062+.74*Math.sin(pi*v),width);o.material.opacity=1-v*v;
+   });
+   sparks.forEach((o,i)=>{
+    const p=clamp((a-.845-.058*(i%6))/.46),side=i%2?1:-1;
+    o.visible=p>0&&p<1;
+    if(!o.visible)return;
+    const arc=4*p*(1-p);
+    o.position.set(.91+.39*p+side*(.13+.93*p),.05+arc*(.54+.435*(i%4)),1.1+1.42*p+.45*Math.sin(i));
+    o.rotation.set(0,1.23,4*p);o.scale.setScalar(.81*arc);
+   });
+   const belly=.398-.096*curl;
+   head.o.position.set(radius*Math.cos(start),belly+rise,.276+radius*Math.sin(start));
+   head.o.rotation.set(-.142*(1-curl)+.26*curl-.21*stomp+.18*tap,-start+.707*(1-curl)+.168*wave+.34*dance,.182*wave);
    blink.scale.y=1-.91*Math.max(curl,Math.max(0,Math.cos(t*2.48))**97);
    for(const {o,s} of feelers)o.rotation.set(.2*Math.sin(5*t+s)+.23*curl,.19*Math.cos(4*t+s),.24*wave);
    for(let i=0;i<count;i++){
     const {o,legs}=segments[i],d=.232+i*.181;
     const r=Math.sqrt(radius*radius+2*pitch*d),angle=start-(r-radius)/pitch;
     const lifted=1-ease(i,-.2,5),hop=dance*Math.max(0,Math.sin(9*a-.54*i));
-    o.position.set(r*Math.cos(angle),.398+rise*lifted+.075*hop,.276+r*Math.sin(angle));
+    const footfall=clamp((a-.66+.017*i)/.194);
+    o.position.set(r*Math.cos(angle),belly+rise*lifted+.075*hop+.145*Math.sin(pi*footfall),.276+r*Math.sin(angle));
     o.rotation.set(-.392*(1-curl)*lifted,-angle-Math.atan2(pitch,r),0,'YXZ');
     legs.forEach((pair,j)=>{
      const cycle=t*7-.81*i-.39*j,step=(.13+.17*m+.52*dance+.28*happy)*Math.sin(cycle);
      pair.rotation.set(step,.167*step,.125*step);
-     pair.scale.x=1-.38*curl;
+     pair.scale.setScalar(1-.73*curl);
     });
    }
    glints.forEach((o,i)=>{o.visible=happy+greet+peek>0;o.scale.setScalar((happy+greet+peek)*(.5+.36*Math.sin(14*t+i*pi)))});
@@ -7766,7 +7820,7 @@ function makeGuest(T,key){
   metal.emissive.setRGB(.002+hit*.49+power*.072,.001+hit*.145+power*.109,.005+hit*.06+power*.12);
   animate(t,hit,strike,cast,move,summon,victory,defeat);
  }
- tick(0);return {root,tick};
+ tick(0);return {root,tick,companion:true};
 }
 
 
@@ -8070,8 +8124,8 @@ const Moves=(()=>{
   danaus:   ['橙翼鱗粉','#ffac45','BE9M','橙色雙翅揚起一陣鱗粉。'],
   maraho:   ['花瓣旋風','#ff95e1','DR7H','轉身拍翅，捲起花瓣旋風。'],
   stick:    ['長枝橫掃','#c6f27f','PW7K','身體一扭，像一根長樹枝橫掃過去。'],
-  scorpion: ['雙螯揮手','#8dd1ff','MH27','舉起大螯，揮揮手。'],
-  millipede:['小腳踏步','#ffbd87','HC30','好多小腳，一起踏步。'],
+  scorpion: ['雙螯擊掌','#8dd1ff','MH27','張開雙螯，用力拍出一道光波！'],
+  millipede:['千足震波','#ffbd87','HC30','小腳一排排踩下去，震波一路往前跑！'],
   spider:   ['蛛網飛索','#c9bfff','BE9M','射出一張蛛網，把對手纏住。'],
   pillbug:  ['鐵球衝撞','#97e9ff','RN9T','縮成一顆小球，向前滾動撞擊。']
  };
@@ -8146,8 +8200,10 @@ const Moves=(()=>{
        p.z=1.55*thrust-.27*duck;p.y=.91*arc((t-.52)/.66)+.43*arc((t-1.18)/.52);p.rx=.42*force-.31*duck-.14*after;break;
      case 'atlas':
        p.z=1.19*thrust-.29*duck;p.rx=.23*duck-.52*pulse(t,.95,1.21,1.35,1.82);p.y=.22*force;break;
-     case 'scorpion':p.rx=-.13*force;p.ry=.18*Math.sin(10*t)*thrust;break;
-     case 'millipede':p.z=1.21*thrust;p.ry=.18*Math.sin(8*t)*thrust;p.step=thrust;break;
+     case 'scorpion':
+       p.z=.45*thrust-.24*duck;p.rx=.11*duck-.096*force;p.step=.72*thrust;break;
+     case 'millipede':
+       p.z=.77*thrust-.19*duck;p.x=-.33*thrust;p.ry=-.37*thrust+.13*duck;p.step=thrust;break;
      case 'cricket':
        p.z=1.28*thrust-.29*duck;p.y=1.17*arc((t-.65)/.5)+.51*arc((t-1.15)/.49);p.rx=.47*force-.31*duck;break;
      case 'cicada':
@@ -8260,6 +8316,8 @@ const Moves=(()=>{
       }
       case 'mantis':p.x=.48*force-.46*after;p.z=-.5*kick-.48*after;p.rz=.33*kick-.62*after;p.y=.16*bounce+.2*arc((t-1.34)/.57);break;
       case 'stag':p.x=-.85*after;p.z=.21*force-.87*after;p.y=.52*after;p.ry=.94*after;break;
+      case 'scorpion':p.y=.42*bounce;p.z=-.95*kick;p.rz=.18*kick;p.rx=-.28*bounce;break;
+      case 'millipede':p.y=.66*bounce+.26*arc((t-1.74)/.4);p.z=-.78*kick;p.ry=.22*kick;break;
       case 'spider':p.z=.23*kick;p.y=0;p.rz=.14*kick*Math.sin(t*27);break;
       case 'maraho':p.y=1.09*bounce;p.ry=2*pi*step((t-1.06)/.72);break;
       case 'danaus':p.y=0;p.x=.15*Math.sin(t*23)*kick;p.rz=.14*Math.cos(t*23)*kick;break;
@@ -8365,8 +8423,7 @@ const Summon=(()=>{
    const [dark,base,accent]=palette[x.hand||'paper'],cream='#fff9e9';
    box(21,20,588,102,20,dark);
    box(29,30,158,68,14,accent);box(31,32,154,64,12,base);
-   if(x.fake)text(x.ability.name,108,64,35,139,cream);
-   else{
+   {
     c.save();c.translate(36,34);c.scale(.61,.61);c.fillStyle=cream;
     c.fill(new Path2D(handD[x.hand][0]));c.strokeStyle=base;c.lineWidth=5;
     c.lineJoin=c.lineCap='round';c.stroke(new Path2D(handD[x.hand][1]));c.restore();
@@ -8383,7 +8440,6 @@ const Summon=(()=>{
     lines.forEach((line,i)=>c.fillText(line,347,47+i*35,278));
    }else c.fillText(title,347,65,278);
    c.restore();
-   if(x.fake)return;
    const heart=new Path2D('M20 36C17 33 2 23 2 13C2 3 14 0 20 9C26 0 38 3 38 13C38 23 23 33 20 36Z');
    for(let i=0;i<5;i++){
     c.save();c.translate(495+(i<3?i:i-2.5)*36,i<3?25:61);c.scale(.88,.88);
@@ -8414,9 +8470,12 @@ const Summon=(()=>{
    }
    heading(x);
    box(40,629,550,107,15,palette[x.hand||'paper'][1]);
-   text(x.fake?x.ability.text:x.ability.name,315,685,x.fake?44:61,490,'#fff9e9');
+   text(x.ability.name,315,685,61,490,'#fff9e9');
    box(48,757,534,3,1,amber);text('圖鑑  '+x.no,155,805,42,209,'#fff5c8');
-   text(x.fake?'觀察卡':'國王才藝',394,805,37,186,'white');
+   if(x.nonInsect){
+    box(273,771,232,66,18,'#fff6c5');
+    text(Display.en()?'Not an insect':'不是昆蟲',389,805,Display.en()?30:40,211,'#183d35');
+   }else text('國王才藝',394,805,37,186,'white');
    box(522,778,53,53,10,'#ffe084');text(x.mark,548,806,39,48,night);
    map.needsUpdate=true;
   }
@@ -8802,8 +8861,9 @@ function makeArena(T,host,forest){
   const scythe=['mantis','ghostmantis','orchidmantis'].includes(key),jaw=['rhino','stag','longarm','dung','termite','hercules','rainbowstag','atlas'].includes(key);
   const carapace=({mantis:0x71c827,rhino:0x642034,stag:0x5c2730,dung:0x34528a,bee:0xe59815,ladybug:0xf62920,larva:0x74b02a,stick:0x855129,danaus:0xf07224,xuthus:0xf8de65,maraho:0x244071,dragonfly:0x158dd1,
    cricket:0x764328,cicada:0x292738,mosquito:0x464162,honeypot:0x9b4023,leafcutter:0xc34922,termite:0xee9737,
+   spider:0x4c3875,pillbug:0x277b98,scorpion:0x3a5282,millipede:0x924829,
    soldierfly:0x1b2d41,lacewing:0x8cce4b,cochineal:0xfff5df,silkworm:0xffedca,giraffe:0x222236,hercules:0x302625})[key]||0x403948;
-  const trim=({soldierfly:0xfffcde,lacewing:0x639d38,cochineal:0xc62b56,silkworm:0xc69869,termite:0x54221a})[key]??0x251729;
+  const trim=({spider:0x352951,pillbug:0x0a5c80,scorpion:0x182038,millipede:0xcd743f,soldierfly:0xfffcde,lacewing:0x639d38,cochineal:0xc62b56,silkworm:0xc69869,termite:0x54221a})[key]??0x251729;
   const mats=[carapace,trim,scythe?0xffdf63:ExpeditionBugs[key]?.[1]??0xffb332,scythe?0xe9ff88:0xffe8a0].map(color=>new T.MeshPhongMaterial({color,shininess:38,specular:0x9daac2}));
   for(const side of [-1,1]){
    const arm=new T.Group();arm.scale.x=side;arms.add(arm);
@@ -8812,6 +8872,14 @@ function makeArena(T,host,forest){
    const base=V(.1,-.7,0),joint=V(.165,-.13,-.14),elbow=V(-.02,.025,-.31),knuckle=V(-.08,.21,-.35),tip=V(-.25,.38,-.58);
    skin(base,joint,.16,.123,0);bulb(joint,.127,1);
    skin(joint,elbow,.12,.08,0);bulb(elbow,.084,0);
+   if(key==='scorpion'){
+    skin(elbow,knuckle,.079,.125,0);bulb(knuckle,.158,1);
+    for(const d of [-1,1]){
+     const joint=knuckle.clone().add(V(-.091,.112+.092*d,-.135)),claw=knuckle.clone().add(V(-.24,.198+.055*d,-.207));
+     skin(knuckle,joint,.088,.062,0);bulb(joint,.063,0);skin(joint,claw,.062,.012,1);
+    }
+    continue;
+   }
    skin(elbow,knuckle,.088,.07,scythe?0:1);bulb(knuckle,.071,scythe?0:1);
    skin(knuckle,tip,.07,.012,scythe?0:1);
    skin(tip,V(-.325,.407,-.69),.022,0,scythe?3:2);
@@ -8927,7 +8995,7 @@ function makeArena(T,host,forest){
   const {focus:i,phase,attacker,mode,reduced}=s,enemy=1-i,z=i?-1:1;
   const first=mode===0,portrait=mode===3,result=phase==='finish',end=phase==='win',intro=phase==='enter',action=phase==='strike',magic=phase==='cast';
   const j=attacker===-1?0:attacker,miss=attacker===-1;
-  const a=age,move=s.keys[j],spark=action&&!miss&&!s.guest;
+  const a=age,move=s.keys[j],spark=action&&!miss;
   const mini=!!s.mini;
   const summoning=phase==='summon',hero=s.keys[1];
   const curtain=Finale.shot(s,a);
@@ -8946,7 +9014,6 @@ function makeArena(T,host,forest){
    const m=showing?Summon.pose(hero,a):end?Finale.pose(s,k,curtain):Moves.pose(s,a,k),attack=action&&j===k&&!miss;
    // Stage the two travelling attacks in depth. A pass through the opposite
    // starting circle would momentarily put each bug under the wrong name.
-   if(attack&&s.guest)m.z*=.1;
    if(attack&&move==='dragonfly'&&m.z>0)m.z*=.69;
    if(spark&&move==='longarm'){
     const turn=smooth((a-1.11)/.49)*(1-smooth((a-1.92)/.48));
@@ -8967,16 +9034,15 @@ function makeArena(T,host,forest){
    pos.push(V(m.x,m.y+1.06,forward*(-1.88+m.z)));p.visible=scale>.001;
    chars[k].tick(t,{z:m.z,move:m.step,attack:m.attack,hit:m.hit,power:m.power,flash:spark&&k!==j?shake*.73:0,
      summon:showing?a:-1,victory:m.victory??-1,defeat:m.defeat??-1,
-     // Only guests have a solo trick. Playable cards use the same charge
-     // instead of dispatching old per-species skill animations.
-     cast:s.guest?m.cast:-1,strike:m.strike,boost:attack&&s.calls[k]});
+     // These four rigs keep their small, playful gestures inside the shared power-up.
+     cast:chars[k].companion?m.cast:-1,strike:m.strike,boost:attack&&s.calls[k]});
    shadows[k].position.set(m.x,.012,pos[k].z);
    const spread=1+.19*m.y;
    shadows[k].scale.setScalar(spread);
    shadows[k].material.opacity=scale*.82/(1+.95*Math.max(0,m.y));
    platforms[k].position.z=-1.88*forward;platforms[k].material.opacity=.47+.14*Math.sin(t*3+k);
   }
-  if(casting>=0&&!s.guest)powerUp(pos[casting],s.keys[casting],Moves.castAt(s,a,casting));
+  if(casting>=0)powerUp(pos[casting],s.keys[casting],Moves.castAt(s,a,casting));
   const eye=V(),target=V(),aspect=W/H;
   const own=i,look=enemy,dir=z;
   const frameHeight=Math.max(5.12,4.66/aspect);
@@ -9026,7 +9092,7 @@ function makeArena(T,host,forest){
     if(key==='larva'){target.y+=.12;eye.y+=.26*v}
     if(key==='rhino')eye.y-=.42*v;
   }
-  if(action&&!mini&&!s.guest){
+  if(action&&!mini){
    if(a<.42&&!s.demo){wide(.08+.31*a,2.15);lens+=8*(1-ease(a/.42))}
    else if(!miss&&a<.735){
     const u=smooth((a-.38)/.37);
@@ -9088,7 +9154,7 @@ function makeArena(T,host,forest){
   else if(arms)arms.visible=false;
   eye.add(V(.086*Math.sin(97*a),.13*Math.cos(89*a),.04).multiplyScalar(shake*(mini?.32:1)));
   cam.position.copy(eye);cam.fov=Math.min(lens,108);cam.updateProjectionMatrix();cam.lookAt(target);
-  if(!mini&&!s.guest)cam.rotateZ(shake*.093*Math.sin(63*a)+(action&&!reduced&&a>.47&&a<.87?-.084:0));
+  if(!mini)cam.rotateZ(shake*.093*Math.sin(63*a)+(action&&!reduced&&a>.47&&a<.87?-.084:0));
   if(hands){
    const tan=Math.tan(cam.fov*pi/360),scale=Math.min(1.35,tan*1.52,tan*aspect*1.6);
    arms.children.forEach((arm,k)=>{
@@ -9590,15 +9656,15 @@ const Display=(()=>{
   '誰能贏石頭？':'What beats Rock?','布包住石頭。':'Paper covers Rock.','答對了！':'You got it!','再試一次！':'Try again!','贏':'beats','跳過':'Skip','跳過導覽':'Skip tour','略過動畫':'Skip intro','上一步':'Back',
   '選你的夥伴':'Pick your bug','點一隻昆蟲。':'Tap a bug.','再選對手':'Pick a rival','準備出發！':'Ready?','選好玩法，點出發。':'Choose a mode and tap Go.',
   '玩家 1 選夥伴':'Player 1, pick a bug','換玩家 2 選':'Player 2, your turn','把手機交給朋友。':'Pass the device to your friend.','準備好了嗎？':'Both ready?','選好玩法，點開始。':'Choose a mode and tap Start.',
-  '名字':'Name','幫我選':'Pick for me','隨機遇見':'Surprise me','選野生昆蟲':'Pick a wild bug','請選對手':'Pick a rival','共用一台裝置。輪流選，兩人都選好後再一起看結果。':'Share one device. Take turns choosing in secret. Reveal together.',
+  '名字':'Name','幫我選':'Pick for me','隨機遇見':'Surprise me','選野外對手':'Pick a wild rival','請選對手':'Pick a rival','共用一台裝置。輪流選，兩人都選好後再一起看結果。':'Share one device. Take turns choosing in secret. Reveal together.',
   '野生':'Wild','你':'You','玩家 1':'Player 1','玩家 2':'Player 2','玩家1':'Player 1','玩家2':'Player 2',
   '入門版 · 出發！':'Easy · Go!','標準版 · 出發！':'Standard · Go!','入門版 · 開始對戰':'Easy · Start','標準版 · 開始對戰':'Standard · Start',
   '跟小瓢練入門版':'Practice Easy','跟小瓢練標準版':'Practice Standard','找卡片下方的數字':'Find your card number','輸入號碼，點打開。':'Enter it and tap Open.','沒有卡嗎？':'No card?',
   '免登入。只記住語言、聲音和動畫設定。':'No sign-in. Only language, sound and motion settings are saved.',
   '小遊戲':'Mini games','百科':'Guide','昆蟲百科':'Bug Guide','回昆蟲百科':'Back to Bug Guide',
   '點一隻，認識牠！':'Meet a bug!','點一隻，看看牠住在哪裡！':'Tap a bug to see where it lives!',
-  '看看牠有什麼特別的地方。':'What makes it special?','牠是昆蟲嗎？':'Is it an insect?',
-  '每隻昆蟲都能選。':'Pick any bug.','打完可以玩觀察挑戰。':'Try Spot the Detail after the battle.',
+  '看看牠有什麼特別的地方。':'What makes it special?','牠們不是昆蟲，也能對戰！':'Not insects, but ready to battle!','非昆蟲':'Other animals','不是昆蟲':'Not an insect','蛛形動物':'Arachnid','甲殼動物':'Crustacean','倍足類':'Millipede',
+  '每位夥伴都能選。':'Pick any partner.','打完可以玩觀察挑戰。':'Try Spot the Detail after the battle.',
   '想玩躲貓貓嗎？':'Play hide-and-seek?', '點「尋找昆蟲」，找出躲在圖裡的昆蟲！':'Tap “Find the Bug” to spot insects in pictures!', '我想先對戰':'Battle first',
   '小遊戲和其他功能':'Mini games & more','玩小遊戲，或看百科。':'Try a mini game or read the Bug Guide.',
   '再玩一場，或試試觀察挑戰。':'Play again or try Spot the Detail.','出拳提示':'Battle tip','還能做什麼？':'What else?',
@@ -9607,7 +9673,9 @@ const Display=(()=>{
   '要跳過導覽嗎？':'Leave the tour?','繼續學':'Keep going','確定跳過':'Skip tour','選一種玩法吧！':'Choose a mode!',
   '完成練習':'Finish practice','選夥伴':'Choose a bug','你的昆蟲夥伴':'Your bug','點一種玩法。':'Choose a mode.'
  };
+ const cardNames=new Set(INSECTS.map(x=>x.name));
  function english(s){
+   if(VIEW!=='hunt'&&cardNames.has(s))return PlayEnglish.name(s)??s;
    if(Object.hasOwn(copy,s))return copy[s];
    if(s.startsWith('小瓢　'))return 'Dot · '+s.slice(3);
    const match=s.match(/^(.*?)　對　(.*?)$/);
@@ -9769,7 +9837,7 @@ const PageEnglish=(()=>{
   '昆蟲卡':'Bug card',
   '找不到這張卡':'Card not found','重新輸入':'Try again','去野外找找':'Find a wild bug',
   '識破了！':'You spotted it!','🤔 等一下！牠真的是昆蟲嗎？':'🤔 Is it really an insect?',
-  '是昆蟲':'Yes','不是昆蟲':'No','再仔細看看牠的腳和身體……數一數有幾隻腳？':'Look again. How many legs can you count?',
+  '是昆蟲':'Yes','不是昆蟲':'Not an insect','再仔細看看牠的腳和身體……數一數有幾隻腳？':'Look again. How many legs can you count?',
   '常見':'Common','少見':'Rare','保育類':'Protected',
   '昆蟲・鞘翅目':'Beetle','昆蟲・螳螂目':'Mantis','昆蟲・膜翅目':'Bees and ants',
   '昆蟲・鱗翅目':'Butterflies and moths','昆蟲・蜻蛉目':'Dragonfly','昆蟲・竹節蟲目':'Stick insect',
@@ -9853,7 +9921,7 @@ const PageEnglish=(()=>{
     labels.set(s+' '+n,tag);
     labels.set(x.group+'・'+s+' '+n,labels.get(x.group)+' · '+tag);
     labels.set('⚡ '+x.ability.name,'⚡ '+skill);
-    if(x.task)labels.set(x.task,tasks[x.code]||EXTRA_LABELS[x.task]);
+    if(x.task)labels.set(x.task,tasks[x.code]||EXTRA_LABELS[x.task]||({NX7C:'Which body section do the legs attach to?',WP3L:'Find the antennae and the plates on its back.'})[x.code]);
     const effect=PlayEnglish.translate(x.ability.text);
     if(effect){
       labels.set(x.ability.text,effect);
@@ -9884,7 +9952,7 @@ const PageEnglish=(()=>{
 const PlayEnglish=(()=>{
  const names={
   ...ExpeditionEnglish,
-  雙螯揮手:'Pincer Wave',尾巴搖搖:'Tail Sway',小腳踏步:'Tiny Steps',捲成一圈:'Coil Up',
+  雙螯擊掌:'Pincer Clap',千足震波:'Ripple Stomp',
   // New species inherit their English titles from the same record as the guide.
   ...Object.fromEntries(INSECTS.filter(x=>ECO[x.code].species).map(x=>[x.name,ECO[x.code].species.eng])),
   // Keep the familiar short English names for the original cast on small battle panels.
@@ -9893,7 +9961,7 @@ const PlayEnglish=(()=>{
   柑橘鳳蝶幼蟲:'Caterpillar',柑橘鳳蝶:'Swallowtail',薄翅蜻蜓:'Dragonfly',樺斑蝶:'Plain Tiger',
   寬尾鳳蝶:'Broadtail',蜘蛛:'Spider',鼠婦:'Pill Bug',
   石頭:'Rock',剪刀:'Scissors',布:'Paper',
-  加油拳:'Power Up',觀察卡:'Observation card',吃蚜蟲:'Eats aphids',
+  加油拳:'Power Up',吃蚜蟲:'Eats aphids',
   雙鐮交叉斬:'Cross Slash',獨角挑飛:'Horn Toss',七星旋撞:'Star Spin',巨顎剪夾:'Mega Pinch',
   滾球重砲:'Boulder Roll',長臂背摔:'Arm Toss',蜂針突刺:'Stinger Jab',閃電穿梭:'Sky Dash',
   彈跳頭槌:'Spring Hop',月牙翼刃:'Moon Slash',橙翼鱗粉:'Orange Dust',花瓣旋風:'Petal Twirl',
@@ -9903,7 +9971,6 @@ const PlayEnglish=(()=>{
  const words={
   ...EXTRA_LABELS,
   '大螯舉高高！':'Pincers up!','先把螯收好。':'Time to tuck my pincers in.','小腳一起跳！':'All feet up!','捲起來休息一下。':'Time to curl up and rest.',
-  '觀察卡 · 只供觀察':'Observation only',
   '雄蟋蟀把兩片前翅互相摩擦，雌蟋蟀就能聽著歌聲找到牠！':'The male two-spotted cricket rubs his forewings together to sing. A female can follow the song to find him!',
   '林奈十七年蟬大多在地下長大。到了第十七年，好多蟬一起鑽出來，鳥兒吃不完，更多蟬就有機會留下後代。':'Linnaeus’ 17-year cicadas spend most of their lives underground. When large numbers emerge together, birds cannot eat them all, so more survive to have young.',
   '雄蚊的觸角像兩根小羽毛。雌蚊拍翅時，聲音讓觸角跟著振動，幫雄蚊找到牠。':'A male mosquito\'s antennae look like tiny feathers. Sound from a female\'s wingbeats makes them vibrate, helping him find her.',
@@ -9919,7 +9986,7 @@ const PlayEnglish=(()=>{
   '這拳猜贏，攻擊力就是 2。拿手拳也一樣。':'Win with any move for power 2. Even a special move stays at 2.',
   '出拳前喊「用」。這拳猜贏，攻擊力就是 2。輸或平手也算用過。':'Use it before your move. Win for power 2. A tie or loss uses it up too.',
   '看牠動一動':'Watch it move','吐絲結網':'Weave a web','八腳舞':'Eight-leg dance','滾一圈':'Roll around','縮成球':'Curl up','好開心':'Happy','害羞了':'Shy',
-  '只觀察，不對戰。':'For observation only.','選一拳，一起亮拳。':'Choose a move for the reveal.','兩邊都不扣心。':'No hearts lost.','每人有 5 顆愛心。':'Start with 5 hearts each.',
+  '選一拳，一起亮拳。':'Choose a move for the reveal.','兩邊都不扣心。':'No hearts lost.','每人有 5 顆愛心。':'Start with 5 hearts each.',
   '不計戰績':'Practice','同時歸零':'Draw','贏就獲勝':'Win it!',
   '平手再猜。':'Tie? Try again.',
   '平手，這拳不攻擊。':'Tie. Neither side attacks.',
@@ -9932,10 +9999,9 @@ const PlayEnglish=(()=>{
   '選一種玩法吧！':'Pick a mode!','先從入門版開始。':'Try Easy first.','換你上場了！':'Your turn!',
   '試試牠的攻擊！':'Try an attack!','上場還能用一次。':'Use it once in battle, too.',
   '點黃色按鈕，開始猜拳。':'Tap the yellow button to play.',
-  ['換'+BY.TK7A.name+'陪你玩吧。']:'Let’s play with '+name(BY.TK7A.name)+'.',['找'+BY.TK7A.name]:'Find '+name(BY.TK7A.name),
   '昆蟲有 6 隻腳。':'Insects have 6 legs.','數一數牠的腳':'Count the legs',
-  '小瓢陪我觀察':'Explore with Dot','小瓢帶我打第一戰':'Play with Dot',
-  '召喚':'Summon','再召喚':'Summon again','冒牌卡 · 只供觀察':'Guest · Observe only',
+  '小瓢帶我打第一戰':'Play with Dot',
+  '召喚':'Summon','再召喚':'Summon again',
   '試放攻擊':'Try attack','勝利動作':'Win pose','落敗動作':'Try again pose',
   '另一個人先轉身。':'The other player looks away.',
   '偷偷選一拳！':'Pick in secret!','選一種拳吧！':'Pick a move!',
@@ -9981,6 +10047,8 @@ const PlayEnglish=(()=>{
   '橙色雙翅揚起一陣鱗粉。':'Orange wings send scales swirling.',
   '轉身拍翅，捲起花瓣旋風。':'Spin up a twister of petals!',
   '身體一扭，像一根長樹枝橫掃過去。':'Twist and sweep like a branch!',
+  '張開雙螯，用力拍出一道光波！':'Spread both pincers and clap to send out a wave of light!',
+  '小腳一排排踩下去，震波一路往前跑！':'Rows of tiny feet stomp a wave across the ground!',
   '射出一張蛛網，把對手纏住。':'Catch your rival in a web!',
   '縮成一顆小球，向前滾動撞擊。':'Curl into a ball and roll!',
   '咚咚咚，贏啦！':'Drumroll… we won!',
@@ -10495,6 +10563,18 @@ const Observation=(()=>{
  }
  const photoQuestion=(...args)=>({...question(...args),photo:true});
  const questions={
+   NX7C:photoQuestion(50,21,"圓點","細線","eye",
+     ["頭上黑亮的眼睛像什麼？","眼睛為什麼朝不同方向？","這隻蜘蛛的眼睛有的朝前，有的朝旁邊。","獵物從旁邊經過，牠也能發現動靜！"],
+     ["What do its dark shiny eyes look like?","Why do its eyes face different ways?","Some eyes on this spider face forward. Others face sideways.","It can notice prey moving past on either side!"]),
+   WP3L:photoQuestion(16,24,"細線","圓球","grip",
+     ["頭前的觸角像什麼？","天黑了怎麼探路？","鼠婦邊走邊用觸角碰一碰前面。","在暗暗的落葉下，也能摸到擋路的樹枝！"],
+     ["What do the feelers look like?","How does it explore in the dark?","A woodlouse taps ahead with its antennae as it walks.","Even under dark leaves, it can feel a twig in its way!"]),
+   FS28:photoQuestion(21,68,"夾子","扇子","catch",
+     ["前面的大螯像什麼？","大螯也是走路的腳嗎？","雨林蠍用八隻腳走路，另外還有一對大螯。","大螯一合，就能夾住想逃跑的小蟲！"],
+     ["What do its big claws look like?","Does it walk on its claws?","A scorpion walks on eight legs. It also has two large pincers.","The pincers snap shut to hold a wriggling meal!"]),
+   GM29:photoQuestion(48,52,"圓球","樹枝","guard",
+     ["這隻馬陸捲起來像什麼？","捲起來能保護哪裡？","硬硬的背板朝外，頭和小腳藏在裡面。","天敵就很難咬到柔軟的肚子了！"],
+     ["What shape does it curl into?","What does curling up protect?","Hard plates face out. Its head and tiny legs tuck inside.","This makes its soft belly hard for a predator to bite!"]),
    MH27:photoQuestion(66,53,"圓點","星星","warn",
      ["氣孔像什麼？","嘶嘶聲從哪裡來？","小圓點是氣孔，平常用來呼吸。","其中一對能噴氣，發出嘶嘶聲嚇退天敵！"],
      ["What do the air holes look like?","How does it hiss?","The dots are tiny holes for breathing.","Air blasts out of one pair. The hiss can scare off enemies!"]),
@@ -13598,7 +13678,7 @@ const FirstFight=(()=>{
  function requestGuide(){requested=true}
  function mark(){
    delete document.body.dataset.quest;
-   if(cardCode&&step)document.body.dataset.quest=BY[cardCode].fake?'visitor':step==='tried'?'ready':step;
+   if(cardCode&&step)document.body.dataset.quest=step==='tried'?'ready':step;
    if(battleActive()&&B.phase!=='reveal')document.body.dataset.quest='battle';
  }
  function before(r){
@@ -13644,7 +13724,7 @@ const FirstFight=(()=>{
     </aside>`;
  }
  function card(x){
-   if(!step||x.fake)return '';
+   if(!step)return '';
    if(step==='story')return bubble('<span class="quest-place">歡迎來到</span><span class="quest-place">昆蟲鬥技場！</span>',
      '<span class="quest-language">點右上角的地球，換語言或注音。</span>',
      btn('begin',`和${x.name}出發${icon('arrow',18)}`,'quest-go'));
@@ -13658,12 +13738,8 @@ const FirstFight=(()=>{
    return HAND[hand].n+'是拿手拳';
  }
  function entry(x){
-   if(step&&x.fake){
-    if(fakeSolved(x.code))return bubble(`${x.name}不是昆蟲！`,'換'+BY.TK7A.name+'陪你玩吧。',btn('guest','找'+BY.TK7A.name,'quest-go'));
-    return bubble(`${x.name}是昆蟲嗎？`,'昆蟲有 6 隻腳。',btn('question','數一數牠的腳','quest-go'));
-   }
    if(step)return '';
-   return `<div class="quest-replay">${btn('replay',art('ladybug')+(x.fake?'小瓢陪我觀察':'小瓢帶我打第一戰')+' '+icon('arrow',17))}</div>`;
+   return `<div class="quest-replay">${btn('replay',art('ladybug')+'小瓢帶我打第一戰'+' '+icon('arrow',17))}</div>`;
  }
  function hint(){
    const duel=B.mode==='duel',who=i=>SkillCoach.who(B,i);
@@ -13774,8 +13850,6 @@ const FirstFight=(()=>{
  function act(key){
    if(key==='skip'){SkipGuard.ask(skip);return}
    if(!cardCode||VIEW!=='card')return;
-   if(key==='question'){$('[data-act=fakeAns]')?.scrollIntoView({block:'center',behavior:'instant'});return}
-   if(key==='guest'){location.hash='#c=TK7A';return}
    if(key==='replay'){startGuide();return}
    if(['begin','modes'].includes(key)){
     step='mode';
@@ -13788,7 +13862,7 @@ const FirstFight=(()=>{
    const t=e.target.closest('[data-act]');
    if(!t||t.disabled)return;
    if(t.dataset.act==='again'&&battleActive())requestGuide();
-   if(VIEW!=='card'||!cardCode||BY[cardCode].fake)return;
+   if(VIEW!=='card'||!cardCode)return;
    if(t.dataset.act==='switchRule'&&step==='mode')step='ready';
    if(t.dataset.act==='instant'&&step)requestGuide();
    if(t.dataset.act==='showcase'&&step==='ready'&&(S.rule==='intro'||t.dataset.move==='cast')){
@@ -13812,7 +13886,7 @@ const Phonetic=(()=>{
  const groups=`
 ㄑㄧㄣˊ琴 ㄐㄧˊ棘 ㄐㄧㄠˊ嚼 ㄘㄨㄛ搓 ㄈㄥ豐 ㄋㄞˋ奈 ㄅㄟˋ輩 ㄇㄛˋ墨 ㄅㄚ芭 ㄔㄨㄢˋ串
 ㄒㄧㄢˋ餡 ㄋㄧㄤˊ娘 ㄓㄨㄥ螽 ㄏㄨㄛˋ蠖 ㄇㄧㄣˇ黽 ㄨㄛ窩 ㄔㄨㄣ椿
-ㄅㄥ繃 ㄐㄧ肌 ㄅㄛ玻 ㄌㄧˊ璃 ㄧㄤˇ氧 ㄎㄨˇ苦 ㄌㄧㄡ溜 ㄔㄤˊ嚐 ㄇㄧˋ覓 ㄌㄥˋ愣 ㄍㄥˇ梗 ㄒㄩㄣˋ蕈 ㄍㄨ菇 ㄔㄣˋ趁 ㄏㄨㄟˋ喙 ㄑㄧㄢˇ淺 ㄗㄨㄥ棕 ㄒㄩㄣˊ蕁 ㄡ歐 ㄑㄧㄤˊ薔 ㄨㄟˊ薇 ㄒㄧㄤˋ橡 ㄎㄡˋ叩 ㄆㄛˋ朴 ㄉㄧㄠˋ吊 ㄒㄧㄤ鑲 ㄕˊ蒔 ㄌㄨㄛˊ蘿 ㄆㄧˋ屁 ㄍㄨˇ股 ㄐㄧˋ薊
+ㄅㄥ繃 ㄐㄧ肌 ㄅㄛ玻 ㄌㄧˊ璃 ㄧㄤˇ氧 ㄎㄨˇ苦 ㄌㄧㄡ溜 ㄔㄤˊ嚐 ㄇㄧˋ覓 ㄌㄥˋ愣 ㄖㄡˊ柔 ㄩㄢˊ援 ㄍㄥˇ梗 ㄒㄩㄣˋ蕈 ㄍㄨ菇 ㄔㄣˋ趁 ㄏㄨㄟˋ喙 ㄑㄧㄢˇ淺 ㄗㄨㄥ棕 ㄒㄩㄣˊ蕁 ㄡ歐 ㄑㄧㄤˊ薔 ㄨㄟˊ薇 ㄒㄧㄤˋ橡 ㄎㄡˋ叩 ㄆㄛˋ朴 ㄉㄧㄠˋ吊 ㄒㄧㄤ鑲 ㄕˊ蒔 ㄌㄨㄛˊ蘿 ㄆㄧˋ屁 ㄍㄨˇ股 ㄐㄧˋ薊
 ㄧㄥˊ蠅 ㄔㄨˊ雛 ㄏㄨㄤˊ皇 ㄎㄨㄟˊ葵 ㄌㄚˇ喇 ㄧㄥ嬰 ㄑㄩㄝˋ雀 ㄐㄧㄚˊ蛺 ㄐㄧㄥ莖 ㄑㄧㄝˊ茄 ㄉㄨㄣˋ盾 ㄇㄟˊ莓 ㄅㄧㄝ鱉 ㄆㄨˊ葡 ㄊㄠˊ萄
 ㄞˇ矮 ㄊㄤˊ塘 ㄅㄛˊ駁 ㄎㄨㄛˋ闊 ㄘㄥˊ層 ㄓㄞˇ窄 ㄧㄥ纓 ㄜˋ鱷 ㄕ蝨 ㄐㄧㄤˇ槳 ㄏㄨㄚˊ划 ㄋㄧˊ泥 ㄆㄤˋ胖 ㄕㄚ砂 ㄖㄨㄢˇ軟 ㄎㄚ咖 ㄈㄟ啡 ㄖㄨㄥˊ茸 ㄋㄨㄢˇ暖
 ㄕㄜˋ攝 ㄕㄡˋ授 ㄎㄨㄛˋ廓 ㄏㄨㄤˊ蝗 ㄙㄚˇ灑 ㄓㄚˋ蚱 ㄇㄥˇ蜢 ㄇㄢˋ蔓
@@ -13993,7 +14067,7 @@ const FieldGuide=(()=>{
   if(select){
     const stages=duo?
      [['玩家 1 選夥伴','共用一台手機，輪流玩。'],['換玩家 2 選','把手機交給朋友。'],['準備好了嗎？','輪流出拳，別偷看喔！']]:
-     [['選你的夥伴','每隻昆蟲都能選。'],['再選對手','打完可以玩觀察挑戰。'],['準備出發！','選好玩法，點出發。']];
+     [['選你的夥伴','每位夥伴都能選。'],['再選對手','打完可以玩觀察挑戰。'],['準備出發！','選好玩法，點出發。']];
     [title,text]=stages[step];
     panel.classList.add('guided-select');panel.dataset.stage=step;
     if(step===2){
@@ -14133,7 +14207,7 @@ const ReadAlong=(()=>{
    node.replaceChildren(...lines);
  }
  function sync(){
-   mark('.species-note,.eco-clue,.eco-prompt,body[data-view=scan] .lead,.observe-game,.hunt,.sim,.dex-purpose,.dex-tabs span,.dex-item b,.observe-invite,.learn,.ask-bug,.field-card,.guided-select .can-pick .tile-name,.guided-select .field>span,.guided-select .pair-view b,.guided-select .sticky-go button,.quest-bubble,.quest-replay,.round-guide');
+   mark('.animal-label,.tile-animal,.species-note,.eco-clue,.eco-prompt,body[data-view=scan] .lead,.observe-game,.hunt,.sim,.dex-purpose,.dex-tabs span,.dex-item b,.observe-invite,.learn,.ask-bug,.field-card,.guided-select .can-pick .tile-name,.guided-select .field>span,.guided-select .pair-view b,.guided-select .sticky-go button,.quest-bubble,.quest-replay,.round-guide');
    if(Display.ruby()){
     for(const clue of document.querySelectorAll('.eco-clue')){
      groupReading(clue.querySelector('.eco-detail>span>zy-text'),ECO[clue.dataset.eco].a);
@@ -14323,8 +14397,8 @@ const Arcade=(()=>{
   if(shot.phase==='strike'&&!media.matches){
    if(a>.46&&!shot.sweep){shot.sweep=true;puff(0,.49,230,7900,.45)}
    const key=shot.keys[shot.attacker];
-   if(a>1.05&&!shot.bang){shot.bang=true;if(!shot.guest)bang();else ambient()}
-   if(!shot.echo&&!shot.guest){
+   if(a>1.05&&!shot.bang){shot.bang=true;bang()}
+   if(!shot.echo){
     if(key==='mantis'&&a>1.29){shot.echo=true;puff(0,.25,9400,840,.38)}
     if((key==='rhino'&&a>1.93)||(key==='longarm'&&a>1.84)){shot.echo=true;puff(0,.42,680,56,.9)}
    }
@@ -14460,34 +14534,30 @@ const Arcade=(()=>{
   const rivals={TK7A:'HX3D',HX3D:'TK7A',PW7K:'CJ3F',CJ3F:'PW7K',KF3W:'BE9M',BE9M:'KF3W'};
   SEL.wild=rivals[c]||ExpeditionBugs[BY[c].art]?.[2]||'HX3D';startWild(SEL.partner,SEL.wild);
  }
- // The two observation cards perform alone. They never get a playable skill or a rival.
  function showNames(x){
-  if(x.art==='scorpion')return ['雙螯揮手','尾巴搖搖'];
-  if(x.art==='millipede')return ['小腳踏步','捲成一圈'];
-  if(x.fake)return x.art==='spider'?['吐絲結網','八腳舞']:['滾一圈','縮成球'];
   return [Moves.roster[x.art][0],x.ability.name];
  }
- function caption(x){return x.fake?x.ability.text:Moves.roster[x.art][3]}
+ function caption(x){return Moves.roster[x.art][3]}
  function card(x){
-  if(!x||x.fake&&!fakeSolved(x.code))return '';
+  if(!x)return '';
   const [name,special]=showNames(x),color=Moves.roster[x.art][1];
   return `<div class="scan-stage" data-camera-host>
-     <div class="scan-name"><span>圖鑑 ${x.no}</span><b data-hero-name>${x.name}</b><small data-hand>${x.fake?'觀察卡 · 只供觀察':fist(x.hand,23)+'拿手'+HAND[x.hand].n}</small></div>
+     <div class="scan-name"><span>圖鑑 ${x.no}</span><b data-hero-name>${x.name}</b><small data-hand>${fist(x.hand,23)+'拿手'+HAND[x.hand].n}</small>${classification(x)}</div>
      <button class="hud-icon call-hero" data-act="arrival">${icon('summon',19)}召喚</button>
      ${soundButton()}<div class="move-cue" aria-hidden="true"></div>
     </div>
     <div class="scan-play" style="--accent:${color}">
      ${FirstFight.card(x)}
      <div class="move-pair" data-rule="${S.rule}">
-      <button data-act="showcase" data-move="strike"><span>${icon('play',16)}${x.fake?'看牠動一動':'試放攻擊'}</span><b>${name}</b></button>
-      <button data-act="showcase" data-move="cast"><span>${x.fake?icon('play',16)+'看牠動一動':icon('bolt',17)+'試用'}</span><b>${special}</b></button>
+      <button data-act="showcase" data-move="strike"><span>${icon('play',16)}試放攻擊</span><b>${name}</b></button>
+      <button data-act="showcase" data-move="cast"><span>${icon('bolt',17)+'試用'}</span><b>${special}</b></button>
      </div>
      <div class="reaction-pair">
-      <button data-act="showcase" data-move="victory">${icon('cup',20)}${x.fake?'好開心':'勝利動作'}</button>
-      <button data-act="showcase" data-move="defeat">${icon('courage',21)}${x.fake?'害羞了':'落敗動作'}</button>
+      <button data-act="showcase" data-move="victory">${icon('cup',20)}勝利動作</button>
+      <button data-act="showcase" data-move="defeat">${icon('courage',21)}落敗動作</button>
      </div>
      <div class="move-line" role="status">${caption(x)}</div>
-     ${x.fake?'':levelPicker()+`<button class="launch" data-act="instant" data-code="${x.code}">${icon('play')}帶${x.name}上場 ${icon('arrow',18)}</button>`}
+     ${levelPicker()}<button class="launch" data-act="instant" data-code="${x.code}">${icon('play')}帶${x.name}上場 ${icon('arrow',18)}</button>
     </div>`;
  }
  function clearArrival(){
@@ -14503,7 +14573,7 @@ const Arcade=(()=>{
   if(VIEW!=='card'||!slot?.isConnected||!stage||failed||auto&&media.matches)return;
   if(shot?.phase==='summon'){endArrival();return}
   const x=BY[parseHash().code];
-  if(!x||x.fake&&!fakeSolved(x.code))return;
+  if(!x)return;
   clearTimeout(demoTimer);
   const next={...sceneState(),phase:'summon'},key=next.keys[1];
   const panel=slot.nextElementSibling;
@@ -14518,7 +14588,7 @@ const Arcade=(()=>{
  function preview(kind){
   if(VIEW!=='card'||!slot?.isConnected||!['cast','strike','victory','defeat'].includes(kind))return;
   const x=BY[parseHash().code];
-  if(!x||x.fake&&!fakeSolved(x.code))return;
+  if(!x)return;
   const panel=slot.nextElementSibling,cue=slot.querySelector('.move-cue'),line=panel.querySelector('.move-line');
   const left=panel.querySelector('[data-move=strike]'),right=left.nextElementSibling;
   clearTimeout(demoTimer);
@@ -14539,7 +14609,7 @@ const Arcade=(()=>{
    return;
   }
   const skill=kind==='cast';
-  const next={...sceneState(),phase:kind,mode:x.fake?3:2,demo:true,guest:!!x.fake,attacker:skill?-1:1,calls:[false,skill]};
+  const next={...sceneState(),phase:kind,mode:2,demo:true,attacker:skill?-1:1,calls:[false,skill]};
   left.classList.toggle('playing',!skill);right.classList.toggle('playing',skill);
   slot.dataset.playing=kind;
   cue.innerHTML=ribbon(showNames(x)[skill?1:0],Moves.roster[x.art][1]);
@@ -14621,7 +14691,6 @@ function render(){
   const saved=Progress.resume(r);
   if(VIEW==='battle'&&!B){location.replace('#wild');return;}
   if(FRESH){
-    guestAnswer='';
     if(VIEW!=='card'&&VIEW!=='dex')dexReturn='#dex';
     if(VIEW==='home')Object.assign(SEL,freshSelection());
   }
@@ -14669,11 +14738,6 @@ const ACT={
   again:()=>{if(!B)return;if(B.mode==='wild')startWild(B.sides[0].code,B.sides[1].code);else startDuel(...B.setup);},
   quit:()=>{if(B)leaveBattle(B.mode==='duel'?'#duel':'#wild');},
 
-  fakeAns:t=>{
-    if(VIEW!=='card'||!BY[t.dataset.code]?.fake)return;
-    guestAnswer=t.dataset.v;render();
-    if(fakeSolved(t.dataset.code)){window.scrollTo(0,0);Arcade.arrival(true)}
-  },
   goWild:t=>{SEL.partner=t.dataset.code;SEL.wild=null;location.hash='#wild';},
   print:()=>window.print(),
   cam:()=>startCam()
