@@ -2227,9 +2227,7 @@ body[data-view=observe]{background:#e3efe2 radial-gradient(ellipse at top,#fff9d
 .observe-play{display:grid;gap:14px;align-content:center;padding:16px 15px 20px}
 .observe-prompt p{font-size:16px;font-weight:850;color:#23715c}
 .observe-prompt .observe-hint{color:#97460d}
-.observe-prompt .observe-found{font-size:20px}
-.observe-play h2,.observe-why{display:block;text-wrap:balance;line-height:1.5;font-size:clamp(19px,5.3vw,24px);margin:4px auto 0;color:#123f3d}
-.observe-why{font-size:clamp(17px,4.8vw,20px)}
+.observe-play h2{display:block;text-wrap:balance;line-height:1.5;font-size:clamp(19px,5.3vw,24px);margin:4px auto 0;color:#123f3d}
 .observe-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .observe-play .observe-choices .btn{
  color:#103f42;border-color:#76b5a4;background:linear-gradient(white,#e1f5ea);
@@ -2242,7 +2240,7 @@ body[data-view=observe]{background:#e3efe2 radial-gradient(ellipse at top,#fff9d
 .observe-game footer{background:#eef5e9;border-top:1px solid #bfd8c8;gap:18px;padding:5px}
 .observe-game footer a{gap:6px;color:#1e6052;min-height:44px;padding:0 6px;text-decoration:none}
 .observe-game footer a:hover{text-decoration:underline}
-.observe-game:not([data-state=done]) :is(.observe-why,.observe-found,[data-observe-next]),
+.observe-game:not([data-state=done]) :is(.observe-why,[data-observe-next]),
 .observe-game:not([data-state=ask]) .observe-ask,
 .observe-game:not([data-state=hint]) .observe-hint,
 .observe-game[data-state=done] :is(.observe-choices,h2){display:none}
@@ -2284,6 +2282,98 @@ body[data-view=observe]{background:#e3efe2 radial-gradient(ellipse at top,#fff9d
  .observe-game footer{padding:0}
  .observe-field>b{margin-bottom:6px;font-size:15px}
 }
+
+/* After a correct choice, reveal the structure and what it does together. */
+.observe-game[data-state=done] .observe-play{gap:16px}
+.observe-why{display:grid;justify-items:start;gap:10px;text-align:left;line-break:strict;text-wrap:pretty}
+.observe-found{display:flex;align-items:center;gap:6px;color:#137454;font-size:16px;line-height:1.5;font-weight:900}
+.observe-found svg{width:1.3em;height:1.3em;background:#16845b;color:white;border-radius:50%}
+.observe-found strong{font-size:1em;color:#125843;line-height:1.5;border-radius:18px;padding:2px 12px;background:#d8f2d4}
+.observe-why h3{color:#113e35;font-size:clamp(21px,5.5vw,26px);line-height:1.4;margin:0;font-weight:950;text-wrap:balance}
+.observe-why .observe-how,.observe-use{font-size:clamp(17px,4.6vw,20px);line-height:1.55;font-weight:750;color:#274c43}
+.observe-use{width:100%;display:flex;align-items:center;gap:13px;background:linear-gradient(104deg,#ffefb8,#fff5d5);border:1px solid #ecc76d;border-radius:16px;padding:13px;color:#523609;font-weight:850}
+.observe-use>svg{flex:none;width:38px;color:#814709}
+.observe-use span{min-width:0}
+.observe-game[data-state=done] .observe-why>*{animation:observe-learn .26s ease-out backwards}
+.observe-game[data-state=done] .observe-why .observe-use{animation-delay:.14s}
+@keyframes observe-learn{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){
+ .observe-game[data-state=done] .observe-why>*,.observe-game .observe-photo::after,.observe-game .observe-bug .art.rig::after{animation:none!important}
+}
+@media(max-width:739px){
+ .observe-game[data-state=done] .observe-play{padding:13px 14px 17px;gap:12px}
+ .observe-why{gap:7px}
+ .observe-use{gap:10px;padding:9px 11px}
+ .observe-use>svg{width:32px}
+}
+@media(max-height:735px) and (max-width:739px), (max-height:490px){
+ .observe-use{gap:7px;padding:7px 9px;border-radius:13px}
+ .observe-use>svg{width:27px}
+ .observe-found{font-size:15px}
+}
+@media(min-width:560px) and (max-height:490px){
+ .observe-game[data-state=done] .observe-play{padding:5px 10px 9px;gap:6px}
+ .observe-why{gap:4px}
+ .observe-why h3{font-size:17px}
+ .observe-found,.observe-why .observe-how,.observe-use{font-size:15px;line-height:1.4}
+ .observe-found strong{padding:0 8px}
+ .observe-use{padding:5px 8px}
+ .observe-game[data-state=done] .btn{min-height:40px;padding-block:3px;font-size:17px}
+}
+
+/* Allow taller explanations to borrow space from the image on phones. */
+@media(max-width:739px) and (orientation:portrait){
+ .observe-game[data-state=done]{
+    height:min(805px,calc(100svh - 84px));
+    grid-template-rows:auto minmax(150px,1fr) auto auto;min-height:min-content
+ }
+ .observe-game[data-state=done] .observe-field{container-type:size;grid-row:2;grid-template-rows:minmax(0,1fr) auto;align-items:center}
+ .observe-game[data-state=done] .observe-field>b{margin-bottom:6px;font-size:15px}
+ .observe-game[data-state=done] .observe-bug{width:min(92%,calc(100cqh - 36px))}
+ .observe-game[data-state=done] .observe-photo{width:min(95%,calc(153cqh - 68px));margin:0}
+ .observe-game[data-state=done] .observe-play{grid-row:3}
+ .observe-game[data-state=done] footer{grid-row:4}
+}
+@media(max-width:739px) and (max-height:810px) and (orientation:portrait){
+ .observe-game[data-state=done] header p{display:none}
+ .observe-game[data-state=done] .observe-play{padding:9px 11px 13px;gap:9px}
+ .observe-game[data-state=done] .btn{min-height:46px;font-size:18px}
+ .observe-why{gap:5px}
+ .observe-why h3{font-size:19px}
+ .observe-why .observe-how,.observe-use{font-size:16px;line-height:1.48}
+}
+@media(max-width:739px) and (max-height:610px) and (orientation:portrait){
+ .observe-game[data-state=done] header{display:none}
+ .observe-game[data-state=done] .observe-play{padding:7px 10px 10px;gap:7px}
+ .observe-game[data-state=done] .observe-field>b{font-size:14px}
+ .observe-why{gap:3px}
+ .observe-why h3{font-size:17px}
+ .observe-why .observe-how,.observe-use{font-size:15px;line-height:1.4}
+}
+@media(min-width:560px) and (max-height:410px){
+ .observe-game[data-state=done] .observe-play{grid-column:2;grid-row:2/4}
+ .observe-game[data-state=done] .observe-field{grid-column:1;grid-row:2}
+ .observe-game[data-state=done] footer{grid-column:1;grid-row:3;align-self:stretch}
+ .observe-game[data-state=done] .observe-bug{width:min(100%,42vh)}
+ .observe-game[data-state=done] .observe-photo{width:min(95%,56vh);margin:5px}
+ .observe-game[data-state=done] footer a{font-size:14px}
+ .observe-game[data-state=done] footer{gap:6px}
+}
+@media(min-width:560px) and (max-height:355px){
+ .observe-game[data-state=done] header{display:none}
+ .observe-game[data-state=done] .observe-play{padding:4px 8px 7px;gap:6px}
+ .observe-why{gap:3px}
+ .observe-found,.observe-why .observe-how,.observe-use{font-size:14px}
+ .observe-why h3{font-size:16px}
+}
+
+/* Fit all three horn tips inside one lens at 1.2× instead of cutting one off.
+   The lens centre is (68%,30%) of a 480 × 314 frame, diameter 44% of its width. */
+.observe-game[data-observe-code="AT37"]:not([data-state=ask]) .observe-photo::after{
+ width:44%;background-size:272.727% auto;background-position:78.42% 4.50%;
+}
+.observe-game[data-observe-code="SF21"]:not([data-state=ask]) .observe-bug .art.rig::after{background-color:#72a9a3}
+.observe-why .observe-how,.observe-use span{text-wrap:balance}
 
 /* A field game next to the portrait quiz in the arcade. */
 .lobby .mini-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -10247,81 +10337,117 @@ const Observation=(()=>{
    '看看放大鏡裡！':'Look in the lens!', '找到了！':'You found it!',
    '再看一隻':'Another bug','回野外':'Wild battle','回大廳':'Lobby'
  };
- function question(x,y,prompt,answer,other,why,english){
-   words[prompt]=english[0];words[why]=english[1];
-   return {x,y,prompt,options:[answer,other],why};
+ // After the first choice, keep the lens on the same feature while explaining it.
+ function question(x,y,answer,other,symbol,zh,en){
+   const [prompt,title,how,why]=zh;
+   zh.forEach((line,i)=>words[line]=en[i]);
+   return {x,y,prompt,options:[answer,other],symbol,title,how,why};
  }
  const photoQuestion=(...args)=>({...question(...args),photo:true});
  const questions={
-   MH27:photoQuestion(66,53,'氣孔像什麼？','圓點','星星','肚子兩側的氣孔噴氣，發出嘶嘶聲。',
-     ['What do the air holes look like?','See the dots along each side? The cockroach can hiss through special air holes.']),
-   HC30:photoQuestion(32,46,'哪對腳比較粗？','後腳','前腳','粗粗的後腳幫牠跳，前腳上的耳朵幫牠聽。',
-     ['Which legs are thicker?','Thick back legs help it jump. Ears on its front legs help it hear.']),
-   RS31:photoQuestion(45,37,'小翅膀是什麼顏色？','紅色','綠色','突然亮出小紅翅，可能嚇跑天敵！',
-     ['What color are the tiny wings?','A flash of red can scare an enemy away!']),
-   PL32:photoQuestion(76,55,'前腳像什麼？','葉片','細針','前腳像小葉片，躲在樹上很難找。',
-     ['What do its front legs look like?','Leafy legs help it hide in a tree.']),
-   GM33:photoQuestion(62,42,'牠像哪種葉子？','枯葉','綠葉','牠裝成枯葉，家蟋蟀靠近時就容易被抓住。',
-     ['Which leaf does it look like?','It looks like a dead leaf. That helps it catch house crickets that come close.']),
-   OM34:photoQuestion(26,48,'後腳像什麼？','花瓣','細針','後腳像花瓣，前腳能抓住靠近的小蟲。',
-     ['What do its back legs look like?','Its back legs look like petals. Its front legs catch bugs that come close.']),
-   RS35:photoQuestion(30,26,'頭前的大顎像什麼？','夾子','圓球','像夾子的大顎就長在雄蟲的頭上。',
-     ['What do its big jaws look like?','The male has a pair of jaws shaped like pincers.']),
-   MW36:photoQuestion(78,65,'小腳靠近哪一端？','頭部','尾部','頭後面有三對腳，牠是甲蟲的幼蟲！',
-     ['Which end has the tiny legs?','Three pairs of legs sit just behind the head. This is a young beetle!']),
-   AT37:photoQuestion(69,26,'雄蟲有幾支長角？','三支','兩支','頭上一支，胸前兩支，能掀翻對手！',
-     ['How many long horns does this male have?','One on the head and two on the chest help him flip a rival over!']),
-   CR15:question(70,40,'哪對腳像粗粗的彈簧？','後腳','前腳','粗壯的後腿一蹬，就能跳得遠。',
-     ['Which legs look like strong springs?','Strong back legs launch the cricket into a long jump.']),
-   CI16:question(49,66,'眼睛是什麼顏色？','紅色','綠色','黑色的頭上有兩顆紅眼睛。',
-     ['What color are its eyes?','Two red eyes stand out on the black head.']),
-   MO17:question(16,64,'嘴巴像什麼？','細針','扇子','細長的嘴巴能伸進花裡吸花蜜。',
-     ['What does the mouth look like?','The slender mouth reaches into flowers to sip nectar.']),
-   HA18:question(70,34,'肚子像什麼？','圓球','樹枝','裝滿甜汁的肚子鼓得像一顆球。',
-     ['What shape is the belly?','The belly swells into a ball as it fills with sweet liquid.']),
-   LC19:question(21,43,'嘴裡叼著什麼？','葉片','花朵','牠要帶這片綠葉回家種真菌。',
-     ['What is it carrying?','It takes this green leaf home to grow fungus.']),
-   TE20:question(15,55,'兵蟻的大顎像什麼？','夾子','扇子','大顎像夾子，能夾住敵人，保護同伴。',
-     ['What do the soldier’s jaws look like?','They grip intruders like pincers to defend the nest.']),
-   SF21:question(79,80,'腳尖是什麼顏色？','白色','橘色','黑腳的末端是白色的，像穿了襪子。',
-     ['What color are the tips of the legs?','The white tips on dark legs look like little socks.']),
-   LW22:question(54,39,'翅膀是什麼顏色？','綠色','紅色','淡綠色的翅膀上有細細的網紋。',
-     ['What color are the wings?','A fine net of veins runs through the pale green wings.']),
-   CO23:question(54,37,'背上的外衣是什麼顏色？','白色','綠色','白色的蠟蓋住了紅色的身體。',
-     ['What color is its coat?','White wax covers its red body.']),
-   SW24:question(61,55,'身體側面有什麼？','圓點','星星','身體兩側的小孔能幫蠶寶寶呼吸。',
-     ['What do you see on its side?','Tiny openings along both sides help the silkworm breathe.']),
-   GW25:question(73,36,'背上是什麼顏色？','紅色','綠色','紅色的硬翅膀能保護下面的薄翅膀。',
-     ['What color is its back?','The hard red covers protect the delicate wings underneath.']),
-   HE26:question(73,37,'硬翅膀上有什麼？','圓點','條紋','淡黃色的硬翅膀上有黑色圓點。',
-     ['What pattern is on the wing covers?','Black spots dot the pale yellow wing covers.']),
-   PW7K:question(62,35,'紅背上有什麼？','圓點','星星','黑色圓點就在紅背上。',
-     ['What’s on its red back?','Black spots stand out against the red.']),
-   HX3D:question(26,28,'角的頂端像什麼？','樹枝','圓球','角的頂端像樹枝一樣分叉。',
-     ['What does the horn tip look like?','The tip forks like a twig.']),
-   RN9T:question(66,31,'背上有什麼花紋？','細線','圓點','一條條細線排在背上。',
-     ['What pattern is on its back?','Thin lines run along its back.']),
-   LM4V:question(55,59,'哪對腳比較粗？','前腳','後腳','粗粗的前腳像長手臂。',
-     ['Which legs are thicker?','The thick front legs look like long arms.']),
-   TK7A:question(59,52,'前腳像什麼？','鐮刀','扇子','前腳彎彎的，還有小刺。',
-     ['What do its front legs look like?','The curved front legs have little spikes.']),
-   CJ3F:question(24,47,'嘴邊像什麼？','夾子','扇子','這對大夾子是牠的大顎。',
-     ['What do its jaws look like?','Those pincers are its jaws.']),
-   BE9M:question(74,69,'肚子上有什麼花紋？','條紋','圓點','黑黃條紋，一圈又一圈。',
-     ['What pattern is on its belly?','Black and yellow stripes wrap around it.']),
-   YU4P:question(53,44,'身體是什麼顏色？','綠色','橘色','綠綠的身體像葉子一樣。',
-     ['What color is its body?','Its body is green like a leaf.']),
-   DR7H:question(24,53,'翅膀有幾片？','四片','兩片','一邊兩片，兩邊共四片。',
-     ['How many wings can you see?','Two on each side make four wings.']),
-   KF3W:question(71,41,'翅膀中間是什麼顏色？','橘色','綠色','亮橘色提醒鳥兒別吃牠。',
-     ['What color fills the wings?','Bright orange warns birds to stay away.']),
-   ST9E:question(60,55,'身體像什麼？','樹枝','圓球','牠像樹枝，躲在樹上很難找。',
-     ['What does its body look like?','It looks like a twig. Look twice in a tree!']),
-   AX4R:question(28,72,'後翅有幾條尾巴？','兩條','四條','左右各有一條寬尾巴。',
-     ['How many tails are on the back wings?','One broad tail on each side makes two.'])
+   MH27:photoQuestion(66,53,"圓點","星星","warn",
+     ["氣孔像什麼？","嘶嘶聲從哪裡來？","小圓點是氣孔，平常用來呼吸。","其中一對能噴氣，發出嘶嘶聲嚇退天敵！"],
+     ["What do the air holes look like?","How does it hiss?","The dots are tiny holes for breathing.","Air blasts out of one pair. The hiss can scare off enemies!"]),
+   HC30:photoQuestion(32,46,"後腳","前腳","jump",
+     ["哪一對腳彎得高高的？","起跳前，後腳怎麼動？","牠先彎起後腳，繃緊腿裡的肌肉。","兩腳一起蹬地，咻！一下就跳開了。"],
+     ["Which pair of legs bends up high?","How does it get ready to jump?","It bends its back legs and tenses the muscles inside.","Both legs push off together. Away it goes!"]),
+   RS31:photoQuestion(45,37,"紅色","綠色","warn",
+     ["小翅膀是什麼顏色？","小紅翅怎麼嚇退天敵？","牠平常像樹枝，遇到危險會張開紅翅。","突然冒出一片紅色，天敵可能嚇得退開！"],
+     ["What color are the tiny wings?","Why flash red wings?","It looks like a twig until it flicks open its red wings.","That sudden flash of red may startle a predator!"]),
+   PL32:photoQuestion(76,55,"葉片","細針","hide",
+     ["前腳像什麼？","腳也能變成葉子嗎？","前腳兩邊扁扁的，像小葉片。","牠停在葉叢裡，鳥兒很難看出哪裡是腳！"],
+     ["What do its front legs look like?","Can a leg look like a leaf?","The flat edges of its front legs look like little leaves.","Among real leaves, a bird can hardly tell where the legs are!"]),
+   GM33:photoQuestion(62,42,"枯葉","綠葉","catch",
+     ["牠像哪種葉子？","像枯葉，怎麼抓小蟲？","牠一動也不動，蟋蟀可能把牠當枯葉。","等蟋蟀走近，牠才伸出前腳一把抓住！"],
+     ["Which leaf does it look like?","How does a dead leaf hunt?","When it stays still, a cricket may mistake it for a dead leaf.","Once the cricket walks close enough, the front legs snap shut!"]),
+   OM34:photoQuestion(26,48,"花瓣","細針","fly",
+     ["後腳像什麼？","腿上的花瓣有什麼用？","小螳螂還沒長出翅膀，腿上卻有寬寬的薄片。","從樹上跳開時，這些「花瓣」能幫牠滑翔！"],
+     ["What do its back legs look like?","What do the petals do?","The young mantis has wide leg flaps but no wings yet.","Those “petals” help it glide when it jumps from a tree!"]),
+   RS35:photoQuestion(30,26,"夾子","圓球","lift",
+     ["頭前的大顎像什麼？","大夾子怎麼用？","雄蟲碰上對手，會張開頭前的大顎。","大顎一合，就能像夾子一樣夾住對手！"],
+     ["What do its big jaws look like?","How do those pincers work?","When a rival appears, the male opens his big jaws.","They close like pincers to grip the other beetle!"]),
+   MW36:photoQuestion(78,65,"頭部","尾部","grip",
+     ["小腳靠近哪一端？","小腳怎麼帶牠走？","頭後面是胸部，三對腳都長在這裡。","六隻小腳輪流往前踩，帶著長肚子一起爬！"],
+     ["Which end has the tiny legs?","How do those tiny legs move it?","All six legs grow on the chest, just behind the head.","As the little legs take turns stepping, the long belly follows!"]),
+   AT37:photoQuestion(68,30,"三支","兩支","lift",
+     ["雄蟲有幾支長角？","角要往哪裡伸？","雄蟲把長角伸到對手肚子底下。","往上一抬，就能把對手掀下樹枝！"],
+     ["How many long horns does this male have?","Where do the horns go?","The male slips his horns under a rival’s belly.","One lift can tip the other beetle off the branch!"]),
+   CR15:question(70,40,"後腳","前腳","jump",
+     ["哪一對腳最粗？","後腿為什麼這麼粗？","粗粗的後腿裡，藏著強壯的肌肉。","天敵靠近時，牠能用力蹬地跳開！"],
+     ["Which pair of legs is thickest?","Why such thick back legs?","The thick part holds powerful muscles.","They help the cricket push off the ground and leap away from danger!"]),
+   CI16:question(49,66,"紅色","綠色","eye",
+     ["眼睛是什麼顏色？","這雙紅眼睛怎麼看？","每顆大眼睛都是好多小眼合成的「複眼」。","身旁一有東西動，牠就容易發現！"],
+     ["What color are its eyes?","How do those red eyes work?","Each red eye is a compound eye made up of many tiny eyes.","That helps the cicada spot movement all around it!"]),
+   MO17:question(16,64,"細針","扇子","food",
+     ["嘴巴像什麼？","像針的嘴能叮人嗎？","這隻是公蚊，嘴像細針，卻刺不穿皮膚。","牠把嘴當吸管，伸進花裡吸花蜜！"],
+     ["What does the mouth look like?","Can that needle bite you?","This male mosquito has a needle-like mouth, but it can’t pierce skin.","He uses it like a straw to sip nectar from flowers!"]),
+   HA18:question(70,34,"圓球","樹枝","food",
+     ["肚子像什麼？","肚子怎麼變成小倉庫？","有些工蟻存下甜汁，肚子撐得圓滾滾。","找不到食物時，牠會吐出甜汁分給同伴！"],
+     ["What shape is the belly?","A pantry in a belly?","Some ants store so much sweet liquid that they swell up.","When food is scarce, they bring it back up to share!"]),
+   LC19:question(21,43,"葉片","花朵","food",
+     ["嘴裡叼著什麼？","搬葉子回家做什麼？","工蟻把葉子剪碎，鋪在巢裡種真菌。","真菌長出來，小螞蟻就有東西吃了！"],
+     ["What is it carrying?","Why bring a leaf home?","Workers cut leaves into bits to grow fungus in the nest.","The fungus feeds the young ants!"]),
+   TE20:question(15,55,"夾子","扇子","guard",
+     ["兵蟻的大顎像什麼？","大夾子能做什麼？","兵蟻夾住闖進來的螞蟻，保護同伴。","可是大顎太大了，吃飯還得靠工蟻餵！"],
+     ["What do the soldier’s jaws look like?","What can those pincers do?","The soldier grabs ants that enter its nest.","But its jaws are so big that workers have to feed it!"]),
+   SF21:question(79,78,"白色","橘色","grip",
+     ["腳尖是什麼顏色？","白襪子底下藏著什麼？","腳尖有小腳墊，底下長滿細毛。","細毛緊貼表面，連光滑的玻璃都抓得住！"],
+     ["What color are the tips of the legs?","What’s under the socks?","Fine hairs cover tiny pads on its feet.","The hairs help it grip even smooth glass!"]),
+   LW22:question(36,27,"網子","圓點","fly",
+     ["翅膀上的細線像什麼？","細細的網有什麼用？","細線叫翅脈，像一根根傘骨。","翅脈撐住薄翅膀，拍動時還能彎曲！"],
+     ["What do the lines on the wings look like?","What does the net do?","The lines are veins, like the ribs of an umbrella.","They support the wing while letting it bend as it flaps!"]),
+   CO23:question(54,37,"白色","綠色","water",
+     ["背上的外衣是什麼顏色？","白外衣怎麼保護牠？","這件白外衣是牠自己做出來的蠟。","在仙人掌上曬太陽時，蠟能幫牠留住水分！"],
+     ["What color is its coat?","How does the white coat help?","This insect makes its own coat of white wax.","Out in the sun on a cactus, the wax helps it hold on to water!"]),
+   SW24:question(61,55,"圓點","星星","air",
+     ["身體側面有什麼？","蠶寶寶用哪裡呼吸？","兩旁的小圓點叫氣孔，連著細管。","空氣從這裡進去，把氧氣送到全身！"],
+     ["What do you see on its side?","How does it breathe?","Those dots are air holes linked to tiny tubes.","Air flows in, bringing oxygen to the whole body!"]),
+   GW25:question(73,45,"紅色","綠色","guard",
+     ["背上是什麼顏色？","紅色的背蓋住了什麼？","紅色的前翅很硬，底下藏著薄薄的後翅。","穿過枝葉時，硬翅能保護薄翅不被刮傷！"],
+     ["What color is its back?","What’s under that red back?","The red front wings are hard. Thin flight wings fold up underneath.","The hard covers protect the delicate wings as it crawls through leaves!"]),
+   HE26:question(73,37,"圓點","條紋","guard",
+     ["硬翅膀上有什麼？","有黑點的背是什麼？","有黑點的硬翅，能護住底下的薄翅。","空氣很潮濕時，黑點周圍也會變黑！"],
+     ["What pattern is on the wing covers?","What’s that spotted back?","The spotted wing covers protect the thin wings underneath.","In very damp air, the pale areas around the spots turn dark too!"]),
+   PW7K:question(62,35,"圓點","星星","warn",
+     ["紅背上有什麼？","這麼亮，不怕鳥吃嗎？","瓢蟲被攻擊時，腿上會冒出苦苦的汁液。","鳥嚐過苦頭，下次看到紅底黑點就可能躲開！"],
+     ["What’s on its red back?","Won’t birds see it?","When attacked, it oozes bitter liquid from its legs.","After a bad taste, birds may avoid that red and black pattern!"]),
+   HX3D:question(26,28,"樹枝","圓球","lift",
+     ["角的頂端像什麼？","分叉的角怎麼用？","雄蟲把像樹枝的角伸到對手肚子底下。","頭一抬，就能把對手從樹幹上掀開！"],
+     ["What does the horn tip look like?","How does that forked horn work?","The male slips his forked horn under a rival’s belly.","He lifts his head and pries his rival off the tree!"]),
+   RN9T:question(66,31,"細線","圓點","guard",
+     ["背上有什麼花紋？","背上的硬殼是什麼？","有細線的兩片硬殼，其實是前翅。","薄薄的後翅收在裡面，爬行時就有了保護！"],
+     ["What pattern is on its back?","What is that hard shell?","The two hard, lined covers are actually its front wings.","The thin flight wings tuck under them for protection as it crawls!"]),
+   LM4V:question(55,59,"前腳","後腳","lift",
+     ["哪對腳比較粗？","長手臂有什麼用？","雄蟲的前腳又粗又長，能伸得很遠。","遇到別的雄蟲，牠會用這對前腳較勁！"],
+     ["Which legs are thicker?","What are those long arms for?","A male’s thick front legs give him a long reach.","He uses those legs to wrestle with other males!"]),
+   TK7A:question(59,52,"鐮刀","扇子","catch",
+     ["前腳像什麼？","小蟲怎麼逃不掉？","前腳彎起來就像夾子，內側還有小刺。","前腳一合，小刺就能卡住想溜走的獵物！"],
+     ["What do its front legs look like?","Why can’t the prey slip away?","Each curved front leg folds up and has little spikes inside.","When the leg snaps shut, the spikes hold the prey in place!"]),
+   CJ3F:question(18,47,"夾子","扇子","lift",
+     ["嘴邊像什麼？","夾子長在嘴邊做什麼？","這對夾子叫大顎，能從左右兩邊合起來。","雄蟲爭地盤時，會用大顎夾住對手！"],
+     ["What do its jaws look like?","Why have pincers by its mouth?","These big jaws close in from both sides.","A male can grip a rival with them when fighting for space!"]),
+   BE9M:question(74,69,"條紋","圓點","warn",
+     ["肚子上有什麼花紋？","條紋在提醒誰？","工蜂有螫針，肚子上的條紋很顯眼。","被螫過的動物，下次看到條紋可能就躲開了！"],
+     ["What pattern is on its belly?","Who sees the warning?","Worker bees have bold stripes and a stinger.","Animals that get stung may avoid those stripes next time!"]),
+   YU4P:question(53,44,"綠色","橘色","hide",
+     ["身體是什麼顏色？","牠從小就是綠色的嗎？","小時候像鳥糞，長大一點才換上綠衣。","趴在柑橘葉上，綠色讓鳥兒更難發現牠！"],
+     ["What color is its body?","Has it always been green?","It looks like bird droppings when tiny. Later it turns green.","On a citrus leaf, that green makes it harder for birds to spot!"]),
+   DR7H:question(24,53,"四片","兩片","fly",
+     ["翅膀有幾片？","四片翅膀怎麼飛？","蜻蜓的前翅和後翅能分開拍動。","追小蟲時能急轉彎，還能停在半空中！"],
+     ["How many wings can you see?","How do four wings work?","A dragonfly can beat its front and back wings separately.","It can make sharp turns and even hover while hunting!"]),
+   KF3W:question(71,41,"橘色","綠色","warn",
+     ["翅膀中間是什麼顏色？","橘色翅膀在說什麼？","橘色配上黑邊，鳥兒遠遠就認得出來。","鳥兒嚐過苦頭，下次就可能避開這種花色！"],
+     ["What color fills the wings?","What do orange wings say?","Orange wings with black edges are easy for birds to recognize.","After a bad taste, a bird may leave that pattern alone next time!"]),
+   ST9E:question(60,55,"樹枝","圓球","hide",
+     ["身體像什麼？","怎麼裝成一根樹枝？","牠把前腳往前伸，身體顯得更細長。","停在枝頭一動也不動，天敵很容易看走眼！"],
+     ["What does its body look like?","How does it look like a twig?","Stretching its front legs forward makes it look even longer and thinner.","On a branch, staying very still can fool a predator!"]),
+   AX4R:question(28,72,"兩條","四條","fly",
+     ["後翅有幾條尾巴？","這對後翅有什麼用？","兩條寬尾巴都是後翅的一部分。","鳥追來時，後翅能幫蝴蝶快速轉彎！"],
+     ["How many tails are on the back wings?","What do the back wings do?","The tails are part of the back wings.","These wings help a butterfly turn quickly to escape a bird!"])
  };
  // Small picture clues make the answers usable before children can read.
  const clues={
+   網子:['A net','<rect x="3" y="3" width="26" height="26" rx="3" fill="#daf2df" stroke="#286e59" stroke-width="2"/><path d="M10 3v26m6-26v26m6-26v26M3 10h26M3 16h26M3 22h26" stroke="#286e59" stroke-width="1.6"/>'],
    枯葉:['Dry leaf','<path d="M6 25Q1 7 29 3Q27 30 6 25Z" fill="#be6b31" stroke="#753a11" stroke-width="2"/><path d="M3 29 22 10M12 20 11 12M15 17 23 17" stroke="#753a11" stroke-width="2"/>'],
    綠葉:['Green leaf','<path d="M6 25Q1 7 29 3Q27 30 6 25Z" fill="#7eb434" stroke="#468320" stroke-width="2"/><path d="M3 29 22 10" stroke="#346525" stroke-width="2"/>'],
    花瓣:['A petal','<path d="M16 29C-5 16 5-3 16 7C27-3 37 16 16 29Z" fill="#f696be" stroke="#c83771" stroke-width="2"/><path d="M16 27 16 15" stroke="#fff" stroke-width="2"/>'],
@@ -10366,6 +10492,25 @@ const Observation=(()=>{
    return Array.from({length:n},(_,i)=>`<path d="M${16-n*4+1+i*8} 6h6l-3 21Z"/>`).join('');
  }
  for(const [label,[english]] of Object.entries(clues))words[label]=english;
+ // Small illustrations pair the observation with its everyday use.
+ const symbols={
+   jump:'<path d="M4 32h11m11 0h10M6 28C10 8 25 4 33 21" stroke-dasharray="3 4"/><path d="m24 20 10 3 1-10M6 18l-2-3m10 16 4-4"/><path d="M10 24a4 4 0 1 0 .1 0" fill="#f3ae32"/>',
+   fly:'<path d="M9 29C7 17 18 7 36 5c-1 6-5 10-11 13l5-1c-2 5-6 8-12 8l4 1c-3 4-9 5-13 3Z" fill="#fffdf2"/><path d="m5 34 16-16M3 12h8M4 18h3"/>',
+   warn:'<path d="m17 6-14 24q-2 4 3 4h28q5 0 3-4L23 6q-3-5-6 0Z" fill="#ffd960"/><path d="M20 15v7m0 6v.1" stroke-width="4"/>',
+   hide:'<path d="M6 32Q-1 11 35 5Q35 38 6 32" fill="#b2df77"/><path d="M3 36 27 13M13 26v-8m5 3h8"/>',
+   catch:'<path d="M6 29C1 11 13 5 16 5Q9 17 19 22M34 29C39 11 27 5 24 5Q31 17 21 22" fill="#ffa240"/><path d="m10 34 10-12 10 12M20 5v6"/>',
+   lift:'<path d="M7 34h26M14 28V17H6L20 4l14 13h-8v11Z" fill="#ffc968"/><path d="m4 24 2-2m28 0 2 2"/>',
+   grip:'<path d="M3 32h34M8 22l10-13q4-4 7 0l7 12q1 4-3 4H11q-5 0-3-3Z" fill="#ffd47a"/><path d="M8 29v-4m8 4v-4m8 4v-4m8 4v-4"/>',
+   eye:'<path d="M2 20Q20-5 38 20Q20 45 2 20Z" fill="#fff"/><circle cx="20" cy="20" r="7" fill="#65c5ac"/><circle cx="21" cy="19" r="2"/>',
+   food:'<path d="M4 19h32a16 16 0 0 1-32 0Z" fill="#ffbc57"/><path d="M7 19Q6 12 12 12q4-8 12-3 9-1 9 10" fill="#fff"/><path d="m12 35 16 0M23 13 33 4"/>',
+   guard:'<path d="m20 3 14 6v9q0 13-14 19Q6 31 6 18V9Z" fill="#b4e3a5"/><path d="m13 20 5 5 10-11"/>',
+   water:'<path d="M20 3Q-6 34 20 36Q46 34 20 3Z" fill="#91ddeb"/><path d="M14 23q0 5 5 6" stroke="#fff" stroke-width="3"/>',
+   air:'<path d="M4 19h26a6 6 0 1 0-6-6M6 12h9a4 4 0 1 0-4-4M8 26h14a5 5 0 1 1-5 5"/>'
+ };
+ function benefit(symbol){
+   return `<svg aria-hidden="true" viewBox="0 0 40 40" stroke="currentColor" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${symbols[symbol]}</svg>`;
+ }
+
  function page(code){
    const x=Object.hasOwn(questions,code)?BY[code]:rnd(REAL.filter(b=>questions[b.code]));
    const q=questions[x.code];
@@ -10387,9 +10532,13 @@ const Observation=(()=>{
        <div class="observe-prompt" role="status" aria-atomic="true">
          <p class="observe-ask">看圖選一個</p>
          <p class="observe-hint">看看放大鏡裡！</p>
-         <p class="observe-found">找到了！</p>
          <h2>${q.prompt}</h2>
-         <div class="observe-why">${q.why}</div>
+         <div class="observe-why">
+           <div class="observe-found"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m4 10 4 4 8-9"/></svg><span>找到了！</span><strong>${q.options[0]}</strong></div>
+           <h3>${q.title}</h3>
+           <p class="observe-how">${q.how}</p>
+           <div class="observe-use">${benefit(q.symbol)}<span>${q.why}</span></div>
+         </div>
        </div>
        <div class="observe-choices">${choices}</div>
        <button type="button" class="btn primary" data-observe-next>${Arcade.icon('again')}再看一隻</button>
@@ -11992,7 +12141,7 @@ const Phonetic=(()=>{
  const groups=`
 ㄑㄧㄣˊ琴 ㄐㄧˊ棘 ㄐㄧㄠˊ嚼 ㄘㄨㄛ搓 ㄈㄥ豐 ㄋㄞˋ奈 ㄅㄟˋ輩 ㄇㄛˋ墨 ㄅㄚ芭 ㄔㄨㄢˋ串
 ㄒㄧㄢˋ餡 ㄋㄧㄤˊ娘 ㄓㄨㄥ螽 ㄏㄨㄛˋ蠖 ㄇㄧㄣˇ黽 ㄨㄛ窩 ㄔㄨㄣ椿
-ㄍㄥˇ梗 ㄒㄩㄣˋ蕈 ㄍㄨ菇 ㄔㄣˋ趁 ㄏㄨㄟˋ喙 ㄑㄧㄢˇ淺 ㄗㄨㄥ棕 ㄒㄩㄣˊ蕁 ㄡ歐 ㄑㄧㄤˊ薔 ㄨㄟˊ薇 ㄒㄧㄤˋ橡 ㄎㄡˋ叩 ㄆㄛˋ朴 ㄉㄧㄠˋ吊 ㄒㄧㄤ鑲 ㄕˊ蒔 ㄌㄨㄛˊ蘿 ㄆㄧˋ屁 ㄍㄨˇ股 ㄐㄧˋ薊
+ㄅㄥ繃 ㄐㄧ肌 ㄅㄛ玻 ㄌㄧˊ璃 ㄧㄤˇ氧 ㄎㄨˇ苦 ㄌㄧㄡ溜 ㄔㄤˊ嚐 ㄍㄥˇ梗 ㄒㄩㄣˋ蕈 ㄍㄨ菇 ㄔㄣˋ趁 ㄏㄨㄟˋ喙 ㄑㄧㄢˇ淺 ㄗㄨㄥ棕 ㄒㄩㄣˊ蕁 ㄡ歐 ㄑㄧㄤˊ薔 ㄨㄟˊ薇 ㄒㄧㄤˋ橡 ㄎㄡˋ叩 ㄆㄛˋ朴 ㄉㄧㄠˋ吊 ㄒㄧㄤ鑲 ㄕˊ蒔 ㄌㄨㄛˊ蘿 ㄆㄧˋ屁 ㄍㄨˇ股 ㄐㄧˋ薊
 ㄧㄥˊ蠅 ㄔㄨˊ雛 ㄏㄨㄤˊ皇 ㄎㄨㄟˊ葵 ㄌㄚˇ喇 ㄧㄥ嬰 ㄑㄩㄝˋ雀 ㄐㄧㄚˊ蛺 ㄐㄧㄥ莖 ㄑㄧㄝˊ茄 ㄉㄨㄣˋ盾 ㄇㄟˊ莓 ㄅㄧㄝ鱉 ㄆㄨˊ葡 ㄊㄠˊ萄
 ㄞˇ矮 ㄊㄤˊ塘 ㄅㄛˊ駁 ㄎㄨㄛˋ闊 ㄘㄥˊ層 ㄓㄞˇ窄 ㄧㄥ纓 ㄜˋ鱷 ㄕ蝨 ㄐㄧㄤˇ槳 ㄏㄨㄚˊ划 ㄋㄧˊ泥 ㄆㄤˋ胖 ㄕㄚ砂 ㄖㄨㄢˇ軟 ㄎㄚ咖 ㄈㄟ啡 ㄖㄨㄥˊ茸 ㄋㄨㄢˇ暖
 ㄕㄜˋ攝 ㄕㄡˋ授 ㄎㄨㄛˋ廓 ㄏㄨㄤˊ蝗 ㄙㄚˇ灑 ㄓㄚˋ蚱 ㄇㄥˇ蜢 ㄇㄢˋ蔓
@@ -12057,6 +12206,7 @@ const Phonetic=(()=>{
  }
  function sound(ch,left,right){
    switch(ch){
+    case '勁':if(left==='較')return 'ㄐㄧㄣˋ';break;
     case '期':if(left==='週')return 'ㄑㄧˊ';break;
     case '種':if(right==='真')return 'ㄓㄨㄥˋ';break;
     case '當':if(left==='便')return 'ㄉㄤ˙';if(right==='作'||right==='餐')return 'ㄉㄤˋ';break;
@@ -12073,7 +12223,7 @@ const Phonetic=(()=>{
     case '股':if(left==='屁')return 'ㄍㄨ˙';break;
     case '頭':if(left==='石'||left==='骨'||left==='木')return 'ㄊㄡ˙';break;
     case '為':if(!/^[什了何]/.test(right)&&left!=='因')return 'ㄨㄟˊ';break;
-    case '得':if(/[穿飛變長看記跑認找滾撞選玩猜說做]/.test(left))return 'ㄉㄜ˙';break;
+    case '得':if(right==='靠')return 'ㄉㄟˇ';if(/[彎嚇撐伸貼穿飛變長看記跑認找滾撞選玩猜說做]/.test(left))return 'ㄉㄜ˙';break;
     case '更':if(right==='新'||right==='改')return 'ㄍㄥ';break;
     case '相':if(right==='機'||right==='片')return 'ㄒㄧㄤˋ';break;
     case '了':if(right==='解')return 'ㄌㄧㄠˇ';break;
