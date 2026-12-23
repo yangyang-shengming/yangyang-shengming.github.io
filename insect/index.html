@@ -3376,7 +3376,7 @@ html[data-read=zy] .sm-abilities button[data-sim=scent] b{font-size:clamp(13px,2
 @media(max-height:540px) and (orientation:landscape){
  .sm-journey{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));transform:none}
  .sim[data-phase=play] .sm-bar{justify-content:flex-end}
- .sim[data-phase=play] .sm-title,.sim[data-phase=play] .sm-goal{display:none}
+ .sim[data-phase=play] .sm-title{display:none}
  .sim[data-guide=on] .sm-say,.sim[data-guide=on][data-role=gecko][data-camera=eye] .sm-say,.sim[data-guide=off][data-role=gecko][data-camera=eye] .sm-say{left:42%;bottom:var(--bottom);top:auto;min-height:45px;max-width:calc(100vw - 320px)}
  .sm-route i{width:21px;height:21px}
  .sm-now{font-size:14px}
@@ -3422,7 +3422,7 @@ html[data-read=zy] .sm-abilities button[data-sim=scent] b{font-size:clamp(13px,2
 .sim .sm-target{pointer-events:none;cursor:default}
 .sim[data-camera=eye][data-phase=play] .sm-world{cursor:grab}
 .sim[data-camera=eye] .sm-world:active,.sm-stick.sm-held{cursor:grabbing}
-.sim[data-guide=on] .sm-stick[inert]{opacity:.34}
+.sim[data-guide=on] .sm-stick.sm-wait{opacity:.34}
 .sim[data-turn=forward] .sm-stick{border-color:#ffec92;box-shadow:0 0 0 5px #ffdb5838,0 0 24px #ffce4490,inset 0 2px 20px #f9b52052}
 .sim[data-turn=forward] .sm-stick i{position:absolute;inset:-9%;transform:rotate(var(--heading));pointer-events:none}
 .sim[data-turn=forward] .sm-stick i:before{content:"";position:absolute;left:50%;top:-10%;width:27%;aspect-ratio:1.36;transform:translateX(-50%);background:#ffe06d;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
@@ -3451,6 +3451,23 @@ html[data-read=zy] .sm-abilities button[data-sim=scent] b{font-size:clamp(13px,2
 @media(max-height:605px) and (orientation:portrait){
  .sm-mode{margin:8px 0}
  .sim .sm-help{margin-top:7px;min-height:37px}
+}
+/* What this child did: a picture, a short label and a number. */
+.sm-tally{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:.55em 0 .2em}
+.sm-tally span{display:flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:#e8f4df;font-size:17px;font-weight:800}
+.sm-tally i{font-style:normal}
+.sm-tally svg{color:#278061;flex:none}
+.sm-tally b{font:1000 21px/1 system-ui;color:#b4530c;font-variant-numeric:tabular-nums}
+.sm-tally .sm-gecko{width:34px;height:25px}
+.sm-panel .sm-fact{margin-top:.1em;color:#2f6654}
+/* The page gives every h2 a flex row, so centre the panel title on that axis. */
+.sm-panel h2{justify-content:center}
+/* Zhuyin is drawn at .48em. Sideways on a phone, keep it above 8px or a first-grader cannot read it. */
+@media(max-height:540px) and (orientation:landscape){
+ html[data-read=zy] .sm-say{font-size:18px;max-width:calc(100vw - 372px)}
+ html[data-read=zy] .sm-now{font-size:17px}
+ html[data-read=zy] .sim .sm-abilities button{width:92px}
+ html[data-read=zy] .sim .sm-abilities button b,html[data-read=zy] .sim .sm-abilities button[data-sim=scent] b{font-size:16px}
 }
 
 :root{--face-roach:url("data:image/webp;base64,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")}.art.rig-roach{--portrait:var(--face-roach)}
@@ -11643,6 +11660,10 @@ const SimRun=(()=>{
  const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
  const angle=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z);
  const at=(x,z,r)=>({x,z,r});
+ // A close call lets the latest bite fall back where it lay, at most this often in
+ // one outing. Hissing in time is then worth learning, and nobody can be stuck.
+ // Set drops to 0 and a close call never costs food.
+ const rules={drops:2};
  function world(random=Math.random,record,randomFruit=false){
    const mirror=random()<.5?-1:1;
    const place=(x,z,r)=>at(x*mirror,z,r);
@@ -11650,7 +11671,7 @@ const SimRun=(()=>{
    const shelters=[place(-6.8,4.6,1.55),place(.6,-1.55,1.55),place(7,-7.4,1.55),place(7.7,7.8,1.55)];
    const player={x:0,z:6.95,angle:Math.PI,phase:0,pace:0,hiss:0,eating:0,hide:false};
    const enemy={x:5.4*mirror,z:-7,angle:0,phase:0,pace:0,active:false,scared:false};
-   let safe=0,patrol=0,trailTime=0,hadLesson=false,meal=0,pursue=0;
+   let safe=0,patrol=0,trailTime=0,hadLesson=false,meal=0,pursue=0,barred=null;
    const obstacles=rocks.map(r=>at(r.x,r.z,r.r+.36));
    const nodes=obstacles.flatMap(o=>Array.from({length:10},(_,i)=>at(o.x+Math.cos(i*Math.PI/5)*(o.r+.16),o.z+Math.sin(i*Math.PI/5)*(o.r+.16)))).filter(p=>Math.max(Math.abs(p.x),Math.abs(p.z))<=10);
    const clear=(a,b)=>obstacles.every(o=>{
@@ -11682,7 +11703,7 @@ const SimRun=(()=>{
    }
    const layout=randomFruit?scatter():[place(-.65,3.1),place(5.2,.2),place(-5.4,-.2),place(-5+random()*3,-7.3),place(7.5,4.9)];
    const food=layout.map(f=>({...f,eaten:false}));
-   const s={player,enemy,rocks,shelters,food,t:0,count:0,goal:food[0],hissDelay:0,uses:0,saves:0,hides:0,escapes:0,
+   const s={player,enemy,rocks,shelters,food,t:0,count:0,goal:food[0],hissDelay:0,uses:0,saves:0,hides:0,escapes:0,drops:0,
      scent:0,alarm:false,demo:false,won:false,points:[],trail:[],moved:false,notice:'',until:0};
    const links=nodes.map((a,i)=>nodes.flatMap((b,j)=>i!==j&&clear(a,b)?[j]:[]));
    function walkable(v){
@@ -11764,10 +11785,13 @@ const SimRun=(()=>{
      }else if(input.face!=null)player.angle=input.face;
      const cover=nearest(player,shelters),hidden=dist(player,cover)<1.21;
      if(hidden&&!player.hide){
-       if(s.count>=3){
+       if(s.count>=3&&cover!==barred){
          s.won=true;s.points=[];s.alarm=false;enemy.active=false;player.pace=0;player.hide=true;return;
        }
-       s.hides++;notice('safe');safe=3.2;pursue=0;
+       // The gecko has already found this piece of bark. It is a rest, not a home.
+       if(s.count>=3)notice('retry',3);
+       else{s.hides++;notice('safe')}
+       safe=3.2;pursue=0;
      }
      player.hide=hidden;
      const morsel=nearest(player,food.filter(f=>!f.eaten));
@@ -11777,9 +11801,9 @@ const SimRun=(()=>{
        if(s.points.length&&dist(morsel,s.points.at(-1))<1.3)s.points=[];
        s.scent=0;trailTime=0;
        notice(['','taste','second','home'][s.count],2.8);
-       if(s.count===1){enemy.active=true;safe=1.55;enemy.x=player.x+(player.x<0?2.65:-2.65);enemy.z=player.z-4.25;walkable(enemy);enemy.angle=angle(enemy,player)}
+       if(s.count===1&&!enemy.active){enemy.active=true;safe=1.55;enemy.x=player.x+(player.x<0?2.65:-2.65);enemy.z=player.z-4.25;walkable(enemy);enemy.angle=angle(enemy,player)}
      }
-     s.goal=s.count===3?(hidden?nearest(player,shelters.filter(o=>o!==cover)):cover):nearest(player,food.filter(f=>!f.eaten));
+     s.goal=s.count===3?nearest(player,shelters.filter(o=>o!==barred&&!(hidden&&o===cover))):nearest(player,food.filter(f=>!f.eaten));
      s.guided=s.count===0||s.count===3||s.scent>0;
      if(!enemy.active)return;
      const gap=dist(enemy,player);
@@ -11795,12 +11819,15 @@ const SimRun=(()=>{
         s.demo=true;s.points=[];player.pace=enemy.pace=0;return;
      }
      if(chasing&&gap<1.14&&meal<=0){
-       // A close call returns the player to shelter. Never take away food or award a free finish.
+       // A close call returns the player to shelter and never awards a free finish.
+       const lost=s.drops<rules.drops&&s.count>0?(food[s.lastBite]?.eaten?food[s.lastBite]:food.findLast(f=>f.eaten)):null;
+       if(lost){lost.eaten=false;s.count--;s.drops++}
        player.x=cover.x;player.z=cover.z;player.hide=true;player.pace=0;player.angle=Math.PI;
+       barred=s.count===3?cover:null;
        s.goal=s.count===3?nearest(player,shelters.filter(o=>o!==cover)):nearest(player,food.filter(f=>!f.eaten));
        trailTime=0;
        safe=6;enemy.scared=true;pursue=0;s.alarm=false;s.points=[];s.escapes++;
-       notice(s.count===3?'retry':'close',3);return;
+       notice(lost?'drop':s.count===3?'retry':'close',3);return;
      }
      if(enemy.scared){
        const away=angle(player,enemy);
@@ -11840,7 +11867,7 @@ const SimRun=(()=>{
    }
    return {state:s,point,hiss,sniff,step,path,skipLesson,practice};
  }
- return {world,angle,dist,turn};
+ return {world,angle,dist,turn,rules};
 })();
 
 // A lesson waits for the child, not a timer. Only motion between actions advances the world.
@@ -11878,7 +11905,8 @@ const SimMission=(()=>{
    '夠近了！按「飛撲！」':'Close enough! Tap Pounce!',
    '飛撲中！':'Pouncing!','任務完成！':'Mission complete!','跳過教學':'Skip lesson',
    '吃到三份，再躲好才過關。':'Eat three fruits, then hide to win.',
-   '慢慢靠近，碰到牠就過關。':'Sneak up and tag the roach to win.'
+   '慢慢靠近，碰到牠就過關。':'Sneak up and tag the roach to win.',
+   '太快了，牠嚇一跳！輕輕推搖桿。':'Too fast, you startled it! Ease the stick.'
  };
  function create(game,guided=true,canLook=true){
    const s=game.state,hunt=!!s.hunt,steps=hunt?chapters.gecko:chapters.roach;
@@ -11926,6 +11954,8 @@ const SimMission=(()=>{
      if(hunt){
        if(jumping)return set(3,'','飛撲中！');
        if(s.ready)return set(3,'pounce','夠近了！按「飛撲！」');
+       // Say why the roach scuttled off, then let the child try again.
+       if(s.notice==='fled'&&!looking)return set(2,'walk','太快了，牠嚇一跳！輕輕推搖桿。');
        return steer(looking?1:2);
      }
      if(s.demo)return set(2,'hiss','按「嘶嘶！」嚇退牠。');
@@ -11934,6 +11964,11 @@ const SimMission=(()=>{
      if(s.count===1&&!s.saves)return set(2,'','等壁虎靠近。');
      if(s.count===1&&!sniffed)return set(3,'scent','按「聞一聞」找落果。');
      steer(s.count===3?4:s.count?3:1);
+   }
+   // A step is ticked only when the child really did it. Eating on without a hiss leaves that step open.
+   function achieved(i){
+     if(hunt)return s.won||i+1<step;
+     return [s.count>=1,s.saves>0,s.count>=3,s.won][i];
    }
    function use(key){
      if(!guided||!action||action!==key)return false;
@@ -11964,7 +11999,7 @@ const SimMission=(()=>{
      describe();
    }
    describe();
-   return {use,tick,skip,steps,waypoint,bearing,turning,get step(){return step},get action(){return action},
+   return {use,tick,skip,steps,waypoint,bearing,turning,achieved,get step(){return step},get action(){return action},
      get guided(){return guided},get reward(){return reward},get line(){return line}};
  }
  return {create,translate:t=>Object.hasOwn(words,t)?words[t]:undefined};
@@ -11989,9 +12024,9 @@ const SimHunt=(()=>{
    if(randomFruit){g.x+=2*random()-1;g.z+=.2+random()}
    p.angle=angle(p,fruit);g.angle=angle(g,p);
    if(randomFruit)g.angle+=(random()-.5)*.24;
-   Object.assign(s,{hunt:true,goal:p,guided:false,inSight:false,ready:false,attempts:0,cooldown:0,stalking:false});
+   Object.assign(s,{hunt:true,goal:p,guided:false,inSight:false,ready:false,attempts:0,cooldown:0,stalking:false,startles:0});
    const cover=[...rocks,...shelters.map(h=>({...h,r:1.38})),...food.map(f=>({...f,r:.41,fruit:true}))];
-   let quietUntil=0,loud=0,tracking=false,repath=0,jump=null,training=false;
+   let quietUntil=0,loud=0,tracking=false,repath=0,jump=null,training=false,flinch=0,dart=0,away=0,calm=false;
    let mode='feed',rest=8,route=[],dest=fruit;
    const nearest=(a,list)=>list.reduce((u,v)=>dist(a,v)<dist(a,u)?v:u);
    function notice(key,time=1.9){s.notice=key;s.until=s.t+time}
@@ -12006,13 +12041,13 @@ const SimHunt=(()=>{
    function sense(){
      const offset=Math.abs(turn(angle(g,p)-g.angle));
      s.inSight=offset<.48&&open();
-     s.ready=!s.won&&!s.cooldown&&s.inSight&&offset<.38&&dist(g,p)<=2.9;
+     s.ready=!s.won&&!s.cooldown&&flinch<=0&&s.inSight&&offset<.38&&dist(g,p)<=2.9;
    }
    function stop(){s.points=[];tracking=false}
    function practice(on){
      if(training===!!on||s.won)return;
      training=!!on;
-     quietUntil=loud=0;s.stalking=training;
+     quietUntil=loud=0;calm=false;s.stalking=false;
    }
    function focus(){
      if(s.won||jump)return false;
@@ -12037,19 +12072,43 @@ const SimHunt=(()=>{
        const a=angle(r,who);
        who.x=r.x+Math.sin(a)*(r.r+.36);who.z=r.z+Math.cos(a)*(r.r+.36);
      }
+     // Bark is too low for the gecko. It waits at the edge, as the roach player's gecko does.
+     if(who===g)for(const h of shelters)if(dist(h,who)<1.38){
+       const a=angle(h,who);
+       who.x=h.x+Math.sin(a)*1.38;who.z=h.z+Math.cos(a)*1.38;
+     }
      who.phase+=Math.hypot(x-who.x,z-who.z)*2*Math.PI/(who===p?.75:1.24);
    }
    function scare(){
-     if(training||mode==='flee'||p.hide)return;
+     if(mode==='flee'||p.hide||dart>0)return;
+     // The hiss works on the player too. Both roles live by the same rule.
+     s.startles++;p.hiss=1;p.eating=0;flinch=.5;loud=0;
+     if(tracking)stop();
+     if(training){
+       // In a lesson the roach only scuttles a few steps and stays in the open,
+       // so the child can try again at once. The third approach is always quiet.
+       const clearOf=(list,room)=>a=>{
+         const q={x:p.x+Math.sin(a)*2.4,z:p.z+Math.cos(a)*2.4};
+         return Math.max(Math.abs(q.x),Math.abs(q.z))<9.3&&list.every(o=>dist(o,q)>=room(o));
+       };
+       const free=clearOf([...rocks,...shelters],o=>shelters.includes(o)?2.1:o.r+.6),back=angle(g,p);
+       away=back+([0,.7,-.7,1.4,-1.4].find(turned=>free(back+turned))||0);
+       dart=.6;calm=s.startles>=2;
+       return;
+     }
      // Prefer a short escape route that does not start towards the gecko.
      const score=h=>dist(h,p)+3*Math.cos(angle(p,h)-angle(p,g));
      dest=shelters.reduce((a,b)=>score(a)<score(b)?a:b);
-     mode='flee';route=path(p,dest);p.hiss=1;p.eating=0;
-     if(tracking)stop();
-     loud=0;
+     mode='flee';route=path(p,dest);
    }
    function forage(dt){
      p.hiss=Math.max(0,p.hiss-dt*1.25);
+     if(dart>0){
+       dart-=dt;p.pace=1;p.angle+=turn(away-p.angle)*Math.min(1,dt*14);
+       walk(p,away,3.9*dt);
+       if(dart<=0)p.pace=0;
+       return;
+     }
      // Keep the original feeding delay intact while a child learns to steer.
      if(training&&mode==='feed'){p.pace=0;return}
      if(mode==='feed'||mode==='hide'){
@@ -12071,19 +12130,26 @@ const SimHunt=(()=>{
      }
    }
    function pounce(){
-     if(s.won||s.cooldown)return false;
+     if(s.won||s.cooldown||flinch>0)return false;
      sense();stop();
      const d=dist(g,p),hit=s.ready;
      if(hit)g.angle=angle(g,p);
      jump={elapsed:0,hit,dir:g.angle,length:hit?Math.max(0,d-1.56):1.5};
      s.attempts++;s.cooldown=1.25;s.ready=false;g.pace=0;p.pace=0;
      if(!hit){
-       if(d<5&&open())scare();
+       if(!training&&d<5&&open())scare();
        notice(p.hide?'wait':'miss');
      }
      return true;
    }
    function steer(dt,input){
+     if(flinch>0){
+       // Startled by the hiss: half a second of backing away, whatever the stick says.
+       flinch-=dt;stop();g.pace=.5;
+       if(input.face!=null)g.angle=input.face;
+       walk(g,g.angle+Math.PI,1.5*dt);
+       return;
+     }
      let speed=Math.min(1,Math.hypot(input.x,input.z));
      const direct=speed>.05;
      let dir=g.angle;
@@ -12099,7 +12165,7 @@ const SimHunt=(()=>{
        }
        if(d<.055)s.points.shift();
      }else speed=0;
-     s.stalking=training||s.t<quietUntil||(!direct&&speed>0);
+     s.stalking=calm||s.t<quietUntil||(!direct&&speed>0);
      if(input.face!=null&&(direct||!speed))g.angle=input.face;
      else if(speed)g.angle+=turn(dir-g.angle)*Math.min(1,dt*12);
      // A careful step or a tap is quiet. A full-speed rush startles the roach.
@@ -12107,7 +12173,8 @@ const SimHunt=(()=>{
      const approach=Math.cos(turn(dir-angle(g,p)));
      if(velocity>2.35&&approach>.2&&dist(g,p)<3.96&&open())loud+=dt;
      else loud=Math.max(0,loud-dt*2);
-     if(loud>.37&&mode!=='flee'&&!p.hide){scare();notice('fled')}
+     // A lesson reacts sooner, so a rush is answered before the pounce lights up.
+     if(loud>(training?.2:.37)&&mode!=='flee'&&!p.hide&&dart<=0){scare();notice('fled',training?2.6:1.9)}
      if(approach>.55&&dist(g,p)<1.86&&open()){g.pace=0;stop();return}
      g.pace=velocity/3.15;
      if(speed){walk(g,dir,velocity*dt);s.moved=true}
@@ -12481,23 +12548,25 @@ const SimActors=(()=>{
      [0,.194,-.66,.13,.122,pelvis],[0,.204,-.432,.203,.14,pelvis],[0,.215,-.143,.268,.189],
      [0,.206,.13,.255,.181],[0,.216,.33,.204,.154,shoulders],[0,.221,.61,.166,.13,shoulders]
    ],24,3);
-   // Broad wedge-shaped head, pale chin and a slightly upturned jaw line.
-   ball(head,belly,0,.204,.855,.281,.117,.316);
-   tube(head,(t,a)=>sin(a)<-.135?belly:lime,[
-     [0,.244,.434,.145,.124],[0,.254,.598,.267,.18],[0,.267,.78,.327,.195],
-     [0,.256,.949,.281,.144],[0,.238,1.106,.215,.099],[0,.235,1.171,.103,.052],[0,.236,1.184,.006,.006]
+   // Wedge-shaped head that narrows to the snout, pale chin and a slightly upturned jaw line.
+   // Seen head-on, a blunt wide muzzle with round black eyes reads as a frog.
+   ball(head,belly,0,.204,.855,.236,.1,.316);
+   tube(head,(t,a)=>sin(a)<-.42?belly:lime,[
+     [0,.244,.434,.145,.124],[0,.254,.598,.25,.18],[0,.267,.78,.298,.195],
+     [0,.256,.949,.258,.144],[0,.238,1.106,.176,.099],[0,.235,1.171,.086,.052],[0,.236,1.184,.006,.006]
    ],26,3);
    const pupils=[];
    for(const s of sides){
      ball(head,leaf,s*.23,.343,.835,.112,.132,.134);
      const e=joint(head,s*.257,.35,.86);pupils.push(e);
      ball(e,0xffcf48,s*.259,.359,.875,.099,.107,.098);
-     ball(e,eye,s*.28,.36,.905,.082,.092,.083);
+     // A gecko's pupil is an upright slit in a golden iris. Turn it to face out of the eye.
+     ball(e,eye,s*.27,.36,.913,.027,.09,.084,s*.42);
      ball(e,0xffffff,s*.301,.399,.97,.022);
      ball(e,0xfffeec,s*.337,.34,.964,.009);
      ball(head,0x5c7437,s*.112,.307,1.108,.018,.013,.018);
      ball(head,0xef9f59,s*.254,.25,.969,.022,.023,.053,-s*.38);
-     tube(head,0x4c6231,[[0,.213,1.176,.007],[s*.098,.222,1.166,.008],[s*.207,.222,1.104,.008],[s*.263,.231,1.003,.004]]);
+     tube(head,0x6c8c3a,[[0,.213,1.176,.005],[s*.083,.221,1.166,.006],[s*.171,.221,1.104,.006],[s*.236,.226,1.003,.003]]);
      // Irregular speckles follow the flanks, even when the body bends.
      for(let i=0;i<5;i++){
        const z=-.414+.164*i,x=.102+.032*sin(i*1.25+s);
@@ -12520,8 +12589,13 @@ const SimActors=(()=>{
    }
    tube(torso,(t,a)=>sin(a)<-.3?belly:cos(11*Math.PI*t)>.47?moss:t>.68?0xdbdb53:leaf,sections.reverse(),16,4);
    r.bake();
+   let raised=0;
    function animate(t,pace=0,phase=0,state,reduced=false){
      const motion=reduced?.28:1,recoil=startle(state)*motion;
+     // A stalking gecko lifts its tail and waves the tip. Head-on, the tail is
+     // what tells a child this is a lizard, and that it is about to come closer.
+     raised+=((state?.alarm||state?.demo?1:0)-raised)*.08;
+     const lift=raised*motion;
      const jump=motion*(state?.enemy?.leap||0),u=state?.enemy?.jumpProgress||0;
      const load=motion*(pulse(u,0,.17,.32)+.68*pulse(u,.67,.83,1));
      const alert=state?.alarm?1:0;
@@ -12543,10 +12617,10 @@ const SimActors=(()=>{
      }
      for(let i=0;i<tail.length;i++){
        const lag=i*.49;
-       tail[i].rotation.y=.037*sin(t*2.3-lag)+run*.117*sin(phase-lag)+recoil*.089*cos(lag);
+       tail[i].rotation.y=.037*sin(t*2.3-lag)+run*.117*sin(phase-lag)+recoil*.089*cos(lag)+lift*.075*sin(t*2.1-lag*.7);
        // The first link cancels body roll, keeping the tip clear of the ground.
        tail[i].rotation.z=i===0?-pelvis.rotation.z-torso.rotation.z:0;
-       tail[i].rotation.x=i===0?.026+.049*recoil+.05*jump:0;
+       tail[i].rotation.x=(i===0?.026+.049*recoil+.05*jump:0)+lift*[.3,.27,.2,.13,.07,.02,-.03,-.06,-.07,-.07,-.06][i];
      }
      for(const step of legs)step(phase,pace,load,jump);
    }
@@ -13812,10 +13886,18 @@ const Simulator=(()=>{
   '找一找':'Look','飛撲！':'Pounce!',
   '找不到牠？按「找一找」轉頭。':'Tap Look to turn towards the roach.',
   '飛撲亮起來，按一下！':'Tap Pounce when it lights up!',
-  '走太快，牠會嚇一跳！':'Too fast! You startled it!',
+  '走太快！牠嘶嘶叫，嚇退你了。':'Too fast! Its hiss made you back off.',
   '牠躲進樹皮了，等一等。':'It hid under bark. Wait a moment.',
   '撲空了！再靠近一點。':'Missed! Try getting closer.',
-  '方向鍵移動，按 E 找，空白鍵飛撲。':'Arrows to move, E to look, Space to pounce.',
+  '方向鍵慢慢走，按住 Shift 會跑。按 E 找，空白鍵飛撲。':'Arrows to creep, hold Shift to run. E to look, Space to pounce.',
+  '飛撲':'Pounces','嚇到牠':'Startled it','被碰到':'Tagged',
+  '慢慢走，才不會嚇到牠。':'Walk slowly and you will not startle it.',
+  '太遠就飛撲會撲空。靠近再跳！':'Pounce from too far and you miss. Get closer first!',
+  '壁虎靠近時，你用嘶聲嚇退牠！':'When the gecko came close, your hiss drove it back!',
+  '嘶聲嚇退了壁虎，也被牠碰到過。':'Your hiss drove the gecko back, and it tagged you too.',
+  '壁虎碰到你了。下次等牠靠近再嘶叫！':'The gecko tagged you. Next time, hiss when it comes close!',
+  '你沒讓壁虎靠近，真小心！':'You never let the gecko get close. Careful work!',
+  '被碰到了！落果掉了一份。':'Tagged! You dropped one fruit.',
   '碰到了！':'Tag!','悄悄靠近，蟑螂就來不及躲了。':'Sneak up quietly before the roach can hide.',
 
   '準備飛撲':'Ready','用壁虎的眼睛看重播':'Watch through gecko eyes','壁虎重播':'Gecko replay',
@@ -13855,14 +13937,14 @@ const Simulator=(()=>{
   '太遠了！等壁虎靠近再嘶叫。':'Too far! Hiss when the gecko is close.',
   '樹皮下很安全。':'You’re safe under the bark.',
   '被發現了！躲好，再試一次。':'Spotted! Rest under bark and try again.',
-  '再找一塊樹皮躲好。':'Try another shelter.',
+  '換一塊樹皮躲好。':'Try another shelter.',
   '吃飽了！跟著綠葉躲進樹皮下。':'Full! Follow the leaf to shelter.',
   '跟著香氣找落果。':'Follow the scent to a fruit.',
   '壁虎靠近了！嘶叫或躲起來。':'Gecko nearby! Hiss or hide.',
   '拖動畫面看四周。':'Drag the view to look around.',
   '氣孔噴氣，壁虎退開了！':'A blast of air! The gecko backs off.',
   '平安回家！':'Safe at home!','你把落果咬碎，果肉更容易分解了！':'You broke the fruit into bits, helping it decay!',
-  '牠從肚子兩側的氣孔噴氣，嘶聲可能嚇退天敵。':'Air shoots from holes on its sides. The hiss can startle enemies.',
+  '牠從肚子兩側的氣孔噴氣。在野外，嘶聲不一定每次都能嚇退天敵。':'Air shoots from holes on its sides. In the wild, a hiss does not always scare an enemy away.',
   '看看氣孔':'Spot the air holes','躲藏':'Hiding','找落果':'Find fruit','找樹皮':'Find bark',
   '走路':'Move','已暫停':'Paused','俯視探險':'Overhead view','看地圖，推搖桿走。':'Use the stick to move on the map.',
   '可以再嘶叫了。':'Ready to hiss again.','靠近落果就會吃。':'Get close to eat.','嘶聲趕走壁虎':'Gecko escapes',
@@ -13871,10 +13953,10 @@ const Simulator=(()=>{
  };
  const copy={
    taste:'咬一口，落果真香！',second:'再吃一份就飽了！',home:'吃飽了！跟著綠葉躲進樹皮下。',close:'被發現了！躲好，再試一次。',
-   retry:'再找一塊樹皮躲好。',safe:'樹皮下很安全。',range:'太遠了！等壁虎靠近再嘶叫。',scare:'氣孔噴氣，壁虎退開了！',
+   retry:'換一塊樹皮躲好。',drop:'被碰到了！落果掉了一份。',safe:'樹皮下很安全。',range:'太遠了！等壁虎靠近再嘶叫。',scare:'氣孔噴氣，壁虎退開了！',
    trail:'觸角會聞味道，跟著金色的香氣走。',first:'拖動畫面看四周。',map:'看地圖，推搖桿走。'
  };
- const huntingTips={focus:'輕推搖桿，慢慢靠近。',wait:'牠躲進樹皮了，等一等。',fled:'走太快，牠會嚇一跳！',miss:'撲空了！再靠近一點。',tag:'碰到了！'};
+ const huntingTips={focus:'輕推搖桿，慢慢靠近。',wait:'牠躲進樹皮了，等一等。',fled:'走太快！牠嘶嘶叫，嚇退你了。',miss:'撲空了！再靠近一點。',tag:'碰到了！'};
  const subtitles={start:'壁虎出現了！',chase:'壁虎追上來了！',scare:'嘶嘶！壁虎嚇得往後退。',hiss:'這次嘶叫，壁虎沒退開。',hide:'鑽進樹皮，壁虎看不到你了。',close:'好險！你躲回樹皮下了。',eat:'你停下來吃落果。',home:'你躲好了！壁虎找不到你。'};
  const gecko='<i class="sm-gecko" aria-hidden="true"></i>';
  const icon=(k,n=22)=>Arcade.icon(k,n);
@@ -13971,7 +14053,7 @@ const Simulator=(()=>{
    let teaching=true,hunting=false,tape=null,film=null,lesson=null,chapterKey='',cueKey='',visualTime=0,finishTime=0;
    const tip=$('.sm-touch');
    const abort=new AbortController(),listen=(el,type,cb)=>el.addEventListener(type,cb,{signal:abort.signal});
-   let web=$('.sm-web'),game,s,stage,overhead,flatOnly=false,view='follow',preMap='follow',paused=false,raf=0,last=0,box,stickId=null,drag=null;
+   let web=$('.sm-web'),game,s,stage,overhead,flatOnly=false,view='follow',preMap='follow',paused=false,raf=0,last=0,box,stickId=null,stickAt=null,drag=null;
    let keys=new Set(),axis={x:0,z:0},lastSay='',lastCount=-1,lastCool=-1,lastAlarm=false;
    const read=el=>{Phonetic.apply(el);Display.localize(el)};
    const label=(el,txt)=>{el.textContent=txt;read(el)};
@@ -14010,7 +14092,7 @@ const Simulator=(()=>{
      for(const el of hud.querySelectorAll('.sm-lit, .sm-abilities button')){
        el.disabled=false;el.classList.remove('sm-lit');
      }
-     stick.inert=false;root.dataset.turn='';preMap='eye';root.classList.remove('sm-good');root.dataset.cue='';
+     stick.classList.remove('sm-wait');root.dataset.turn='';preMap='eye';root.classList.remove('sm-good');root.dataset.cue='';
      button('hiss').querySelector('span').textContent=button('pounce').querySelector('span').textContent='';
      visualTime=finishTime=0;
      if(!flatOnly)try{stage=SimStage.create(web,s,fallback)}catch(err){console.warn('Using overhead forest',err);fallback()}
@@ -14018,6 +14100,19 @@ const Simulator=(()=>{
      lesson=SimMission.create(game,guided,!flatOnly);buildRoute();
      if(hunt)target.querySelector('span').innerHTML=icon('lens',23);
      cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(frame);
+   }
+   // The result names what this child did. Numbers sit beside short labels, so every sentence translates whole.
+   function verdict(){
+     const tally=rows=>`<div class="sm-tally">${rows.map(([art,text,n])=>`<span>${art}<i>${text}</i><b data-no-zy>${n}</b></span>`).join('')}</div>`;
+     if(hunting){
+       const line=s.startles?'慢慢走，才不會嚇到牠。':s.attempts>1?'太遠就飛撲會撲空。靠近再跳！':'悄悄靠近，蟑螂就來不及躲了。';
+       return tally([[mark('leap',20),'飛撲',s.attempts],[mark('hiss',20),'嚇到牠',s.startles]])+`<p>${line}</p>`;
+     }
+     const line=s.saves&&!s.escapes?'壁虎靠近時，你用嘶聲嚇退牠！':s.saves?'嘶聲嚇退了壁虎，也被牠碰到過。':
+       s.escapes?'壁虎碰到你了。下次等牠靠近再嘶叫！':'你沒讓壁虎靠近，真小心！';
+     const fact=s.saves?'牠從肚子兩側的氣孔噴氣。在野外，嘶聲不一定每次都能嚇退天敵。':'你把落果咬碎，果肉更容易分解了！';
+     return `<div class="sm-score">${mango()}${mango()}${mango()}</div>`+
+       tally([[mark('hiss',20),'嚇退壁虎',s.saves],[gecko,'被碰到',s.escapes]])+`<p>${line}</p><small class="sm-fact">${fact}</small>`;
    }
    function panel(kind){
      const intro=kind==='help',win=kind==='win',replay=tape?.ready;
@@ -14034,9 +14129,9 @@ const Simulator=(()=>{
      sheet.innerHTML=`<section class="sm-panel" role="dialog" aria-modal="true" aria-labelledby="sm-panel-title">
        <div class="sm-badge">${win?icon('cup',35):hunting?gecko:art('roach')}</div>
        <h2 id="sm-panel-title">${title}</h2>
-       ${win?hunting?`<p>悄悄靠近，蟑螂就來不及躲了。</p>`:`<div class="sm-score">${mango()}${mango()}${mango()}</div><p>牠從肚子兩側的氣孔噴氣，嘶聲可能嚇退天敵。</p>`:
+       ${win?verdict():
        `${intro?'<h3>當馬島蟑螂</h3>':`<p class="sm-intro">${hunting?'靠近牠，飛撲碰到就贏了。':'先吃三份，再躲進樹皮下。'}</p>`}<ul>${steps.map(([k,v],i)=>v==='當壁虎'?`<li class="sm-help-gecko">${gecko}${v}</li>`:`<li class="${!intro&&lesson.step===i+1?'sm-this':''}">${k==='move'&&!hunting&&lesson?.guided?mango():mark(k,24)}<span>${v}</span></li>`).join('')}</ul>
-        ${intro?'':`<small class="sm-key">${hunting?'方向鍵移動，按 E 找，空白鍵飛撲。':'方向鍵移動，空白鍵嘶叫。'}</small>`}`}
+        ${intro?'':`<small class="sm-key">${hunting?'方向鍵慢慢走，按住 Shift 會跑。按 E 找，空白鍵飛撲。':'方向鍵移動，空白鍵嘶叫。'}</small>`}`}
        ${win&&lesson.guided?'<small>自己玩，每局落果都會換位置。</small>':''}
        <div class="sm-actions">
          ${win&&replay?replayButton:''}
@@ -14158,7 +14253,13 @@ const Simulator=(()=>{
      if(k==='start'){begin(false,teaching);return}
      if(k==='resume'){resume();return}
      if(paused||!s||s.won)return;
-     if(k==='skip'){if(lesson.guided)begin(hunting,false);return}
+     if(k==='skip'){
+       if(!lesson.guided)return;
+       // Leaving starts a new outing. Ask first when bites already eaten would be lost.
+       const leave=()=>begin(hunting,false);
+       if(!hunting&&s.count>0)SkipGuard.ask(leave);else leave();
+       return;
+     }
      if(lesson.action==='look'&&['camera','map'].includes(k))return;
      if(lesson.guided&&!['camera','map'].includes(k)){
        if(!lesson.use(k)){wrongTap();return}
@@ -14181,14 +14282,19 @@ const Simulator=(()=>{
    const allowed=()=>s&&!paused&&!s.won&&!document.querySelector('dialog[open]');
    const actor=()=>hunting?s.enemy:s.player;
    function setStick(e){
-     const r=stick.getBoundingClientRect(),x=e.clientX-r.x-r.width/2,z=e.clientY-r.y-r.height/2,rad=r.width*.32;
+     if(e)stickAt={x:e.clientX,y:e.clientY};
+     // A finger may stay down through a bite or a prompt. Rest until steering is allowed, then carry on.
+     if(!stickAt||!manual()){restStick();return}
+     const r=stick.getBoundingClientRect(),x=stickAt.x-r.x-r.width/2,z=stickAt.y-r.y-r.height/2,rad=r.width*.32;
      const d=Math.max(rad,Math.hypot(x,z));axis.x=x/d;axis.z=z/d;
      stick.querySelector('b').style.transform='translate('+axis.x*rad+'px,'+axis.z*rad+'px)';
    }
+   function restStick(){
+     axis.x=axis.z=0;stick.querySelector('b').style.transform='';
+   }
    function releaseStick(){
-     stickId=null;axis.x=axis.z=0;
+     stickId=stickAt=null;restStick();
      stick.classList.remove('sm-held');
-     stick.querySelector('b').style.transform='';
    }
    const manual=()=>allowed()&&!s.demo&&(!lesson.guided||['look','walk'].includes(lesson.action));
    listen(stick,'pointerdown',e=>{
@@ -14198,6 +14304,7 @@ const Simulator=(()=>{
    listen(stick,'pointermove',e=>{if(e.pointerId===stickId)setStick(e)});
    for(const name of ['pointerup','pointercancel','lostpointercapture']){
      listen(stick,name,e=>{if(e.pointerId===stickId)releaseStick()});
+     if(name!=='lostpointercapture')listen(window,name,e=>{if(e.pointerId===stickId)releaseStick()});
      listen(world,name,e=>{
        if(drag?.id!==e.pointerId)return;
        if(name==='pointerup'&&!drag.moved&&allowed())wrongTap();
@@ -14231,15 +14338,20 @@ const Simulator=(()=>{
      if(!allowed())return;
      if(e.code==='Enter'&&e.target.closest('button'))return;
      if(moves.includes(e.code)&&manual()){e.preventDefault();keys.add(e.code)}
+     if(e.key==='Shift')keys.add('Shift');
      const k=(hunting?{Space:'pounce',KeyM:'map',KeyE:'focus'}:{Space:'hiss',KeyM:'map',KeyC:'camera',KeyE:'scent'})[e.code];
      if(k&&!e.repeat){e.preventDefault();action(k)}
    });
-   listen(window,'keyup',e=>keys.delete(e.code));listen(window,'blur',reset);
+   listen(window,'keyup',e=>keys.delete(e.key==='Shift'?'Shift':e.code));listen(window,'blur',reset);
    listen(document,'visibilitychange',()=>{reset();last=0;if(document.hidden&&film){film.playing=false;filmButtons()}else if(document.hidden&&allowed())panel('pause')});
    function input(dt){
+     if(stickAt)setStick();
      const down=(a,b)=>Number(keys.has(a)||keys.has(b));
-     const x=axis.x+down('ArrowRight','KeyD')-down('ArrowLeft','KeyA'),z=axis.z+down('ArrowDown','KeyS')-down('ArrowUp','KeyW');
-     if(view!=='eye')return {x,z};
+     // A key is all or nothing. The gecko pads quietly unless Shift asks for a run.
+     const pace=hunting&&!keys.has('Shift')?.7:1;
+     const side=down('ArrowRight','KeyD')-down('ArrowLeft','KeyA'),ahead=pace*(down('ArrowDown','KeyS')-down('ArrowUp','KeyW'));
+     if(view!=='eye')return {x:axis.x+pace*side,z:axis.z+ahead};
+     const x=axis.x+side,z=axis.z+ahead;
      const yaw=Math.sign(x)*Math.max(0,Math.abs(x)-.16)/.84;
      const face=actor().angle-yaw*dt*(lesson.guided?1.8:2.3);
      if(Math.abs(z)<.12)return {x:0,z:0,face};
@@ -14280,7 +14392,7 @@ const Simulator=(()=>{
    }
    function showMission(w,h){
      const {step,steps,guided,action:key,reward}=lesson;
-     const routeKey=[step,reward,s.won,guided].join('/');
+     const routeKey=[step,reward,s.won,guided,!!s.saves].join('/');
      if(chapterKey!==routeKey){
        const prior=root.dataset.step;
        chapterKey=routeKey;root.dataset.step=step;root.dataset.guide=guided?'on':'off';
@@ -14291,7 +14403,7 @@ const Simulator=(()=>{
        const done=s.won||reward&&!(s.count===2&&!hunting);
        $('.sm-objective').classList.toggle('sm-checked',done);
        Array.from($('.sm-route').children).forEach((el,i)=>{
-         el.className=i+1<step||i+1===step&&done?'passed':i+1===step?'current':'';
+         el.className=lesson.achieved(i)||i+1===step&&done?'passed':i+1===step?'current':'';
        });
        if(prior!==String(step)&&S.opt.motion&&!Arcade.media.matches)
          now.animate([{opacity:.1,translate:'0 -9px'},{opacity:1,translate:'0 0'}],{duration:380,easing:'ease-out'});
@@ -14309,8 +14421,8 @@ const Simulator=(()=>{
        }
        button('camera').hidden=flatOnly||hunting||key==='look';
        button('map').hidden=flatOnly||key==='look';
-       if(!move){root.dataset.turn='';reset()}
-       tip.hidden=!key;stick.inert=!move;
+       if(!move){root.dataset.turn='';keys.clear();drag=null;restStick()}
+       tip.hidden=!key;stick.classList.toggle('sm-wait',!move);
        target.hidden=!move;
      }
      if(!key)return;
@@ -14353,10 +14465,11 @@ const Simulator=(()=>{
    function updateUI(w,h){
      const demo=s.demo,rest=Math.ceil(s.hissDelay);
      if(s.count!==lastCount){
-       if(lastCount>=0)Arcade.tapSound('found');
+       if(lastCount>=0)Arcade.tapSound(s.count>lastCount?'found':'back');
+       // A dropped bite turns the way home back into a search for fruit.
+       const home=s.count===3,changed=lastCount<0||home!==(lastCount===3);
        lastCount=s.count;goal.querySelector('strong').textContent=s.count+' / 3';
-       if(s.count===0||s.count===3){
-         const home=s.count===3;
+       if(changed){
          label(goal.querySelector('b'),home?'找樹皮':'找落果');
          target.querySelector('span').innerHTML=home?icon('leaf',25):mango();
          target.classList.toggle('sm-shelter',home);
@@ -15511,28 +15624,28 @@ const Phonetic=(()=>{
  const lexicon=Object.create(null);
  const groups=`
 ㄍㄢˇ桿
-ㄑㄧㄣˊ琴 ㄐㄧˊ棘 ㄐㄧㄠˊ嚼 ㄘㄨㄛ搓 ㄈㄥ豐 ㄋㄞˋ奈 ㄅㄟˋ輩 ㄇㄛˋ墨 ㄅㄚ芭 ㄔㄨㄢˋ串
+ㄑㄧㄣˊ琴 ㄐㄧˊ棘擊唧 ㄐㄧㄠˊ嚼 ㄘㄨㄛ搓 ㄈㄥ豐 ㄋㄞˋ奈 ㄅㄟˋ輩 ㄇㄛˋ墨 ㄅㄚ芭 ㄔㄨㄢˋ串
 ㄒㄧㄢˋ餡 ㄋㄧㄤˊ娘 ㄓㄨㄥ螽 ㄏㄨㄛˋ蠖 ㄇㄧㄣˇ黽 ㄨㄛ窩 ㄔㄨㄣ椿
-ㄅㄥ繃 ㄐㄧ肌 ㄅㄛ玻 ㄌㄧˊ璃 ㄧㄤˇ氧 ㄎㄨˇ苦 ㄌㄧㄡ溜 ㄔㄤˊ嚐 ㄇㄧˋ覓 ㄌㄥˋ愣 ㄖㄡˊ柔 ㄩㄢˊ援 ㄍㄥˇ梗 ㄒㄩㄣˋ蕈 ㄍㄨ菇 ㄔㄣˋ趁 ㄏㄨㄟˋ喙 ㄑㄧㄢˇ淺 ㄗㄨㄥ棕 ㄒㄩㄣˊ蕁 ㄡ歐 ㄑㄧㄤˊ薔 ㄨㄟˊ薇 ㄒㄧㄤˋ橡 ㄎㄡˋ叩 ㄆㄛˋ朴 ㄉㄧㄠˋ吊 ㄒㄧㄤ鑲 ㄕˊ蒔 ㄌㄨㄛˊ蘿 ㄆㄧˋ屁 ㄍㄨˇ股 ㄐㄧˋ薊
-ㄧㄥˊ蠅 ㄔㄨˊ雛 ㄏㄨㄤˊ皇 ㄎㄨㄟˊ葵 ㄌㄚˇ喇 ㄧㄥ嬰 ㄑㄩㄝˋ雀 ㄐㄧㄚˊ蛺 ㄐㄧㄥ莖 ㄑㄧㄝˊ茄 ㄉㄨㄣˋ盾 ㄇㄟˊ莓 ㄅㄧㄝ鱉 ㄆㄨˊ葡 ㄊㄠˊ萄
+ㄅㄥ繃 ㄐㄧ肌 ㄅㄛ玻 ㄌㄧˊ璃 ㄧㄤˇ氧 ㄎㄨˇ苦 ㄌㄧㄡ溜 ㄔㄤˊ嚐 ㄇㄧˋ覓 ㄌㄥˋ愣 ㄖㄡˊ柔 ㄩㄢˊ援 ㄍㄥˇ梗 ㄒㄩㄣˋ蕈 ㄍㄨ菇 ㄔㄣˋ趁 ㄏㄨㄟˋ喙 ㄑㄧㄢˇ淺 ㄗㄨㄥ棕 ㄒㄩㄣˊ蕁 ㄡ歐 ㄑㄧㄤˊ薔 ㄨㄟˊ薇微 ㄒㄧㄤˋ橡 ㄎㄡˋ叩 ㄆㄛˋ朴 ㄉㄧㄠˋ吊 ㄒㄧㄤ鑲 ㄕˊ蒔 ㄌㄨㄛˊ蘿 ㄆㄧˋ屁 ㄍㄨˇ股 ㄐㄧˋ薊
+ㄧㄥˊ蠅 ㄔㄨˊ雛儲 ㄏㄨㄤˊ皇 ㄎㄨㄟˊ葵 ㄌㄚˇ喇 ㄧㄥ嬰 ㄑㄩㄝˋ雀 ㄐㄧㄚˊ蛺 ㄐㄧㄥ莖 ㄑㄧㄝˊ茄 ㄉㄨㄣˋ盾 ㄇㄟˊ莓 ㄅㄧㄝ鱉 ㄆㄨˊ葡 ㄊㄠˊ萄逃
 ㄞˇ矮 ㄊㄤˊ塘 ㄅㄛˊ駁 ㄎㄨㄛˋ闊 ㄘㄥˊ層 ㄓㄞˇ窄 ㄧㄥ纓 ㄜˋ鱷 ㄕ蝨 ㄐㄧㄤˇ槳 ㄏㄨㄚˊ划 ㄋㄧˊ泥 ㄆㄤˋ胖 ㄕㄚ砂 ㄖㄨㄢˇ軟 ㄎㄚ咖 ㄈㄟ啡 ㄖㄨㄥˊ茸 ㄋㄨㄢˇ暖
 ㄕㄜˋ攝 ㄕㄡˋ授 ㄎㄨㄛˋ廓 ㄏㄨㄤˊ蝗 ㄙㄚˇ灑 ㄓㄚˋ蚱 ㄇㄥˇ蜢 ㄇㄢˋ蔓
 ㄊㄚˋ踏 ㄔㄨㄢˇ喘 ㄏㄨˇ唬 ㄏㄜˊ褐
 ㄓㄤ蟑 ㄙ嘶 ㄆㄣ噴 ㄕㄨ蔬 ㄠˊ螯 ㄊㄞˋ泰 ㄈㄟ菲 ㄅㄧㄣ賓 ㄒㄧㄡ脩 ㄠˋ澳 ㄇㄧㄢˋ麵 ㄊㄨㄟˋ蛻 ㄍㄨˇ穀
 ㄍㄞˋ蓋 ㄇㄧˋ祕 ㄈㄨˊ蝠
-ㄅㄚ八巴叭 ㄅㄚˇ把靶 ㄅㄚˊ拔 ㄅㄚ˙吧 ㄅㄛ播波撥 ㄅㄛˊ博薄 ㄅㄞˇ百擺 ㄅㄞˊ白 ㄅㄞˋ敗拜 ㄅㄟ盃杯 ㄅㄟˇ北 ㄅㄟˋ背被備倍貝 ㄅㄠ包胞苞 ㄅㄠˇ保寶飽 ㄅㄠˋ抱報爆 ㄅㄢ般斑班搬扳
+ㄅㄚ八巴叭 ㄅㄚˇ把靶 ㄅㄚˊ拔 ㄅㄚ˙吧 ㄅㄛ波撥 ㄅㄛˊ博薄 ㄅㄞˇ百擺 ㄅㄞˊ白 ㄅㄞˋ敗拜 ㄅㄟ盃杯 ㄅㄟˇ北 ㄅㄟˋ背被備倍貝 ㄅㄠ包胞苞 ㄅㄠˇ保寶飽 ㄅㄠˋ抱報爆 ㄅㄢ般斑班搬扳
 ㄅㄢˇ版板 ㄅㄢˋ半伴辦瓣扮 ㄅㄣˇ本 ㄅㄤ幫 ㄅㄤˇ綁榜膀 ㄅㄤˋ棒 ㄅㄧˇ比筆 ㄅㄧˊ鼻 ㄅㄧˋ臂閉避必幣壁 ㄅㄧㄝˊ別 ㄅㄧㄠ標飆 ㄅㄧㄠˇ表 ㄅㄧㄢ邊編蝙 ㄅㄧㄢˋ遍變便辨 ㄅㄧㄥ冰兵
 ㄅㄧㄥˋ並 ㄅㄨˇ補捕 ㄅㄨˋ布步部不 ㄆㄚ趴啪 ㄆㄚˊ爬 ㄆㄚˋ怕 ㄆㄛˋ破迫 ㄆㄞ拍 ㄆㄞˊ牌排 ㄆㄞˋ派 ㄆㄟˊ陪 ㄆㄟˋ配佩 ㄆㄠ拋 ㄆㄠˇ跑 ㄆㄠˋ砲泡 ㄆㄢˊ盤 ㄆㄢˋ判 ㄆㄤˊ旁螃
-ㄆㄥˊ朋棚 ㄆㄥˋ碰 ㄆㄧˊ皮 ㄆㄧㄠ飄 ㄆㄧㄠˊ瓢 ㄆㄧㄠˋ票漂 ㄆㄧㄢ偏篇 ㄆㄧㄢˋ片騙 ㄆㄧㄥ拼 ㄆㄧㄥˊ平屏瓶 ㄆㄨ撲鋪 ㄆㄨˇ譜普 ㄇㄚˇ馬螞碼 ㄇㄚˊ麻 ㄇㄚ˙嗎嘛 ㄇㄛ摸 ㄇㄛˊ模膜磨魔
+ㄆㄥˊ朋棚 ㄆㄥˋ碰 ㄆㄧˊ皮 ㄆㄧㄠ飄 ㄆㄧㄠˊ瓢 ㄆㄧㄠˋ票漂 ㄆㄧㄢ偏篇 ㄆㄧㄢˋ片騙 ㄆㄧㄥˊ平屏瓶 ㄆㄨ撲鋪 ㄆㄨˇ譜普 ㄇㄚˇ馬螞碼 ㄇㄚˊ麻 ㄇㄚ˙嗎嘛 ㄇㄛ摸 ㄇㄛˊ模膜磨魔
 ㄇㄛˋ末默 ㄇㄜ˙麼 ㄇㄞˇ買 ㄇㄞˊ埋 ㄇㄞˋ賣麥脈 ㄇㄟˇ每美 ㄇㄟˊ沒玫眉梅 ㄇㄠ貓 ㄇㄠˊ毛 ㄇㄠˋ冒帽貌 ㄇㄢˇ滿 ㄇㄢˊ蠻 ㄇㄢˋ慢 ㄇㄣˊ門 ㄇㄣ˙們 ㄇㄤˊ忙盲 ㄇㄥˊ萌蒙盟檬
 ㄇㄥˋ夢 ㄇㄧˇ米 ㄇㄧˊ迷謎 ㄇㄧˋ蜜密秘 ㄇㄧㄠˇ秒 ㄇㄧㄠˊ描瞄苗 ㄇㄧㄢˇ免 ㄇㄧㄢˊ眠綿棉 ㄇㄧㄢˋ面 ㄇㄧㄥˊ明名鳴 ㄇㄧㄥˋ命 ㄇㄨˇ母 ㄇㄨˋ木目幕牧墓 ㄈㄚ發 ㄈㄚˇ法髮 ㄈㄟ飛非
 ㄈㄟˊ肥 ㄈㄟˋ費廢 ㄈㄡˇ否 ㄈㄢ翻番 ㄈㄢˇ反返 ㄈㄢˊ凡煩 ㄈㄢˋ飯範 ㄈㄣ分紛芬 ㄈㄣˇ粉 ㄈㄣˋ份糞奮 ㄈㄤ方芳 ㄈㄤˇ仿訪 ㄈㄤˊ防房 ㄈㄤˋ放 ㄈㄥ蜂風封瘋鋒 ㄈㄥˋ鳳縫 ㄈㄨ夫膚孵
 ㄈㄨˇ輔府腐俯 ㄈㄨˊ伏符服福浮扶幅 ㄈㄨˋ婦副復腹複附負富覆 ㄉㄚ搭 ㄉㄚˇ打 ㄉㄚˊ答 ㄉㄚˋ大 ㄉㄜˊ得德 ㄉㄜ˙的 ㄉㄞˋ帶待代袋戴 ㄉㄠ刀 ㄉㄠˇ導島倒 ㄉㄠˋ到道稻 ㄉㄡ都兜 ㄉㄡˋ鬥豆逗
 ㄉㄢ單擔丹 ㄉㄢˇ膽 ㄉㄢˋ但蛋淡 ㄉㄤ當 ㄉㄤˇ擋檔黨 ㄉㄥ燈登 ㄉㄥˇ等 ㄉㄥˋ瞪 ㄉㄧ低滴 ㄉㄧˇ底抵 ㄉㄧˊ敵笛 ㄉㄧˋ第地弟帝 ㄉㄧㄝˊ蝶疊碟 ㄉㄧㄠ雕叼 ㄉㄧㄠˋ掉釣 ㄉㄧㄡ丟 ㄉㄧㄢ顛
 ㄉㄧㄢˇ點典 ㄉㄧㄢˋ電店墊 ㄉㄧㄥ丁釘叮 ㄉㄧㄥˇ頂 ㄉㄧㄥˋ定訂 ㄉㄨˊ獨讀毒 ㄉㄨˋ度肚渡 ㄉㄨㄛ多 ㄉㄨㄛˇ躲朵 ㄉㄨㄛˊ奪 ㄉㄨㄟ堆 ㄉㄨㄟˋ對隊 ㄉㄨㄢ端 ㄉㄨㄢˇ短 ㄉㄨㄢˋ段斷
-ㄉㄨㄥ東冬咚 ㄉㄨㄥˇ懂 ㄉㄨㄥˋ動洞 ㄊㄚ他牠它她 ㄊㄜˋ特 ㄊㄞˊ台臺抬 ㄊㄞˋ態太 ㄊㄠ逃 ㄊㄠˊ桃淘 ㄊㄠˋ套 ㄊㄡ偷 ㄊㄡˊ頭投 ㄊㄡˋ透 ㄊㄢ貪攤 ㄊㄢˇ坦 ㄊㄢˊ彈談 ㄊㄢˋ探嘆
+ㄉㄨㄥ東冬咚 ㄉㄨㄥˇ懂 ㄉㄨㄥˋ動洞 ㄊㄚ他牠它她 ㄊㄜˋ特 ㄊㄞˊ台臺抬 ㄊㄞˋ態太 ㄊㄠˊ桃淘 ㄊㄠˋ套 ㄊㄡ偷 ㄊㄡˊ頭投 ㄊㄡˋ透 ㄊㄢ貪攤 ㄊㄢˇ坦 ㄊㄢˊ彈談 ㄊㄢˋ探嘆
 ㄊㄤˇ躺 ㄊㄤˊ螳糖堂 ㄊㄥˊ藤騰疼 ㄊㄧ踢梯 ㄊㄧˇ體 ㄊㄧˊ提題 ㄊㄧˋ替 ㄊㄧㄝ貼 ㄊㄧㄝˇ鐵 ㄊㄧㄠ挑 ㄊㄧㄠˊ調條 ㄊㄧㄠˋ跳 ㄊㄧㄢ天添 ㄊㄧㄢˇ舔 ㄊㄧㄢˊ田甜填 ㄊㄧㄥ廳聽 ㄊㄧㄥˇ挺
-ㄊㄧㄥˊ停蜓庭 ㄊㄨ突禿 ㄊㄨˇ土吐 ㄊㄨˊ圖途塗 ㄊㄨㄛ脫拖托 ㄊㄨㄟ推 ㄊㄨㄟˋ退 ㄊㄨㄢˊ團 ㄊㄨㄥ通 ㄊㄨㄥˇ筒統桶 ㄊㄨㄥˊ同童銅瞳 ㄊㄨㄥˋ痛 ㄋㄚˇ哪 ㄋㄚˊ拿 ㄋㄚˋ那納 ㄋㄜ˙呢
+ㄊㄧㄥˊ停蜓庭 ㄊㄨ禿 ㄊㄨˇ土吐 ㄊㄨˊ圖途塗突 ㄊㄨㄛ脫拖托 ㄊㄨㄟ推 ㄊㄨㄟˋ退 ㄊㄨㄢˊ團 ㄊㄨㄥ通 ㄊㄨㄥˇ筒統桶 ㄊㄨㄥˊ同童銅瞳 ㄊㄨㄥˋ痛 ㄋㄚˇ哪 ㄋㄚˊ拿 ㄋㄚˋ那納 ㄋㄜ˙呢
 ㄋㄟˋ內 ㄋㄠˇ腦 ㄋㄢˊ難男南 ㄋㄣˋ嫩 ㄋㄥˊ能 ㄋㄧˇ你擬 ㄋㄧˋ暱逆 ㄋㄧㄠˇ鳥 ㄋㄧㄡˇ鈕扭 ㄋㄧㄡˊ牛 ㄋㄧㄢˊ年黏 ㄋㄧㄢˋ念 ㄋㄧㄥˊ檸寧凝 ㄋㄨˇ努 ㄋㄨㄥˊ農濃 ㄋㄩˇ女
 ㄌㄚ拉啦 ㄌㄜˋ樂 ㄌㄜ˙了 ㄌㄞˊ來 ㄌㄟˇ壘 ㄌㄟˋ累類淚 ㄌㄠˇ老 ㄌㄡˊ樓 ㄌㄡˋ漏 ㄌㄢˇ覽懶 ㄌㄢˊ藍欄蘭籃 ㄌㄢˋ爛 ㄌㄤˊ螂狼廊 ㄌㄤˋ浪 ㄌㄥˇ冷 ㄌㄧˇ裡理禮李里 ㄌㄧˊ離釐梨黎
 ㄌㄧˋ力立利例歷粒厲麗勵 ㄌㄧㄝˋ列獵裂烈 ㄌㄧㄠˇ瞭 ㄌㄧㄠˋ料 ㄌㄧㄡˊ留流劉瀏 ㄌㄧㄡˋ六 ㄌㄧㄢˇ臉 ㄌㄧㄢˊ連鐮聯蓮 ㄌㄧㄢˋ練戀鍊鏈 ㄌㄧㄣˊ林鱗鄰臨 ㄌㄧㄤˇ兩 ㄌㄧㄤˊ良涼 ㄌㄧㄤˋ量亮輛
@@ -15540,37 +15653,37 @@ const Phonetic=(()=>{
 ㄍㄜˊ格骼隔 ㄍㄜˋ個各 ㄍㄞ該 ㄍㄞˇ改 ㄍㄟˇ給 ㄍㄠ高膏 ㄍㄠˇ稿 ㄍㄠˋ告 ㄍㄡ鉤溝勾 ㄍㄡˋ夠購構 ㄍㄢ柑乾甘 ㄍㄢˇ感趕敢 ㄍㄢˋ幹 ㄍㄣ跟根 ㄍㄤ剛鋼綱 ㄍㄥ耕 ㄍㄥˋ更 ㄍㄨ姑孤
 ㄍㄨˇ骨鼓古谷 ㄍㄨˋ固故顧 ㄍㄨㄚ瓜刮 ㄍㄨㄚˋ掛 ㄍㄨㄛˇ果 ㄍㄨㄛˊ國 ㄍㄨㄛˋ過 ㄍㄨㄞˋ怪 ㄍㄨㄟ規歸龜瑰 ㄍㄨㄟˇ鬼軌 ㄍㄨㄢ關觀官冠 ㄍㄨㄢˇ管館 ㄍㄨㄢˋ灌慣罐 ㄍㄨㄣˇ滾 ㄍㄨㄤ光
 ㄍㄨㄤˇ廣 ㄍㄨㄤˋ逛 ㄍㄨㄥ攻公功工弓宮供 ㄍㄨㄥˋ共 ㄎㄚ喀 ㄎㄚˇ卡 ㄎㄜ顆科棵 ㄎㄜˇ可渴 ㄎㄜˊ殼 ㄎㄜˋ刻課克客 ㄎㄞ開 ㄎㄠˇ考 ㄎㄠˋ靠 ㄎㄡˇ口 ㄎㄡˋ扣 ㄎㄢˋ看 ㄎㄣˇ啃肯
-ㄎㄨ哭枯 ㄎㄨˋ酷庫 ㄎㄨㄞˋ快塊 ㄎㄨㄟ盔 ㄎㄨㄢ寬 ㄎㄨㄣ昆 ㄎㄨㄤˋ況框 ㄎㄨㄥ空 ㄏㄜˊ和何盒合河核 ㄏㄞ嗨 ㄏㄞˊ還孩 ㄏㄞˋ害 ㄏㄟ黑 ㄏㄠˇ好 ㄏㄠˊ毫豪 ㄏㄠˋ號耗 ㄏㄡˋ後厚候
+ㄎㄨ哭枯 ㄎㄨˋ酷庫 ㄎㄨㄞˋ快塊 ㄎㄨㄟ盔 ㄎㄨㄢ寬 ㄎㄨㄣ昆 ㄎㄨㄤˋ況 ㄎㄨㄥ空 ㄏㄜˊ和何盒合河核 ㄏㄞ嗨 ㄏㄞˊ還孩 ㄏㄞˋ害 ㄏㄟ黑 ㄏㄠˇ好 ㄏㄠˊ毫豪 ㄏㄠˋ號耗 ㄏㄡˋ後厚候
 ㄏㄢˇ喊 ㄏㄣˇ很 ㄏㄥˊ橫 ㄏㄨ忽乎呼 ㄏㄨˇ虎 ㄏㄨˊ蝴胡湖 ㄏㄨˋ護互戶 ㄏㄨㄚ花 ㄏㄨㄚˊ滑華 ㄏㄨㄚˋ化畫樺話劃 ㄏㄨㄛˇ夥火 ㄏㄨㄛˊ活 ㄏㄨㄛˋ或獲貨 ㄏㄨㄟ揮灰 ㄏㄨㄟˊ回 ㄏㄨㄟˋ會繪
-ㄏㄨㄢ歡 ㄏㄨㄢˊ環 ㄏㄨㄢˋ換喚幻 ㄏㄨㄣ昏 ㄏㄨㄣˋ混 ㄏㄨㄤˊ黃簧 ㄏㄨㄤˋ晃 ㄏㄨㄥ轟 ㄏㄨㄥˊ紅虹 ㄐㄧ機績擊基積雞激 ㄐㄧˇ幾己擠 ㄐㄧˊ級集及急極即吉 ㄐㄧˋ記技計繼際紀劑祭 ㄐㄧㄚ加家佳嘉 ㄐㄧㄚˊ夾
-ㄐㄧㄚˇ甲假 ㄐㄧㄚˋ架價駕 ㄐㄧㄝ揭接階街皆 ㄐㄧㄝˇ解姐 ㄐㄧㄝˊ結節截捷潔 ㄐㄧㄝˋ戒介界借屆 ㄐㄧㄠ交教嬌膠 ㄐㄧㄠˇ角腳繳攪 ㄐㄧㄠˋ叫較 ㄐㄧㄡ揪究 ㄐㄧㄡˇ久九酒 ㄐㄧㄡˋ就救舊
+ㄏㄨㄢ歡 ㄏㄨㄢˊ環 ㄏㄨㄢˋ換喚幻 ㄏㄨㄣ昏 ㄏㄨㄣˋ混 ㄏㄨㄤˊ黃簧 ㄏㄨㄤˋ晃 ㄏㄨㄥ轟 ㄏㄨㄥˊ紅虹 ㄐㄧ機績基積雞激 ㄐㄧˇ幾己擠 ㄐㄧˊ級集及急極即吉 ㄐㄧˋ記技計繼際紀劑祭 ㄐㄧㄚ加家佳嘉 ㄐㄧㄚˊ夾
+ㄐㄧㄚˇ甲假 ㄐㄧㄚˋ架價駕 ㄐㄧㄝ揭接階街皆 ㄐㄧㄝˇ解姐 ㄐㄧㄝˊ結節截捷潔 ㄐㄧㄝˋ戒介界借屆 ㄐㄧㄠ交教嬌膠 ㄐㄧㄠˇ角腳繳攪 ㄐㄧㄠˋ叫較 ㄐㄧㄡ揪 ㄐㄧㄡˇ久九酒 ㄐㄧㄡˋ就救舊究
 ㄐㄧㄢ間肩尖堅監 ㄐㄧㄢˇ剪減檢簡撿 ㄐㄧㄢˋ見建件鍵箭劍鑑 ㄐㄧㄣ今金筋巾 ㄐㄧㄣˇ緊僅錦 ㄐㄧㄣˋ進近盡禁 ㄐㄧㄤ將江 ㄐㄧㄤˇ講獎 ㄐㄧㄤˋ降醬 ㄐㄧㄥ經睛驚精晶菁 ㄐㄧㄥˇ警景井 ㄐㄧㄥˋ競靜境鏡淨竟勁
-ㄐㄩ居拘 ㄐㄩˇ舉 ㄐㄩˊ橘局菊 ㄐㄩˋ巨具據句距聚 ㄐㄩㄝˊ覺決絕 ㄐㄩㄢˇ捲 ㄐㄩㄣ軍君均 ㄑㄧ七期欺漆棲戚 ㄑㄧˇ起啟企 ㄑㄧˊ其騎奇棋齊旗 ㄑㄧˋ氣器汽 ㄑㄧㄝ切 ㄑㄧㄝˇ且 ㄑㄧㄠ鍬敲悄
-ㄑㄧㄠˇ巧 ㄑㄧㄠˋ鞘翹 ㄑㄧㄡˊ球求 ㄑㄧㄢ千牽籤簽 ㄑㄧㄢˊ前錢潛 ㄑㄧㄣ親侵 ㄑㄧㄤ槍 ㄑㄧㄤˇ搶 ㄑㄧㄤˊ強牆 ㄑㄧㄥ輕清蜻青傾 ㄑㄧㄥˇ請 ㄑㄧㄥˊ情晴 ㄑㄩ區曲趨 ㄑㄩˇ取 ㄑㄩˋ去趣
-ㄑㄩㄝˋ確卻 ㄑㄩㄢ圈 ㄑㄩㄢˊ拳全權 ㄑㄩㄣˊ群 ㄑㄩㄥˊ窮 ㄒㄧ西吸稀希析惜息溪膝悉 ㄒㄧˇ喜洗 ㄒㄧˊ習襲席 ㄒㄧˋ戲細系係 ㄒㄧㄚ蝦瞎 ㄒㄧㄚˋ下夏嚇 ㄒㄧㄝ些歇蠍 ㄒㄧㄝˇ寫 ㄒㄧㄝˊ鞋協斜
+ㄐㄩ居拘 ㄐㄩˇ舉 ㄐㄩˊ橘局菊 ㄐㄩˋ巨具據句距聚 ㄐㄩㄝˊ覺決絕 ㄐㄩㄢˇ捲 ㄐㄩㄣ軍君均 ㄑㄧ七欺漆棲戚 ㄑㄧˇ起啟 ㄑㄧˊ其騎奇棋齊旗期 ㄑㄧˋ氣器汽企 ㄑㄧㄝ切 ㄑㄧㄝˇ且 ㄑㄧㄠ鍬敲
+ㄑㄧㄠˇ巧悄 ㄑㄧㄠˋ鞘翹 ㄑㄧㄡˊ球求 ㄑㄧㄢ千牽籤簽 ㄑㄧㄢˊ前錢潛 ㄑㄧㄣ親侵 ㄑㄧㄤ槍 ㄑㄧㄤˇ搶 ㄑㄧㄤˊ強牆 ㄑㄧㄥ輕清蜻青傾 ㄑㄧㄥˇ請 ㄑㄧㄥˊ情晴 ㄑㄩ區曲趨 ㄑㄩˇ取 ㄑㄩˋ去趣
+ㄑㄩㄝˋ確卻 ㄑㄩㄢ圈 ㄑㄩㄢˊ拳全權 ㄑㄩㄣˊ群 ㄑㄩㄥˊ窮 ㄒㄧ西吸稀希析溪膝悉 ㄒㄧˇ喜洗 ㄒㄧˊ習襲席惜息 ㄒㄧˋ戲細系係 ㄒㄧㄚ蝦瞎 ㄒㄧㄚˋ下夏嚇 ㄒㄧㄝ些歇蠍 ㄒㄧㄝˇ寫血 ㄒㄧㄝˊ鞋協斜
 ㄒㄧㄝˋ謝蟹卸 ㄒㄧㄠ消削 ㄒㄧㄠˇ曉小 ㄒㄧㄠˋ校效笑 ㄒㄧㄡ休修羞咻 ㄒㄧㄡˇ朽 ㄒㄧㄢ先仙鮮掀 ㄒㄧㄢˇ險顯 ㄒㄧㄢˋ線限現獻 ㄒㄧㄣ心新辛 ㄒㄧㄣˋ信 ㄒㄧㄤ相香鄉箱 ㄒㄧㄤˇ想響享
-ㄒㄧㄤˋ像象向項 ㄒㄧㄥ星興猩 ㄒㄧㄥˇ醒 ㄒㄧㄥˊ形行型刑 ㄒㄧㄥˋ性姓杏幸 ㄒㄩ虛須需 ㄒㄩˇ許 ㄒㄩˋ續序 ㄒㄩㄝˊ學穴 ㄒㄩㄝˋ血 ㄒㄩㄢ宣軒 ㄒㄩㄢˇ選 ㄒㄩㄢˊ旋懸 ㄒㄩㄣˊ尋巡
-ㄒㄩㄣˋ訊訓迅 ㄒㄩㄥ胸兇兄 ㄒㄩㄥˊ雄熊 ㄓ知蜘隻枝支之汁織 ㄓˇ指只紙止址旨 ㄓˊ直植執值 ㄓˋ至置制志智質治致緻製 ㄓㄜ螫遮 ㄓㄜˇ者 ㄓㄜˋ這 ㄓㄜ˙著 ㄓㄠ招昭 ㄓㄠˇ找 ㄓㄠˋ召照趙
-ㄓㄡ周週洲舟 ㄓㄡˋ驟 ㄓㄢ沾 ㄓㄢˇ斬展 ㄓㄢˋ戰站佔 ㄓㄣ真針珍 ㄓㄣˇ枕診 ㄓㄣˋ陣震 ㄓㄤ張章樟 ㄓㄤˇ掌漲 ㄓㄤˋ帳障杖 ㄓㄥ爭睜徵蒸 ㄓㄥˇ整拯 ㄓㄥˋ正證政 ㄓㄨ蛛珠豬諸 ㄓㄨˇ主煮
+ㄒㄧㄤˋ像象向項 ㄒㄧㄥ星興猩 ㄒㄧㄥˇ醒 ㄒㄧㄥˊ形行型刑 ㄒㄧㄥˋ性姓杏幸 ㄒㄩ虛須需 ㄒㄩˇ許 ㄒㄩˋ續序 ㄒㄩㄝˊ學 ㄒㄩㄝˋ穴 ㄒㄩㄢ宣軒 ㄒㄩㄢˇ選 ㄒㄩㄢˊ旋懸 ㄒㄩㄣˊ尋巡
+ㄒㄩㄣˋ訊訓迅 ㄒㄩㄥ胸兇兄 ㄒㄩㄥˊ雄熊 ㄓ知蜘隻枝支之汁織 ㄓˇ指只紙止址旨 ㄓˊ直植執值質 ㄓˋ至置制志智治致緻製 ㄓㄜ螫遮 ㄓㄜˇ者 ㄓㄜˋ這 ㄓㄜ˙著 ㄓㄠ招昭 ㄓㄠˇ找 ㄓㄠˋ召照趙
+ㄓㄡ周週洲舟 ㄓㄢ沾 ㄓㄢˇ斬展 ㄓㄢˋ戰站佔暫 ㄓㄣ真針珍 ㄓㄣˇ枕診 ㄓㄣˋ陣震 ㄓㄤ張章樟 ㄓㄤˇ掌漲 ㄓㄤˋ帳障杖 ㄓㄥ爭睜徵蒸 ㄓㄥˇ整拯 ㄓㄥˋ正證政 ㄓㄨ蛛珠豬諸 ㄓㄨˇ主煮
 ㄓㄨˊ竹逐 ㄓㄨˋ住助注祝柱 ㄓㄨㄚ抓 ㄓㄨㄛ桌捉 ㄓㄨㄛˊ濁啄 ㄓㄨㄟ追 ㄓㄨㄢ專磚 ㄓㄨㄢˇ轉 ㄓㄨㄣˇ準 ㄓㄨㄤ裝樁莊 ㄓㄨㄤˋ撞狀壯 ㄓㄨㄥ中終鐘忠 ㄓㄨㄥˇ種腫 ㄓㄨㄥˋ重眾 ㄔ吃癡
-ㄔˇ尺齒 ㄔˊ池持遲 ㄔˋ翅赤 ㄔㄚ叉差插 ㄔㄚˊ查察茶 ㄔㄜ車 ㄔㄜˇ扯 ㄔㄞ拆 ㄔㄞˋ蠆 ㄔㄠ超抄 ㄔㄠˊ朝潮巢 ㄔㄡ秋抽 ㄔㄡˋ臭 ㄔㄢˇ產 ㄔㄢˊ纏蟬 ㄔㄤˇ場廠 ㄔㄤˊ長常嘗 ㄔㄤˋ唱
-ㄔㄥ稱撐 ㄔㄥˇ逞 ㄔㄥˊ成橙程呈承城 ㄔㄨ出初 ㄔㄨˇ儲楚 ㄔㄨˊ除廚 ㄔㄨˋ處觸 ㄔㄨㄟ吹炊 ㄔㄨㄟˊ槌垂錘 ㄔㄨㄢ穿川 ㄔㄨㄢˊ傳船 ㄔㄨㄤ窗 ㄔㄨㄤˇ闖 ㄔㄨㄥ衝充沖 ㄔㄨㄥˊ蟲 ㄕ失師施獅詩濕
-ㄕˇ始使史駛 ㄕˊ時石識十實食拾 ㄕˋ是試示視事勢式士適世室飾市釋 ㄕㄜˋ設射社舍 ㄕㄞ篩 ㄕㄟˊ誰 ㄕㄠ燒稍 ㄕㄠˇ少 ㄕㄡ收搜 ㄕㄡˇ手首守 ㄕㄡˋ受獸壽瘦 ㄕㄢ山刪衫搧 ㄕㄢˋ擅善扇 ㄕㄣ身伸深申
-ㄕㄣˊ什神 ㄕㄤ傷商 ㄕㄤˋ上 ㄕㄥ生聲升 ㄕㄥˇ省 ㄕㄥˋ勝剩聖盛 ㄕㄨ輸書殊舒 ㄕㄨˇ鼠屬暑 ㄕㄨˊ熟 ㄕㄨˋ樹數術束述豎 ㄕㄨㄚ刷 ㄕㄨㄛ說 ㄕㄨㄞ摔 ㄕㄨㄞˇ甩 ㄕㄨㄟˇ水 ㄕㄨㄟˋ睡稅
+ㄔˇ尺齒 ㄔˊ池持遲 ㄔˋ翅赤 ㄔㄚ叉差插 ㄔㄚˊ查察茶 ㄔㄜ車 ㄔㄜˇ扯 ㄔㄞ拆 ㄔㄞˋ蠆 ㄔㄠ超抄 ㄔㄠˊ朝潮巢 ㄔㄡ抽 ㄔㄡˋ臭 ㄔㄢˇ產 ㄔㄢˊ纏蟬 ㄔㄤˇ場廠 ㄔㄤˊ長常嘗 ㄔㄤˋ唱
+ㄔㄥ稱撐 ㄔㄥˇ逞 ㄔㄥˊ成橙程呈承城 ㄔㄨ出初 ㄔㄨˇ楚 ㄔㄨˊ除廚 ㄔㄨˋ處觸 ㄔㄨㄟ吹炊 ㄔㄨㄟˊ槌垂錘 ㄔㄨㄢ穿川 ㄔㄨㄢˊ傳船 ㄔㄨㄤ窗 ㄔㄨㄤˇ闖 ㄔㄨㄥ衝充沖 ㄔㄨㄥˊ蟲 ㄕ失師施獅詩濕
+ㄕˇ始使史駛 ㄕˊ時石十實食拾 ㄕˋ是試示視事勢式士適世室飾市釋識 ㄕㄜˋ設射社舍 ㄕㄞ篩 ㄕㄟˊ誰 ㄕㄠ燒稍 ㄕㄠˇ少 ㄕㄡ收 ㄕㄡˇ手首守 ㄕㄡˋ受獸壽瘦 ㄕㄢ山刪衫搧 ㄕㄢˋ擅善扇 ㄕㄣ身伸深申
+ㄕㄣˊ什神 ㄕㄤ傷商 ㄕㄤˋ上 ㄕㄥ生聲升 ㄕㄥˇ省 ㄕㄥˋ勝剩聖盛 ㄕㄨ輸書殊舒 ㄕㄨˇ鼠屬暑 ㄕㄨˋ樹數術束述豎 ㄕㄨㄚ刷 ㄕㄨㄛ說 ㄕㄨㄞ摔 ㄕㄨㄞˇ甩 ㄕㄨㄟˇ水 ㄕㄨㄟˋ睡稅
 ㄕㄨㄣˋ順瞬 ㄕㄨㄤ雙霜 ㄖˋ日 ㄖㄜˋ熱 ㄖㄠˇ擾 ㄖㄠˋ繞 ㄖㄡˋ肉 ㄖㄢˊ然燃 ㄖㄣˇ忍 ㄖㄣˊ人仁 ㄖㄣˋ認任韌刃 ㄖㄤˇ壤 ㄖㄤˋ讓 ㄖㄥˊ仍 ㄖㄨˊ如儒 ㄖㄨˋ入 ㄖㄨㄛˋ若弱 ㄖㄨㄣˋ潤
-ㄖㄨㄥˊ容榮融 ㄗ資姿茲 ㄗˇ紫仔籽 ㄗˋ字自 ㄗ˙子 ㄗㄚˊ雜砸 ㄗㄜˊ則擇責澤 ㄗㄞ栽災 ㄗㄞˋ在再載 ㄗㄠ遭糟 ㄗㄠˇ早 ㄗㄠˋ造 ㄗㄡˇ走 ㄗㄢˋ讚暫贊 ㄗㄣˇ怎 ㄗㄥ增 ㄗㄨ租 ㄗㄨˇ組祖阻
-ㄗㄨˊ足族 ㄗㄨㄛˇ左 ㄗㄨㄛˋ作做坐座 ㄗㄨㄟˇ嘴 ㄗㄨㄟˋ最罪 ㄗㄨㄥ宗綜 ㄗㄨㄥˇ總 ㄘ雌 ㄘˇ此 ㄘˊ詞磁慈 ㄘˋ刺次賜 ㄘㄚ檫擦 ㄘㄜˋ冊測側策 ㄘㄞ猜 ㄘㄞˇ採彩踩 ㄘㄞˊ才材裁財
-ㄘㄞˋ菜 ㄘㄠ操糙 ㄘㄠˇ草 ㄘㄢ參餐 ㄘㄤˊ藏 ㄘㄨ粗 ㄘㄨㄛˋ錯挫措 ㄘㄨㄣˊ存 ㄘㄨㄣˋ寸 ㄘㄨㄥ聰匆 ㄘㄨㄥˊ叢從 ㄙ思斯私司絲撕 ㄙˇ死 ㄙˋ四似寺飼 ㄙㄚ撒 ㄙㄜˋ色瑟 ㄙㄞ塞腮
-ㄙㄞˋ賽 ㄕㄞˋ曬 ㄙㄠˇ掃 ㄙㄢ三 ㄙㄢˇ散傘 ㄕㄢˇ閃 ㄙㄣ森 ㄙㄨ蘇 ㄙㄨˋ速素訴塑 ㄙㄨㄛ縮梭 ㄙㄨㄛˇ所鎖索 ㄙㄨㄟˊ隨 ㄙㄨㄟˋ歲碎 ㄙㄨㄢˋ算蒜 ㄙㄨㄥ松鬆 ㄙㄨㄥˋ送 ㄚ啊阿 ㄛ哦 ㄛ˙喔 ㄜˊ額蛾鵝
+ㄖㄨㄥˊ容榮融 ㄗ資姿茲 ㄗˇ紫仔籽 ㄗˋ字自 ㄗ˙子 ㄗㄚˊ雜砸 ㄗㄜˊ則擇責澤 ㄗㄞ栽災 ㄗㄞˋ在再載 ㄗㄠ遭糟 ㄗㄠˇ早 ㄗㄠˋ造 ㄗㄡˇ走 ㄗㄢˋ讚贊 ㄗㄣˇ怎 ㄗㄥ增 ㄗㄨ租 ㄗㄨˇ組祖阻
+ㄗㄨˊ足族 ㄗㄨㄛˇ左 ㄗㄨㄛˋ作做坐座 ㄗㄨㄟˇ嘴 ㄗㄨㄟˋ最罪 ㄗㄨㄥ宗 ㄗㄨㄥˇ總 ㄘ雌 ㄘˇ此 ㄘˊ詞磁慈 ㄘˋ刺次 ㄘㄚ檫擦 ㄘㄜˋ冊測側策 ㄘㄞ猜 ㄘㄞˇ採彩踩 ㄘㄞˊ才材裁財
+ㄘㄞˋ菜 ㄘㄠ操糙 ㄘㄠˇ草 ㄘㄢ參餐 ㄘㄤˊ藏 ㄘㄨ粗 ㄘㄨㄛˋ錯挫措 ㄘㄨㄣˊ存 ㄘㄨㄣˋ寸 ㄘㄨㄥ聰匆 ㄘㄨㄥˊ叢從 ㄙ思斯私司絲撕 ㄙˇ死 ㄙˋ四似寺飼賜 ㄙㄚ撒 ㄙㄜˋ色瑟 ㄙㄞ塞腮
+ㄙㄞˋ賽 ㄕㄞˋ曬 ㄙㄠˇ掃 ㄙㄢ三 ㄙㄢˇ散傘 ㄕㄢˇ閃 ㄙㄣ森 ㄙㄨ蘇 ㄙㄨˋ速素訴塑 ㄙㄨㄛ縮梭 ㄙㄨㄛˇ所鎖索 ㄙㄨㄟˊ隨 ㄙㄨㄟˋ歲碎 ㄙㄨㄢˋ算蒜 ㄙㄨㄥ松鬆 ㄙㄨㄥˋ送 ㄚ啊阿 ㄛ˙喔 ㄜˊ額蛾鵝
 ㄜˋ顎餓惡 ㄞ哎唉 ㄞˋ愛礙 ㄟ欸 ㄡˇ偶 ㄢ安鞍 ㄢˋ案按暗岸 ㄣ嗯 ㄦˇ爾耳 ㄦˊ而兒 ㄦˋ二 ㄧ一衣依醫伊 ㄧˇ以已蟻椅乙 ㄧˊ移疑宜儀姨咦 ㄧˋ藝意易翼議亦億義異役譯益 ㄧㄚ鴨壓 ㄧㄚˇ雅啞
 ㄧㄚˊ牙蚜芽 ㄧㄚ˙呀 ㄧㄝˇ也野 ㄧㄝˋ液葉頁夜業 ㄧㄠ腰邀妖 ㄧㄠˇ咬 ㄧㄠˊ搖遙 ㄧㄠˋ要藥鑰 ㄧㄡ優憂幽 ㄧㄡˇ友有 ㄧㄡˊ由游遊油郵 ㄧㄡˋ右幼又柚 ㄧㄢ煙淹 ㄧㄢˇ眼演掩 ㄧㄢˊ顏研延言炎岩嚴沿
 ㄧㄢˋ驗燕厭宴彥豔 ㄧㄣ因音陰姻 ㄧㄣˇ引隱飲 ㄧㄣˊ銀吟 ㄧㄣˋ印 ㄧㄤ央 ㄧㄤˇ養仰 ㄧㄤˊ陽揚羊洋楊 ㄧㄤˋ樣 ㄧㄥ英應鷹櫻 ㄧㄥˇ影 ㄧㄥˊ贏迎螢營 ㄧㄥˋ映硬 ㄨ烏屋汙巫 ㄨˇ五舞武午
-ㄨˊ無吳梧 ㄨˋ物務誤霧勿 ㄨㄚ挖哇蛙 ㄨㄛˇ我 ㄨㄛˋ握沃臥 ㄨㄞ歪 ㄨㄞˋ外 ㄨㄟ威微 ㄨㄟˇ尾偉委 ㄨㄟˊ危圍維唯 ㄨㄟˋ為味位未衛餵 ㄨㄢ彎灣 ㄨㄢˇ晚碗挽 ㄨㄢˊ完玩丸 ㄨㄢˋ萬 ㄨㄣ溫瘟
+ㄨˊ無吳梧 ㄨˋ物務誤霧勿 ㄨㄚ挖哇蛙 ㄨㄛˇ我 ㄨㄛˋ握沃臥 ㄨㄞ歪 ㄨㄞˋ外 ㄨㄟ威 ㄨㄟˇ尾偉委 ㄨㄟˊ危圍維唯 ㄨㄟˋ為味位未衛餵 ㄨㄢ彎灣 ㄨㄢˇ晚碗挽 ㄨㄢˊ完玩丸 ㄨㄢˋ萬 ㄨㄣ溫瘟
 ㄨㄣˇ穩吻 ㄨㄣˊ文聞蚊紋 ㄨㄣˋ問 ㄨㄤˇ網往 ㄨㄤˊ王亡 ㄨㄤˋ望忘旺 ㄩˇ與雨羽語 ㄩˊ於魚餘愉 ㄩˋ遇預育禦域獄浴欲玉 ㄩㄝ約曰 ㄩㄝˋ月越閱躍 ㄩㄢˇ遠 ㄩㄢˊ原園元員圓緣源猿 ㄩㄢˋ院願
-ㄩㄣˇ允 ㄩㄣˊ雲勻 ㄩㄣˋ運韻 ㄩㄥ擁雍 ㄩㄥˇ永蛹泳勇湧 ㄩㄥˋ用
+ㄩㄣˇ允 ㄩㄣˊ雲勻 ㄩㄣˋ運韻 ㄩㄥ雍 ㄩㄥˇ永蛹泳勇湧擁 ㄩㄥˋ用
 ㄒㄧ蟋 ㄕㄨㄞˋ蟀 ㄇㄛˊ摩 ㄗㄨㄢ鑽 ㄌㄧㄤˊ糧 ㄘㄤ倉 ㄑㄩㄝ缺 ㄕㄚ沙 ㄇㄛˋ漠 ㄏㄜ喝 ㄐㄩㄣˋ菌 ㄖㄢˇ染 ㄌㄚˋ蠟 ㄘㄢˊ蠶 ㄐㄧㄢˇ繭 ㄙㄤ桑 ㄇㄚ媽 ㄉㄚˊ達 ㄐㄧㄥˇ頸 ㄑㄧㄢˊ鉗
-ㄇㄥˊ虻 ㄧㄢ胭 ㄓ脂 ㄐㄧˇ戟 ㄐㄧ唧 ㄗㄠˋ燥 ㄈㄟˇ蜚 ㄌㄧㄢˊ蠊 ㄙㄨㄢ酸 ㄅㄚˋ爸 ㄅㄛˊ脖 ㄒㄧˋ隙 ㄊㄨㄟˇ腿 ㄉㄥˋ蹬 ㄨㄚˋ襪 ㄎㄨㄥˇ孔 ㄏㄨˊ弧 ㄉㄨㄣ蹲 ㄏㄡˊ喉 ㄌㄨㄥˊ嚨 ㄏㄨㄟˊ迴 ㄉㄡˇ抖 ㄉㄤˋ盪 ㄌㄟˊ雷
-ㄒㄧㄝˋ屑 ㄏㄞˇ海 ㄒㄧㄤˊ翔 ㄔㄥˊ乘 ㄖㄨˇ乳 ㄓㄣˋ振 ㄅㄧㄢˇ扁 ㄧㄚˋ亞 ㄐㄩˋ鋸 ㄞ埃 ㄆㄟˊ培
+ㄇㄥˊ虻 ㄧㄢ胭 ㄓ脂 ㄐㄧˇ戟 ㄗㄠˋ燥 ㄈㄟˇ蜚 ㄌㄧㄢˊ蠊 ㄙㄨㄢ酸 ㄅㄚˋ爸 ㄅㄛˊ脖 ㄒㄧˋ隙 ㄊㄨㄟˇ腿 ㄉㄥˋ蹬 ㄨㄚˋ襪 ㄎㄨㄥˇ孔 ㄏㄨˊ弧 ㄉㄨㄣ蹲 ㄏㄡˊ喉 ㄌㄨㄥˊ嚨 ㄏㄨㄟˊ迴 ㄉㄡˇ抖 ㄉㄤˋ盪 ㄌㄟˊ雷
+ㄒㄧㄝˋ屑 ㄏㄞˇ海 ㄒㄧㄤˊ翔 ㄔㄥˊ乘 ㄖㄨˇ乳 ㄓㄣˋ振 ㄅㄧㄢˇ扁 ㄧㄚˋ亞 ㄐㄩˋ鋸 ㄞ埃 ㄆㄟˊ培 ㄅㄛˋ播 ㄆㄧㄣ拼 ㄎㄨㄤ框 ㄗㄡˋ驟 ㄑㄧㄡ秋 ㄙㄡ搜 ㄗㄨㄥˋ綜 ㄕㄡˊ熟 ㄛˊ哦
 `;
  for(const group of groups.trim().split(/\s+/)){
    const [,reading,letters]=group.match(/^([ㄅ-ㄩˊˋˇ˙]+)(.+)$/u);
@@ -15579,14 +15692,13 @@ const Phonetic=(()=>{
  function sound(ch,left,right){
    switch(ch){
     case '勁':if(left==='較')return 'ㄐㄧㄣˋ';break;
-    case '期':if(left==='週')return 'ㄑㄧˊ';break;
-    case '種':if(right==='真')return 'ㄓㄨㄥˋ';break;
-    case '當':if(left==='便')return 'ㄉㄤ˙';if(right==='作'||right==='餐')return 'ㄉㄤˋ';break;
+    case '種':if(right==='真'||left==='來'&&right!=='類'||right==='出'&&!/[這那哪一兩幾多各]/.test(left))return 'ㄓㄨㄥˋ';break;
+    case '當':if(left==='便')return 'ㄉㄤ˙';if(right==='作'||right==='餐'||right==='成')return 'ㄉㄤˋ';break;
     case '媽':if(left==='媽')return 'ㄇㄚ˙';break;
-    case '子':if(left==='脖')return 'ㄗ˙';break;
+    case '子':if(left==='種')return 'ㄗˇ';break;
     case '角':if(left==='選'||right==='色')return 'ㄐㄩㄝˊ';break;
     case '挑':if(right==='戰'||right==='開')return 'ㄊㄧㄠˇ';break;
-    case '空':if(right==='地'||right==='白')return 'ㄎㄨㄥˋ';break;
+    case '空':if(right==='地'||right==='白'||right==='隙')return 'ㄎㄨㄥˋ';break;
     case '長':if(/[大出成得在高了著滿]/.test(right)||left==='沒'&&right==='翅')return 'ㄓㄤˇ';break;
     case '重':if(/[新複播來猜選玩試看回開整設做練]/.test(right))return 'ㄔㄨㄥˊ';break;
     case '中':if(left==='打'||left==='命'||right==='毒')return 'ㄓㄨㄥˋ';break;
@@ -15598,9 +15710,9 @@ const Phonetic=(()=>{
     case '得':if(right==='靠')return 'ㄉㄟˇ';if(/[彎嚇撐伸貼穿飛變長看記跑認找滾撞選玩猜說做]/.test(left))return 'ㄉㄜ˙';break;
     case '更':if(right==='新'||right==='改')return 'ㄍㄥ';break;
     case '相':if(right==='機'||right==='片')return 'ㄒㄧㄤˋ';break;
-    case '了':if(right==='解')return 'ㄌㄧㄠˇ';break;
+    case '了':if(right==='解'||left==='知'&&!/[\u3400-\u9fff]/.test(right))return 'ㄌㄧㄠˇ';break;
     case '幾':if(right==='乎')return 'ㄐㄧ';break;
-    case '調':if(right==='查')return 'ㄉㄧㄠˋ';break;
+    case '調':if(right==='查'||left==='大')return 'ㄉㄧㄠˋ';break;
     case '露':if(right==='出')return 'ㄌㄡˋ';break;
     case '瑰':if(left==='玫')return 'ㄍㄨㄟ˙';break;
     case '背':if(right==='摔')return 'ㄅㄟ';break;
@@ -15608,7 +15720,14 @@ const Phonetic=(()=>{
     case '處':if(right==='理')return 'ㄔㄨˇ';break;
     case '還':if(left==='交'||left==='歸'||right==='給')return 'ㄏㄨㄢˊ';break;
     case '教':if(right==='學'||right==='室')return 'ㄐㄧㄠˋ';break;
-    case '分':if(left==='部')return 'ㄈㄣˋ';break;
+    case '分':if(/[部養水成]/.test(left))return 'ㄈㄣˋ';break;
+    // Readings below follow the MOE concised dictionary, the one elementary textbooks use.
+    case '好':if(left==='偏'||right==='戰')return 'ㄏㄠˋ';break;
+    case '沒':if(left==='鬼')return 'ㄇㄛˋ';break;
+    case '倒':if(/[影掛立]/.test(right))return 'ㄉㄠˋ';break;
+    case '曲':if(left==='舞'||left==='歌')return 'ㄑㄩˇ';break;
+    case '旋':if(right==='風')return 'ㄒㄩㄢˋ';break;
+    case '骨':if(right==='頭')return 'ㄍㄨˊ';break;
    }
    return lexicon[ch];
  }
