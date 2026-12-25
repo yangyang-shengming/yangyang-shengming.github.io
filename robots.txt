@@ -1,0 +1,6 @@
+# plan/、insect/、vowel-harmony/ 靠各自頁面裡的 noindex 不被收錄。
+# 不要在這裡用 Disallow 擋它們：擋住以後搜尋引擎讀不到 noindex，反而可能把網址列出來。
+User-agent: *
+Allow: /
+
+Sitemap: https://yangyang-shengming.github.io/sitemap.xml

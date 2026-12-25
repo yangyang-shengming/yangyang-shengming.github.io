@@ -5,7 +5,10 @@
 - `.nojekyll` 讓 GitHub Pages 直接發布檔案，不要刪。
 - 頁面切換用網址的 `#` 片段：`#home`、`#works`、`#work-<id>`，頁尾聯絡區是 `#contact`。
 - 右上角有亮暗切換鈕，選擇記在 localStorage 的 `yy-theme`（和 `plan/` 共用，同網域）；沒選過就跟著系統。深色配色寫在 `:root[data-theme=dark]` 和 `@media (prefers-color-scheme:dark)` 兩處，要一起改。
-- 頁尾有「網站更新」日期（`<time datetime="…">`），改網站內容時記得一起更新。
+- 頁尾有「網站更新」日期（`<time datetime="…">`），改網站內容時記得一起更新；`sitemap.xml` 的 `<lastmod>` 也改成同一天。
+- 分享預覽與搜尋：`<head>` 裡有 canonical、Open Graph（`og:*`）和 JSON-LD。改 `<title>` 或 description 時，`og:title`、`og:description` 和 JSON-LD 的 `name` 一起改。預覽圖是 `images/og-cover.jpg`（1200×630 的 JPG，LINE 和 Facebook 不一定吃 WebP），換大頭照或頭銜時要重做；`og:image` 要寫完整網址。
+- 根目錄的 `robots.txt` 指向 `sitemap.xml`，`sitemap.xml` 只列首頁（`#` 片段不算獨立網址）。`plan/`、`insect/`、`vowel-harmony/` 靠各自頁面的 noindex 不被收錄，不要在 `robots.txt` 用 Disallow 擋，擋了搜尋引擎反而讀不到 noindex。
+- 返回鍵位置：`history.scrollRestoration` 設成 `manual`，每筆瀏覽紀錄在 `history.state.id` 有一個編號，捲動位置和離開時點的連結記在 `positions[編號]`，離開頁面時存進 sessionStorage 的 `yy-scroll`。`route(moveFocus, restore, from)` 在按返回、前進或重新整理時捲回原位並把焦點放回那個連結；點連結開新頁時照舊回到頁首或區段。改 `route()` 之後，從首頁中段點進作品再按返回，確認位置還在。
 
 ## 新增作品
 作品資料集中在 `index.html` 裡的 `<script type="application/json" id="works-data">`，是一個陣列，一件作品一筆，新的放最前面：

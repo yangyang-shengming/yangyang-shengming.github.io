@@ -7,6 +7,38 @@
 <meta name="theme-color" content="#1c1b1a" media="(prefers-color-scheme: dark)">
 <title>楊勝銘｜羊羊老師的教學與表演作品</title>
 <meta name="description" content="我是楊勝銘，大家叫我羊羊老師。從國一祈使句的魔術課、苑裡高中的互動化學教材，到新竹街頭的演出，這裡收著我的教案、課程與舞臺作品。">
+<link rel="canonical" href="https://yangyang-shengming.github.io/">
+<!-- 分享預覽（LINE、Facebook 等）：改 title 或 description 時，下面的 og:title、og:description 一起改。預覽圖是 images/og-cover.jpg（1200×630），網址要寫完整 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="羊羊老師">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://yangyang-shengming.github.io/">
+<meta property="og:title" content="楊勝銘｜羊羊老師的教學與表演作品">
+<meta property="og:description" content="我是楊勝銘，大家叫我羊羊老師。從國一祈使句的魔術課、苑裡高中的互動化學教材，到新竹街頭的演出，這裡收著我的教案、課程與舞臺作品。">
+<meta property="og:image" content="https://yangyang-shengming.github.io/images/og-cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="楊勝銘（羊羊老師）穿著黑西裝，手持魔杖和黃色造型氣球，旁邊寫著「英文師資生・才藝講師・課程設計者」。">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": "https://yangyang-shengming.github.io/",
+  "name": "楊勝銘｜羊羊老師的教學與表演作品",
+  "inLanguage": "zh-Hant-TW",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "楊勝銘",
+    "alternateName": "羊羊老師",
+    "description": "英文師資生・才藝講師・課程設計者",
+    "url": "https://yangyang-shengming.github.io/",
+    "image": "https://yangyang-shengming.github.io/images/yang-portrait-1120.webp",
+    "affiliation": {"@type": "CollegeOrUniversity", "name": "國立陽明交通大學"}
+  }
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23ad2836'/%3E%3Cpath d='m16 9 4 6m12-6-4 6M10 17h28M12 24h24M8 31h32M24 17v23' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <script>
   /* 亮暗模式：右上角按鈕切換，記在 localStorage 的 yy-theme（和 plan/ 共用）；沒選過就跟著系統 */
@@ -570,7 +602,7 @@ section[id],footer[id],h1,h2,main{scroll-margin-block-start:86px}
       <div><dt>LINE ID</dt><dd><a href="https://line.me/ti/p/~tomas9420" target="_blank" rel="noopener">tomas9420</a></dd></div>
     </dl>
   </div>
-  <div class="wrap foot-bottom"><span>© 2026 楊勝銘・網站更新：<time datetime="2026-11-30">2026 年 11 月 30 日</time></span><a href="#home">回首頁 <span aria-hidden="true">↑</span></a></div>
+  <div class="wrap foot-bottom"><span>© 2026 楊勝銘・網站更新：<time datetime="2026-12-25">2026 年 12 月 25 日</time></span><a href="#home">回首頁 <span aria-hidden="true">↑</span></a></div>
 </footer>
 <noscript><p class="wrap">開啟 JavaScript 即可瀏覽完整作品和使用分類篩選。</p></noscript>
 <script>
@@ -727,7 +759,29 @@ section[id],footer[id],h1,h2,main{scroll-margin-block-start:86px}
     catch { return ''; }
   }
 
-  function route(moveFocus = true) {
+  // 返回鍵位置：每筆瀏覽紀錄在 history.state.id 有一個編號，捲動位置（y）和離開時點的連結（link）記在 positions[編號]。
+  // 點連結開的新頁還沒有編號，照舊回到頁首或區段；按返回、前進或重新整理時編號已經在，就捲回原位。
+  // positions 在離開頁面時存進 sessionStorage 的 yy-scroll，重新整理後還讀得到。
+  history.scrollRestoration = 'manual';
+  let positions = {};
+  try { positions = JSON.parse(sessionStorage.getItem('yy-scroll')) || {}; } catch {}
+  let entryId = '';
+  function remember(values) {
+    // 換頁後到 route() 接手前，history.state 已經是另一筆紀錄，這段時間的捲動不記
+    if (entryId && history.state?.id === entryId) Object.assign(positions[entryId] ??= {}, values);
+  }
+  window.addEventListener('scroll', () => remember({y: Math.round(window.scrollY)}), {passive:true});
+  window.addEventListener('pagehide', () => {
+    try { sessionStorage.setItem('yy-scroll', JSON.stringify(positions)); } catch {}
+  });
+
+  // restore：要不要捲回這筆紀錄記下的位置。from：上一頁的 #片段，用來把焦點放回剛才點的連結。
+  function route(moveFocus = true, restore = true, from = '') {
+    const saved = restore && history.state?.id ? positions[history.state.id] : null;
+    if (!history.state?.id) {
+      try { history.replaceState({...history.state, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6)}, ''); } catch {}
+    }
+    entryId = history.state?.id || '';
     const hash = readHash();
     const homeSections = {do:'about-title', exp:'exp-title', featured:'featured-title', contact:'contact-title'};
     const section = Object.hasOwn(homeSections,hash) ? hash : '';
@@ -745,9 +799,14 @@ section[id],footer[id],h1,h2,main{scroll-margin-block-start:86px}
     }
     const headingId = work ? 'detail-title' : view === 'home' ? homeSections[section] || 'home-title' : view + '-title';
     const heading = document.getElementById(headingId);
-    if (moveFocus) heading.focus({preventScroll:true});
-    if (section) document.getElementById(section).scrollIntoView({block:'start'});
+    const restoring = typeof saved?.y === 'number';
+    if (restoring) window.scrollTo(0, saved.y);
+    else if (section) document.getElementById(section).scrollIntoView({block:'start'});
     else window.scrollTo(0,0);
+    // 捲回原位時，焦點放回剛才點的連結（鍵盤和報讀軟體才接得上）；其餘情況照舊放在標題
+    const origin = restoring && from ? document.links[saved.link] : null;
+    if (origin && origin.hash === from && origin.getClientRects().length) origin.focus({preventScroll:true});
+    else if (moveFocus) heading.focus({preventScroll:true});
   }
 
   document.getElementById('skip').addEventListener('click', event => {
@@ -759,12 +818,14 @@ section[id],footer[id],h1,h2,main{scroll-margin-block-start:86px}
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const anchor = event.target.closest('a[href^="#"]');
-    if (anchor && anchor.hash === location.hash) {
+    if (!anchor) return;
+    remember({y: Math.round(window.scrollY), link: [...document.links].indexOf(anchor)});
+    if (anchor.hash === location.hash) {
       event.preventDefault();
-      route();
+      route(true, false);
     }
   });
-  window.addEventListener('hashchange', () => route());
+  window.addEventListener('hashchange', event => route(true, true, new URL(event.oldURL).hash));
   views.work.addEventListener('click', event => {
     const play = event.target.closest('button[data-film]');
     if (!play) return;
